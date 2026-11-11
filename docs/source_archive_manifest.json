@@ -1,0 +1,18 @@
+{
+  "archive": "qwen38-27b-t01-t02-source.tar.gz",
+  "bytes": 3530933,
+  "sha256": "394ff37af13136077f03d5e059251463f7f59b99a2b9f62c45e5066ec9c6f389",
+  "included_files": {
+    "LICENSE": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+    "README.txt": "d03ef1ce86616a782d7d14c4abc2b17f6d0969d4cd88c2213ba269ae08589487",
+    "SHA256SUMS": "bb2c76b3a5a7b9219b7a04157c902a168f80f81b0cde05d3d445d2100a50707e",
+    "config.json": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+    "generation_config.json": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e",
+    "model_info.json": "9139d718ba3cea8df06b31972b9f4f2dbe23ddc4185e002b98ad888a1f03774e",
+    "tokenizer.json": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+    "tokenizer_config.json": "b11349aafa7cdc6a320767cf7ceb29ed82f7eda5d65e8e0819e76f0ce947bf27"
+  },
+  "private_permutation_included": false,
+  "model_weights_included": false,
+  "release_tag": "demo-t02-handoff"
+}

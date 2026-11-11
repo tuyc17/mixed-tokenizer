@@ -1,0 +1,2066 @@
+{
+  "document": "混淆字节约束解码 方案3 S3 一致性测试规格",
+  "revision": "scheme3-R3-S3-20261110",
+  "stage": "S3 specification only",
+  "execution_status": "NOT_RUN",
+  "approval_status": "AWAITING_USER_CONFIRMATION",
+  "implementation_started": false,
+  "approved_baselines": {
+    "S1_sha256": "81c25feed0b144f4423470ca45d452bead48fa37634f8b6758c4a67e78c50201",
+    "S2_sha256": "a2c981274c07f489e9f194e1dbdb52aae3b90bfb2ebac99776f35f88635f9f88",
+    "confirmed_on": "2026-11-10"
+  },
+  "vocab_size": 248320,
+  "mask_words": 7760,
+  "profiles": [
+    {
+      "id": "P0",
+      "definition": "identity，π(b)=b；仅作诊断控制，不作为隐私代表"
+    },
+    {
+      "id": "P1",
+      "definition": "π(b)=b XOR 0x80"
+    },
+    {
+      "id": "P2",
+      "definition": "π(b)=255-b"
+    },
+    {
+      "id": "P3",
+      "definition": "π(b)=(b+1) mod 256"
+    },
+    {
+      "id": "P4",
+      "definition": "部分指定 0x61→0x01、0x62→0xC8、0x63→0x02、0x22→0x00；剩余源字节、剩余目标字节各升序后一一配对"
+    },
+    {
+      "id": "P5",
+      "definition": "部分指定 0xC3→0x00、0xA9→0xFF；剩余源字节、剩余目标字节各升序后一一配对"
+    },
+    {
+      "id": "P6",
+      "definition": "SHA-256 Fisher–Yates；seed=S3-20261108-A"
+    },
+    {
+      "id": "P7",
+      "definition": "SHA-256 Fisher–Yates；seed=S3-20261108-B"
+    },
+    {
+      "id": "P8",
+      "definition": "SHA-256 Fisher–Yates；seed=S3-20261108-C"
+    },
+    {
+      "id": "P9",
+      "definition": "仅交换0x0A与0x0D，其余字节不变；原生trie缺陷定向回归"
+    },
+    {
+      "id": "P10",
+      "definition": "仅交换0x61与0xFF，其余字节不变；高字节文本往返与ASCII判断定向回归"
+    }
+  ],
+  "grammar_fixtures": [
+    {
+      "id": "F01",
+      "format": "ebnf",
+      "source": "root ::= \"a\" | \"ab\" | \"ac\"",
+      "oracle": "有限集合 {a,ab,ac} 的独立 byte 前缀树；既完成又可继续状态。",
+      "required": true,
+      "scope": "REQUIRED_POSITIVE"
+    },
+    {
+      "id": "F02",
+      "format": "regex",
+      "source": "[a-c]{0,4}",
+      "oracle": "121 个完整 ASCII 串及全部唯一前缀；nullable、非单调区间。",
+      "required": true,
+      "scope": "REQUIRED_POSITIVE"
+    },
+    {
+      "id": "F03",
+      "format": "ebnf",
+      "source": "root ::= \"é\" | \"中\" | \"😀\"",
+      "oracle": "3 个完整 UTF-8 byte 串与全部字节前缀，含 token 内/间未完成码点。",
+      "required": true,
+      "scope": "REQUIRED_POSITIVE"
+    },
+    {
+      "id": "F04",
+      "format": "ebnf",
+      "source": "root ::= \"\\\"<|image_pad|>\\\"\"",
+      "oracle": "唯一完整 bytes 为 22 3C 7C 69 6D 61 67 65 5F 70 61 64 7C 3E 22；不是 JSON Schema const 的序列化全集。",
+      "required": true,
+      "scope": "REQUIRED_POSITIVE"
+    },
+    {
+      "id": "F05",
+      "format": "regex",
+      "source": "(ab|ac)*d",
+      "oracle": "含循环；有限界内独立状态机，全部可达控制状态。",
+      "required": true,
+      "scope": "REQUIRED_POSITIVE"
+    },
+    {
+      "id": "F06",
+      "format": "json_schema",
+      "source": {
+        "type": "string",
+        "enum": [
+          "a",
+          "ab",
+          "é",
+          "中",
+          "😀",
+          "<|image_pad|>"
+        ]
+      },
+      "oracle": "原生 mask 差分＋独立 JSON 值/enum 校验；等价转义是否被原生接受另作能力探针。",
+      "required": true,
+      "scope": "REQUIRED_POSITIVE"
+    },
+    {
+      "id": "F07",
+      "format": "json_schema",
+      "source": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "v": {
+            "type": "string",
+            "enum": [
+              "a",
+              "中"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "v"
+        ],
+        "additionalProperties": false
+      },
+      "oracle": "原生 mask 差分＋对象字段/类型/required 独立校验。",
+      "required": true,
+      "scope": "REQUIRED_POSITIVE"
+    },
+    {
+      "id": "F08",
+      "format": "json_schema",
+      "source": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9
+        },
+        "minItems": 0,
+        "maxItems": 2
+      },
+      "oracle": "原生 mask 差分＋长度/整数范围校验；先确认无禁止预算路径。",
+      "required": true,
+      "scope": "REQUIRED_POSITIVE"
+    },
+    {
+      "id": "F09",
+      "format": "regex",
+      "source": "[^a-c]{1,2}",
+      "oracle": "原生前端 Unicode/UTF-8 语义差分；不能把否定类简化为任意 256 bytes。",
+      "required": true,
+      "scope": "REQUIRED_POSITIVE"
+    },
+    {
+      "id": "F10",
+      "format": "ebnf",
+      "source": "root ::= \"\"",
+      "oracle": "空串成员、初态完成和 EOS；不得把空串语言误称空语言。",
+      "required": true,
+      "scope": "REQUIRED_POSITIVE"
+    },
+    {
+      "id": "F11",
+      "format": "json_schema",
+      "source": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "const": "run_tests"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^tests/[a-z0-9_/]+\\.py$"
+          }
+        },
+        "required": [
+          "action",
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "oracle": "独立JSON解析后检查固定字段及path字符自动机；无界path部分必须保持循环",
+      "scope": "REQUIRED_POSITIVE"
+    },
+    {
+      "id": "F12",
+      "format": "regex",
+      "source": "(é|中|😀)+!",
+      "oracle": "独立UTF-8词面自动机；非空重复字符序列后接!，循环不按长度展开",
+      "scope": "REQUIRED_POSITIVE"
+    },
+    {
+      "id": "F13",
+      "format": "ebnf",
+      "source": "root ::= r [乡-乢] \"x\"\nr ::= \"b\" r | \"b\"",
+      "oracle": "byte语义为b+[U+4E61,U+4E62]x；native前瞻诊断与服务拒绝分离",
+      "scope": "DIAGNOSTIC_ONLY"
+    },
+    {
+      "id": "F14",
+      "format": "ebnf",
+      "source": "root ::= \"\\r\\r\\n\"",
+      "oracle": "唯一bytes 0D0D0A；原生trie缺陷诊断与服务拒绝分离",
+      "scope": "DIAGNOSTIC_ONLY"
+    },
+    {
+      "id": "F15",
+      "format": "json_schema",
+      "source": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 3,
+        "pattern": "^[a-c]+$"
+      },
+      "oracle": "独立检查JSON字符串为1至3个a/b/c；仅当原前端lower为普通FSM且不启用运行预算时准入",
+      "scope": "REQUIRED_POSITIVE"
+    }
+  ],
+  "compiler_fixtures": {
+    "C_MAIN": {
+      "ebnf": "root ::= \"ab\" | \"d\"",
+      "raw_vocab_by_id_hex": [
+        "61",
+        "6162",
+        "62",
+        "64",
+        "78",
+        "3C656F733E",
+        ""
+      ],
+      "explicit_stop_ids": [
+        5
+      ],
+      "vocab_size": 8,
+      "ordinary_sigma_ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "pi": "交换61↔FF、62↔00、64↔10，其余恒等；独立toy profile，非目标Qwen词表",
+      "root_intervals": [
+        [
+          0,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "possible_token_num": 3,
+      "allowed_ids_by_history": [
+        {
+          "history": [],
+          "allowed": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "history": [
+            0
+          ],
+          "allowed": [
+            2
+          ]
+        },
+        {
+          "history": [
+            0,
+            2
+          ],
+          "allowed": [
+            5
+          ]
+        },
+        {
+          "history": [
+            1
+          ],
+          "allowed": [
+            5
+          ]
+        },
+        {
+          "history": [
+            3
+          ],
+          "allowed": [
+            5
+          ]
+        }
+      ],
+      "notes": "6为空特殊项，7为padding；terminate_without_stop_token=False。完成正文后is_completed=True、is_terminated=False，接受5后terminated=True；终止后不调用不合法fill。"
+    },
+    "C_PLAN": {
+      "ebnf": "root ::= \"ab\" | \"c\" | \"e\"",
+      "raw_vocab_by_id_hex": [
+        "61",
+        "6162",
+        "62",
+        "64",
+        "3C656F733E",
+        ""
+      ],
+      "explicit_stop_ids": [
+        4
+      ],
+      "vocab_size": 7,
+      "ordinary_sigma_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "root_first_bytes_hex": [
+        "61",
+        "63",
+        "65"
+      ],
+      "root_intervals": [
+        [
+          0,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "possible_token_num": 2,
+      "root_allowed_ids": [
+        0,
+        1
+      ],
+      "notes": "保留两个空区间。采用C_MAIN置换后冻结σ而非RAW重排；全部状态以原实际编译IR的状态键索引。"
+    },
+    "C_THRESHOLD": {
+      "ebnf": "root ::= \"a\" | \"c\" | \"e\"",
+      "ordinary_vocab_recipe": "ID0=a，ID1=ab；再依次放入N个b0000、b0001……b{N-1:04d}。单独追加明确stop和空特殊项并补padding。N分别998、999、1000。",
+      "root_intervals": "[(0,2),(N+2,N+2),(N+2,N+2)]",
+      "possible_token_num": 2,
+      "root_allowed_ordinary_ids": [
+        0
+      ],
+      "expected_threshold_events": [
+        {
+          "N": 998,
+          "initial_fill_reject": true,
+          "rejected_after_first_gap": 999,
+          "fill_reject_after_first_gap": true,
+          "returned_rejected_filled": true
+        },
+        {
+          "N": 999,
+          "initial_fill_reject": true,
+          "rejected_after_first_gap": 1000,
+          "fill_reject_after_first_gap": false,
+          "returned_rejected_filled": false
+        },
+        {
+          "N": 1000,
+          "initial_fill_reject": false,
+          "gap_fill_executed": false,
+          "returned_rejected_filled": false
+        }
+      ],
+      "store_type": "三者根扫描缓存均预期kAccepted；不能仅靠store_type区分阈值时机。",
+      "notes": "ab在根完成a后剩余b被拒，先累计1个拒绝；下一个空区间前填充N个b前缀词面。删除空区间可能使最终mask相同，却改变返回rejected_filled或事件时序。",
+      "control_ids_recipe": {
+        "stop": "N+2",
+        "empty": "N+3",
+        "padding": "N+4",
+        "vocab_size": "N+5",
+        "stop_hex": "3C656F733E"
+      }
+    },
+    "C_ASCII": {
+      "ebnf": "root ::= \"\" | \"a\" root",
+      "raw_vocab_by_id_hex": [
+        "61",
+        "6161",
+        "62",
+        "3C656F733E",
+        ""
+      ],
+      "explicit_stop_ids": [
+        3
+      ],
+      "vocab_size": 6,
+      "pi": "交换61↔FF，其余恒等",
+      "allowed_ids_at_empty_or_after_a": [
+        0,
+        1,
+        3
+      ],
+      "notes": "先核原优化图符合GetSpeculativeCalculation自递归判定；a/aa应进入all_accepted快路径。混淆FF/FFFF仍满足πASCII；用普通isascii会走fallback，但最终mask可能相同。"
+    },
+    "C_OBSERVER": {
+      "common_rule": "r ::= \"a\" r | \"a\"",
+      "construction": "每个子例root ::= r tail，tail按下列定义。把目标token和构造见证所需单字节加入独立RAW toy词表，明确stop/empty/padding；原优化结果先核r仍存在且有派生lookahead，ID从产物读取，不能硬编码。",
+      "subcases": [
+        {
+          "tail": "\"\" | \"z\"",
+          "token": "ax",
+          "expected": "lookahead初态completed=True，直接返回(true,true)，无后缀字节推进；这不表示完整token ax被正文接受。"
+        },
+        {
+          "tail": "\"b\"",
+          "token": "abX",
+          "expected": "r在位置1完成；后缀bX推进b后completed=True，返回(true,true)，X不得被读取；r的该候选走U，完整正文仍拒绝额外X。"
+        },
+        {
+          "tail": "\"bc\"",
+          "token": "ab",
+          "expected": "后缀b推进成功但未完成；返回(true,false)，exact且无budget时局部候选归A；正文ab仍是合法未完成前缀。"
+        },
+        {
+          "tail": "\"bc\"",
+          "token": "ax",
+          "expected": "后缀x首步失败；全部候选失败，返回(false,false)。"
+        },
+        {
+          "tail": "\"ab\" | \"aabx\"",
+          "token": "aaab",
+          "expected": "r的can_reach_end位置为1、2、3，按倒序先3处b失败，再2处ab完成；返回(true,true)，不再访问1处aab。改升序会先在1处得到(true,false)。原局部候选U，升序mutation在exact无budget时会变A；完整token可能两侧均允许，因此必须比较返回对和分类。"
+        }
+      ],
+      "notes": "每次后缀从同observer初态开始，前后主体parser历史指纹相同。原probe中advance_ok与completed分别记录，不能以活跃状态非空或整串语言是否接受代替。推进成功但空活跃集的专项低层见证由GR07的原native primitive覆盖，不强行声称上述常规源例已触发。",
+      "frozen_recipe": {
+        "encoded_vocab_type": "RAW",
+        "raw_vocab_by_id_hex": [
+          "61",
+          "62",
+          "63",
+          "78",
+          "7A",
+          "58",
+          "6178",
+          "616258",
+          "6162",
+          "61616162",
+          "3C656F733E",
+          ""
+        ],
+        "explicit_stop_ids": [
+          10
+        ],
+        "empty_special_id": 11,
+        "padding_ids": [
+          12
+        ],
+        "vocab_size": 13,
+        "ordinary_sigma_ids": [
+          5,
+          0,
+          9,
+          8,
+          7,
+          6,
+          1,
+          2,
+          3,
+          4
+        ],
+        "subcase_target_ids": [
+          6,
+          7,
+          8,
+          6,
+          9
+        ],
+        "tail_sources": [
+          "\"\" | \"z\"",
+          "\"b\"",
+          "\"bc\"",
+          "\"bc\"",
+          "\"ab\" | \"aabx\""
+        ],
+        "source_recipe": "按顺序串接三行：root ::= r tail；r ::= \"a\" r | \"a\"；tail ::= {tail_source}。分隔为LF，末尾LF，UTF-8无BOM。分号仅在此文字中分隔，不进入源文件。",
+        "profiles": "P0和P10为定向对照；其余已声明profile按公共矩阵覆盖。",
+        "matcher": "terminate_without_stop_token=False；停止集合明确为[10]，不用词面检测猜测。",
+        "verification_note": "该词表和原σ为手工静态设计，尚未调用构造器。执行前核原native分类/σ，若不符先解释并评审，不静默改golden。"
+      }
+    },
+    "D_LOOKAHEAD": {
+      "ebnf": "root ::= r [乡-乢] \"x\"\nr ::= \"b\" r | \"b\"",
+      "target": {
+        "id": 4494,
+        "hex": "6261",
+        "spelling": "ba"
+      },
+      "pi": "定向独立profile：交换61↔FF、62↔00、E4↔7F，其余恒等；混淆目标token为00FF。亦用全局P0–P10重复兼容。",
+      "native_prediction": "原派生exact lookahead的AST字符类把U+4E61..U+4E62端点截为uint8 a..b；原probe返回(true,false)，局部A，初始mask[4494]=1。普通根byte FSM要求E4，因此新matcher直接accept_token(4494)=False。",
+      "guard": "只用于隔离缺陷诊断；正式入口拒绝登记源及经证明等价的结构签名。单点[乡]会被归一为ByteString，不能替代本两点范围。"
+    },
+    "D_TRIE": {
+      "ebnf": "root ::= \"\\r\\r\\n\"",
+      "targets": [
+        {
+          "id": 201,
+          "hex": "0D"
+        },
+        {
+          "id": 317,
+          "hex": "0D0A"
+        },
+        {
+          "id": 5744,
+          "hex": "0D0D0A"
+        }
+      ],
+      "pi": "只交换0A↔0D，即P9；目标5744混淆bytes=0A0A0D",
+      "native_prediction": "原trie错误地把5744纳入317的子树；拒绝317后跳过5744，初始mask[5744]=0。新matcher直接accept_token(5744)=True、is_completed=True、is_terminated=False（要求仍等stop）。",
+      "mixed_prediction": "R3保原σ/trie/Plan时mask[5744]仍0，direct accept仍True。RAW重新排序构建混淆TI时目标先于317被考虑，定向对照预期mask[5744]=1。",
+      "indices": "先前静态base-vocab分析原索引1381、RAW混淆索引1335仅作辅助信息；测试按当前冻结完整profile查询κ(ID)，不把base子集索引硬编码为全profile索引。",
+      "guard": "必须使用原始CRCRLF字面量EBNF，不得改成JSON Schema enum字符串（JSON将增加引号/转义）。正式服务拒绝该登记缺陷。"
+    }
+  },
+  "observability": {
+    "existing": [
+      {
+        "api": "Grammar.serialize_json / deserialize_json",
+        "source": "python/xgrammar/grammar.py:474-507",
+        "use": "读取普通图/规则槽位及清理后数值载荷；不能通过ToString比较混淆字节。"
+      },
+      {
+        "api": "TokenizerInfo.serialize_json / deserialize_json",
+        "source": "python/xgrammar/tokenizer_info.py:513-546",
+        "use": "读取decoded_vocab、冻结σ/trie及分类。原API存在，但R3制品转换/验证模块尚未实现。"
+      },
+      {
+        "api": "CompiledGrammar.grammar / tokenizer_info / serialize_json",
+        "source": "python/xgrammar/compiler.py:31-60; cpp/compiled_grammar.cc:172-177",
+        "use": "JSON内adaptive_token_mask_cache可读取state、store_type及存储集合；完整TI另读取。"
+      },
+      {
+        "api": "GrammarMatcher.fill_next_token_bitmask / accept_token / is_completed / is_terminated / rollback / reset",
+        "source": "python/xgrammar/matcher.py:281-309,332-364,426-435,462-488",
+        "use": "全部ID位图和公开操作结果。fill返回need_apply而非token接受结果；完成与终止分开。"
+      },
+      {
+        "api": "xgrammar.testing._get_masked_tokens_from_bitmask / bitmask_to_bool_mask",
+        "source": "python/xgrammar/testing.py:211-239,298-330",
+        "use": "前者返回拒绝ID，后者bool位1表示允许。现成test helper，不是生产新增接口。"
+      }
+    ],
+    "cache_normalization": "缓存unordered map按完整ParserState键排序后比较，不能比较JSON对象原始迭代顺序。ParserState为10个数值字段（earley_parser.h:164-176）；A/R/U列表按原σ索引，accepted_bitset按模型ID。store_type=0/1/2分别accepted/rejected/bitset；只存一侧集合时按普通σ全集减去该侧和U还原另一侧，不能要求所有列表同时非空。",
+    "planned_readonly_probes": [
+      "编译入口调用计数：云侧Optimizer、ToString、EBNF重解析、RAW TI构造、重排/trie重建、原lower_bound候选计算均0；云侧cache构建真实发生；边侧合法调用独立分区记录。",
+      "候选事件流：完整state键、interval序号及半开边界、候选σ索引/ID、trie skip、LCP、fill_reject前后/count、fast/fallback、前瞻返回对、A/R/U分支及最终store_type。空区间也发边界事件。",
+      "前瞻事件：原lookahead槽位、can_reach_end_stack、实际倒序suffix起点、每步advance_ok/completed和返回原因；前后主体history指纹。observer缺边应独立错误，不冒充advance=false。",
+      "禁用路径计数：GetNextStates、CompactFSM::Advance、原AST前瞻、budget/lazy/capture/Tag/Token路径在B受限编译/运行中为0。测试观察不能自行调用混淆图的有序API。"
+    ],
+    "probe_status": "上述只读probe尚不存在于公开Python API，必须在后续实现阶段以测试专用C++ trace/必要FFI接入。EarleyParser内部C++ Advance/PushStateAndExpand等可作为构建辅助，完整IsTokenPassLookaheadAssertion是grammar_compiler.cc私有方法，不能声称已公开。观察点缺失记BLOCKED；需验证开启/关闭probe不改变代表性结果。",
+    "safe_history_comparison": "前瞻临时查询前后要求主体parser历史不变；accept失败只在相同门禁/操作下与参考比较，不能把所有内部计数器都要求不变。DF01的公开mask/完成/终止需恢复初始预期，测试直接拒绝操作在新对象或隔离副本上执行。"
+  },
+  "test_policy": [
+    "A为固定未修复原生参考；B为R3候选。A原schema与原词表独立编译，max_threads=1、cache_enabled=False。B仅收到混淆Grammar、冻结TokenizerInfo、IntervalPlan、ASCII集合及observer，不接收A的最终分类缓存。",
+    "原生兼容与schema语义正确分别判定。DF诊断可以在隔离测试入口建立有缺陷后端对象；正式服务必须拒绝登记缺陷，用户参数不能开启诊断绕过。拒绝两例不构成任意schema语义认证。",
+    "无效制品输入测试与故障注入分开。前者必须结构检查/绑定校验拒绝；后者在隔离测试构建中改变一处实现，或由可信测试生产者有意重新发布并绑定错误材料，要求差分观察器检出。云侧不持π，不能宣称能独立发现所有结构合法、绑定也合法的错误语义材料。",
+    "每项故障须有未变异对照和指定检测点；异常退出、无关超时不算校准通过。有的故障只改变区间事件、快路径或A/U，不一定改变最终mask，不能仅检查最终mask。",
+    "所有真实模型位图比较覆盖248320位，包括特殊和padding位；缺陷目标ID只是定向断言。比较同一已接受ID历史，失败的accept不作为已接受历史继续执行。",
+    "source fixture必须经固定前端接受且形成预期受限路径；若没有触发所需分支，记录BLOCKED并补充经审查合法见证，不把人工IR当作该schema实际dump，不修改golden掩盖差异。"
+  ],
+  "case_count": 74,
+  "cases": [
+    {
+      "id": "TK01",
+      "title": "版本与完整前处理绑定",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I7"
+      ],
+      "fixture": "固定模型文件、SDK/FFI 与云侧制品。",
+      "action": "从原文件和实际对象读取 NFC、Split/ByteLevel、added 参数、BPE 选项及模板摘要；逐项对照，注入版本/ABI/profile 错配。",
+      "expected": "从实际对象核验固定模型/tokenizer/模板、NFC、Split/ByteLevel、added tokens、BPE选项；版本或配置不一致拒绝。不得只相信manifest自报。",
+      "coverage": "所有前处理字段；至少 6 种单字段错配。",
+      "procedure": "P-T",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "TK01"
+    },
+    {
+      "id": "TK02",
+      "title": "置换与保真封装",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I7"
+      ],
+      "fixture": "P0–P10、256 字节、65536 个有序双字节对、空串和 NUL/FF 重复串。",
+      "action": "独立数组索引计算预期，验证置换、二进制/Base64 保存加载；注入重复值、缺值、长度 255/257 和越界映射。",
+      "expected": "每位置字节与长度准确；非法表拒绝。非法 UTF-8 的混淆 bytes 必须保留，不要求每个原字节都改变。",
+      "coverage": "11×256单字节和11×65536有序字节对；重复值、缺值、长度255/257、越界5类负例全部检出。",
+      "procedure": "P-T",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "TK02"
+    },
+    {
+      "id": "TK03",
+      "title": "全词表与冻结布局",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1"
+      ],
+      "fixture": "248077 个有文本 ID，243 个 padding；另有两个普通 ID 共享 bytes 的 toy 词表。",
+      "action": "独立从原tokenizer JSON还原bytes，并与原生TokenizerInfo核对；逐ID验证混淆字节、stop/special/empty/padding分类及原σ/trie。复制与反序列化后重复比较。",
+      "expected": "字节为Π(d)，ID/分类/原σ/trie不变；不得RAW重建、重排或以HF special名单替代native分类；重复词面不丢ID。",
+      "coverage": "P0–P10 全词表与全部 padding，无抽样；独立两参考源冲突先裁决参考。",
+      "procedure": "P-T / P-G",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "TK03"
+    },
+    {
+      "id": "TK04",
+      "title": "单字节初始化与 merge",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I7"
+      ],
+      "fixture": "全部 256 单字节条目、247587 条 BPE merge。",
+      "action": "独立从原存储构造 pair-ID 表；检查初始化映射和每条 left/right/rank/newID，往返加载再比；注入错误 rank/newID/pair/缺条。",
+      "expected": "每条pair、rank、newID及其优先级与参考对应；四类mutation均被差分检出。未知loader不假定自行核验全部原文。",
+      "coverage": "每 profile 全 256 项和全 247587 条；四个故障全部检测。",
+      "procedure": "P-T",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "TK04"
+    },
+    {
+      "id": "TK05",
+      "title": "Unicode、NFC 与规范分段",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I7"
+      ],
+      "fixture": "C-T 全人工 corpus，另显式包含 U+0000、NFD、汉字组合符、ZWJ 和 CRLF。",
+      "action": "比较原完整 tokenizer 与 SDK→云侧全 ID；独立观察原 pre-BPE kind/顺序/bytes，核验 SDK 分段。",
+      "expected": "ID 和规范段零差异；端侧普通 BPE 调用为 0，云侧 NFC/预切分/added 重识别为 0。不要求 NFC 前原串或 offsets 可逆。",
+      "coverage": "至少 160×11；每个前处理分支至少一个具名 witness。",
+      "procedure": "P-T",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "TK05"
+    },
+    {
+      "id": "TK06",
+      "title": "全部 added 上下文",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I7"
+      ],
+      "fixture": "33 个 added，各在单独、前缀、后缀、空白、重复、相邻 added、JSON 引号、近似拼写 8 类上下文。",
+      "action": "与原完整 tokenizer 对比 kind 与完整 ID；显式观察 <think>/</think> 的 special=false。",
+      "expected": "added 身份按原路径保留；不凭标记外观推断 EOS 或删除正文；kind=bpe 段不得重扫。",
+      "coverage": "33×8×11=2904 个实例；每个 added 至少一次真实识别。",
+      "procedure": "P-T",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "TK06"
+    },
+    {
+      "id": "TK07",
+      "title": "模板及完整 prompt",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I7"
+      ],
+      "fixture": "至少 20 份纯文本 message，覆盖 system、多轮、空 content、Unicode、正文内模板/think 标记。",
+      "action": "A 用原 HF/Jinja 独立渲染并编码，B 用 SDK 模板和规范分段；固定 enable_thinking=False、add_generation_prompt=True。",
+      "expected": "模板渲染及完整 ID 一致，无重复 BOS/EOS。仅比较同一 SDK 渲染后两次编码不足以通过。",
+      "coverage": "20×11；S7 从中至少 12 项真实模型复核；首 token 约束见 RT02。",
+      "procedure": "P-T / P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "TK07"
+    },
+    {
+      "id": "TK08",
+      "title": "BPE tie 与过期队列",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I7"
+      ],
+      "fixture": "toy a→0、aa→1、aaa→2；merge(a,a) rank0，(aa,a) rank1。输入 aaa/aaaa/aaaaa。",
+      "action": "分别用原生 toy BPE、手工扫描 oracle 和候选比较合并轨迹；故障版本改为最右优先或不处理 stale 项。",
+      "expected": "预期依次 [2]、[1,1]、[1,2]；rank 同值按原位置选择，stale 不重复消费；故障均被检出。",
+      "coverage": "三串×P0–P10；toy另用TK08-A0=swap(61,00)、TK08-AF=swap(61,FF)，其余字节恒等（均十六进制），不计全局profile；记录tie/stale。",
+      "procedure": "P-T",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "TK08"
+    },
+    {
+      "id": "TK09",
+      "title": "段边界与非规范来源",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I7"
+      ],
+      "fixture": "toy a→0,b→1,ab→2，merge(a,b)→2；a|b、ab、空|a、a|空。另取规范真实段。",
+      "action": "直接调用段接口并观察合并；混淆 bytes 含非法 UTF-8 时仍按 bytes 处理。",
+      "expected": "分别 [0,1]、[2]、[0]、[0]，不跨段合并。格式合法但人为重分段不要求云侧识别拒绝，也不对它断言完整原 tokenizer ID 等价。",
+      "coverage": "4 类×11；至少 16 个真实规范段对照；前处理重复调用为 0。",
+      "procedure": "P-T",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "TK09"
+    },
+    {
+      "id": "TK10",
+      "title": "生成 corpus 与缩减",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I7"
+      ],
+      "fixture": "C-T 的 G-T1/T2/T3 共 3000 项，P0–P10；另 9 个长度档 0/1/2/3/31/32/127/128/1024 的定长样本。",
+      "action": "与原完整 tokenizer 比较；每个失败用原字符串缩减，并重新走完整 SDK 分段。长度档按 Unicode 标量数登记，0档1个，其余每档20个互异样本。",
+      "expected": "全 ID 零差异；不得通过任意拆段构造不属于 canonical 域的反例。长度与字符族配额均满足。",
+      "coverage": "至少 33000 个生成差分＋161×11 个长度实例；记录 seeds 和实际输入。",
+      "procedure": "P-T",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "TK10"
+    },
+    {
+      "id": "TK11",
+      "title": "输入类型与资源边界",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I7"
+      ],
+      "fixture": "错误 kind/缺字段/非法 Base64/错 profile/实际协议长度错配；参考 token 数上限 L−1/L/L+1。",
+      "action": "正式准备入口校验并观察入队；字段按实际协议定义，不发明额外 sequence 字段。",
+      "expected": "结构/绑定错误及超限拒绝，界内正常；无静默 padding/truncation/降级。合法手工分段仍按 TK09 裁决。",
+      "coverage": "至少 8 种协议负例、3 个长度边界、1 个非规范对照；无失败请求入队。",
+      "procedure": "P-T / P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "TK11"
+    },
+    {
+      "id": "TK12",
+      "title": "raw lookup 与正文投影",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I7"
+      ],
+      "fixture": "全有文本 ID lookup、padding，另含空白标点和正文/控制事件组合的流。",
+      "action": "逐 ID 查混淆 bytes 并独立还原；按显式事件构造正文，区分 EOS spelling lookup 与 EOS 控制删除。",
+      "expected": "全 lookup 精确；仅控制事件剥离，非控制 special 保留，无 cleanup。padding 不发送；不将任意全词表拼接冒充合法正文。",
+      "coverage": "11×248077 lookup、全部 padding；至少 6 类正文/控制流。",
+      "procedure": "P-O",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "TK12"
+    },
+    {
+      "id": "TK13",
+      "title": "正文中的控制标记拼写",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I7"
+      ],
+      "fixture": "F04 的 [1,248056,1]；另 JSON const 为 <|image_pad|> 和 <think> 的两个 witness。",
+      "action": "逐token比较matcher，完成态接受两个S_m stop；image_pad注入skip_special删除，think分支另注入按字面量误切phase/删除所有added。",
+      "expected": "普通正文中的<|im_end|>、<think>等字节不改变phase或EOS分类；真实控制ID独立处理。HF special词面如原native允许作为正文，按实际分类比较，不按拼写一律删除。thinking启用请求另由RT12拒绝。",
+      "coverage": "2 个 const×11×2 stop；F04 全前缀；S7 至少两项真实输出。",
+      "procedure": "P-G / P-O / P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "TK13"
+    },
+    {
+      "id": "TK14",
+      "title": "跨 token/frame UTF-8",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I7"
+      ],
+      "fixture": "[127,102]→C3 A9；单字节路径组成 emoji；ASCII+é+emoji 与 NUL。",
+      "action": "对长度≤8 bytes 短串枚举全部非空分帧方式；512-byte 串取 16 种切分；网络 chunk 再切 Base64 字段。",
+      "expected": "完整字段解包后逆置换、增量 UTF-8；raw 与一次性严格解码均相同。不能逐 token decode 后拼接替换字符。",
+      "coverage": "P0–P10；每个多字节字符内部边界覆盖；网络 chunk 与帧边界分别变化。",
+      "procedure": "P-O",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "TK14"
+    },
+    {
+      "id": "TK15",
+      "title": "非法 UTF-8 与不完整正文",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I7"
+      ],
+      "fixture": "C3 EOF、80、C0 AF、ED A0 80、F4 90 80 80；合法 NUL；缺闭合符；cancel/timeout/length/disconnect。",
+      "action": "输出 adapter 注入原 bytes 和明确结束事件，分别检查 raw、显示、text_success、schema_success；不冒充合法模型生成。",
+      "expected": "raw 不改写；非法/不完整文本不成功；errors=replace 仅展示。禁止补正文或加 mask 过滤来修复显示。",
+      "coverage": "5 类非法、NUL、缺闭合符及 4 类中断×11。",
+      "procedure": "P-O",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "TK15"
+    },
+    {
+      "id": "TK16",
+      "title": "帧连续与已提交输出",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I7"
+      ],
+      "fixture": "正常 seq；重复/缺失/逆序/Base64 错误/profile 错误/提前 final/断流；正文+EOS+尾部候选批次。",
+      "action": "按真实提交记录重组流；接口级模拟 accept_tokens 在 EOS 后忽略尾部；不启用 speculative。",
+      "expected": "实际接受并提交的正文恰好一次交付；缺帧/乱序/截断报告失败或不完整；EOS后的未消费尾ID不得输出。wrapper返回True不代表全部批尾已消费。",
+      "coverage": "7 类流故障在适用首/中/末位置；两种 EOS；S7 复核正常、断流、取消。",
+      "procedure": "P-H / P-O / P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "TK16"
+    },
+    {
+      "id": "GR01",
+      "title": "两部署位置使用同一文法封装",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I2",
+        "I8"
+      ],
+      "fixture": "同一源schema、原生格式选项与profile；集中式进程内传参和本地序列化再导入。",
+      "action": "可信前端生成Grammar、IntervalPlan和observer；云模块从封装独立新建A/R/U。对比两种交付位置及原生参考；记录分区调用。",
+      "expected": "语义字段与运行行为相同；云侧schema恢复调用为0，无最终分类缓存输入。随机句柄或压缩字节不要求整包相同。",
+      "coverage": "F01–F15、P0–P10；F13/F14只诊断，其余按能力表准入。",
+      "procedure": "P-G / P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "GR01"
+    },
+    {
+      "id": "GR02",
+      "title": "冻结词表索引与 trie",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I3"
+      ],
+      "fixture": "全词表σ/trie及ID反查；重复词面toy；DF05对应LF/CR族。",
+      "action": "导入冻结TokenizerInfo，逐索引/ID验证σ、trie范围、LCP及ID反查；在候选计算期间观测访问次序。",
+      "expected": "保留原布局和原错误trie区间；不可用重建后的“正确”trie替代。候选字节重标但同索引访问/跳过。",
+      "coverage": "每profile全槽位；重排和trie更正两种变异均检出。",
+      "procedure": "P-G / P-M",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "GR02"
+    },
+    {
+      "id": "GR03",
+      "title": "全边谓词与组顺序",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I2"
+      ],
+      "fixture": "全部普通图边组；P4/P9/P10；任意集合toy图和Unicode展开路径。",
+      "action": "每原边组枚举b=0..255，对照候选所有分片的命中数、目标及原组顺序；比较ε/引用拓扑。",
+      "expected": "命中真假与目标序列一致，组内不重叠，无丢点、多点；不能只映端点、全局重排序或改Unicode语义。",
+      "coverage": "所有fixture和生成图的每边组×256×11profile。",
+      "procedure": "P-G",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "GR03"
+    },
+    {
+      "id": "GR04",
+      "title": "可空与控制骨架",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I2"
+      ],
+      "fixture": "F10；辅助 EBNF：root ::= r1 r2 | \"abc\"；r1 ::= \"abc\" | \"\"；r2 ::= \"def\" | \"\"。",
+      "action": "核验 root/rule/state/body_expr_id/nullable/is_lazy、FSM 引用、禁用预算哨兵；枚举辅助语言全部前缀。",
+      "expected": "root、终态、nullable、rule/state/body身份和引用保持；AST合法占位且原字面量清理；不可将空串语言变为空语言或删除原可达死路径。",
+      "coverage": "全部可达引用；辅助语言 {空串,abc,def,abcdef} 与 F10 全部前缀×11。",
+      "procedure": "P-G / P-M",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "GR04"
+    },
+    {
+      "id": "GR05",
+      "title": "LCP、共享前缀与中途失败",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I3",
+        "I5"
+      ],
+      "fixture": "root ::= (\"ab\" | \"abc\" | \"abx\") \"!\"；(ab|ac){0,3} 的 15 个串。",
+      "action": "从原词表找到并固定能在 token 内先匹配后失败的 ID；另按单字节路径试正/负尾；检查失败后的后继 mask。",
+      "expected": "LCP/候选访问/原trie跳过和原native状态对应；拒绝token后的可观察状态与参考一致，不无条件假设底层拒绝一定无副作用。服务试探通过重建或已验证回滚隔离。",
+      "coverage": "15 串全部前缀×11；LCP=0/正值、整体/中途失败、skip 各有 witness。",
+      "procedure": "P-G / P-H",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "GR05"
+    },
+    {
+      "id": "GR06",
+      "title": "云侧重建分类缓存",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I3",
+        "I4",
+        "I5"
+      ],
+      "fixture": "A/R/U全部分类、原生可达AdaptiveTokenMask存储类型及阈值边界。",
+      "action": "参考和候选分别编译；只读probe导出逐扫描状态A/R/U的排序词表索引、store_type、计数；归一化比较索引集合、原顺序与模型ID集合；观测云侧实际构建事件。",
+      "expected": "缓存由云侧新建，分类索引/顺序/阈值/store_type逐项一致；禁止传入参考最终cache或mask。转换字节不转换ID或bitset索引。",
+      "coverage": "每扫描状态；缺某可达分支需补合法toy witness，不能手改参考store_type。",
+      "procedure": "P-G / P-M",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "GR06"
+    },
+    {
+      "id": "GR07",
+      "title": "前瞻查询与禁止的运行路径",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I5",
+        "I6"
+      ],
+      "fixture": "实际lookahead及exact标志；F13；初态完成和未完成前缀query。",
+      "action": "比较observer和原probe逐边输出，追踪原后缀起点遍历、首次完成和未完成返回；对预算/lazy/capture及有序min辅助API设置调用观察点。",
+      "expected": "三种返回(true,true)/(true,false)/(false,false)及顺序相同；普通受限编译/运行禁止GetNextStates、CompactFSM::Advance等路径。",
+      "coverage": "全部observer查询节点/边；前瞻组合由CA10–CA12细化。",
+      "procedure": "P-G / P-H",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "GR07"
+    },
+    {
+      "id": "GR08",
+      "title": "Unicode展开与字符计数隔离",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I2",
+        "I6"
+      ],
+      "fixture": "F03/F06；补充 JSON enum 的 NFD、引号、反斜线和 LF；规范/单字节两种 token 路径。",
+      "action": "对UTF-8跨token片段及否定类核验原语义前端与混淆字节图；记录TokenizerInfo反序列化的字符计数，并探测其读取位置。",
+      "expected": "字节不NFC重算、不截NUL、不替换非法UTF-8。字符计数允许按混淆字节重算；所有字符预算及依赖路径关闭且未被读取，不再要求计数等于原值。",
+      "coverage": "F03/F09/F12/F15；P1/P5/P10及全部profile图检查。",
+      "procedure": "P-G / P-M",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "GR08"
+    },
+    {
+      "id": "GR09",
+      "title": "有界 JSON 的语义复核",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I2",
+        "I7"
+      ],
+      "fixture": "F06/F07/F08/F11/F15；固定JSON选项。",
+      "action": "完整值层枚举F06的6值、F07的4对象、F08的111数组及F15的39字符串；按固定原生序列化构造witness。F11取具名循环path；负例分别覆盖缺字段、额外字段、错误action、非法path字符、越界整数、3项数组和错误转义。",
+      "expected": "native mask一致单独判定；完成输出另经独立JSON值/类型/约束验证。原前端忽略或弱化关键字不得算支持；任何新语义冲突阻断对应能力，不能只要求两侧同时错误。",
+      "coverage": "F06 6值、F07 4对象、F08 111数组、F15 39字符串全量；F11按循环次数取path；每负例类别至少1例×11profile。",
+      "procedure": "P-G / P-M",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "GR09"
+    },
+    {
+      "id": "GR10",
+      "title": "同 bytes 的不同 ID 历史",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I7"
+      ],
+      "fixture": "F01/F03/F04，各取规范编码与 singleton 编码；F04 保留 [1,248056,1] witness。",
+      "action": "分别在每条 ID 历史内做 A/B 差分，并回滚同样 token 数；比较 raw 目标 bytes。",
+      "expected": "同bytes的不同ID历史各自对照，保留token边界；不合并丢ID，不以byte状态相同跳过rollback历史验证。",
+      "coverage": "每 fixture 至少两种切分×11；33 added 的类别沿用 TK03 全量检查。",
+      "procedure": "P-H / P-O",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "GR10"
+    },
+    {
+      "id": "GR11",
+      "title": "EOS、padding 与完成状态",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I7"
+      ],
+      "fixture": "root ::= \"abc\" 的空/a/abc 状态及 F10；两个请求 stop、243 个 padding、非法 ID −1/N。",
+      "action": "未完成试 EOS，完成后接受；EOS 后只查终止或 rollback(1)，不调 native fill；非法调用经 adapter 安全拒绝。",
+      "expected": "完整位图包含普通/special/empty/padding/EOS所有ID；按参考实际分类。完成与terminated分开；EOS不消费词面，padding不能当空正文。",
+      "coverage": "2 stop×状态×11；全 padding 每正式 mask 比较；非法 ID 不致进程崩溃。",
+      "procedure": "P-M / P-H",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "GR11"
+    },
+    {
+      "id": "GR12",
+      "title": "合法操作轨迹与恢复",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7"
+      ],
+      "fixture": "本版固定文法和生成语料，另加[a-z]{0,512}长轨迹。",
+      "action": "覆盖 fill×2、accept、validate 正/负尾、失败 token、rollback(0/1/all)、reset、EOS→rollback(1)；记录正式消费数。",
+      "expected": "每操作返回/完成/终止和恢复后mask与参考相同；rollback按已成功接受token数，包含EOS零字节历史；终止后不调用非法native fill。",
+      "coverage": "按本版公共规程与执行矩阵：13正向fixture×11profile×100条×100宏步骤，至少114400次完整mask；F13/F14诊断另计。",
+      "procedure": "P-H / P-M",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "GR12"
+    },
+    {
+      "id": "GR13",
+      "title": "序列化保真与专用编译入口",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I2",
+        "I6"
+      ],
+      "fixture": "数值Grammar JSON、Latin-1承载TokenizerInfo、NUL/FF及去明文AST。",
+      "action": "结构化导出/导入后核验所有类型字段、bytes及引用；在云编译追踪优化器、ToString、EBNF重解析、RAW构造、排序和trie重建。",
+      "expected": "导入保真；云侧上述重建调用0，可信前端合法原生优化不误报；cloud完整分类缓存构建调用必须存在。",
+      "coverage": "F01–F15、11profile；特殊bytes和JSON转义；CA01–CA03入口故障。",
+      "procedure": "P-G / P-M",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "GR13"
+    },
+    {
+      "id": "GR14",
+      "title": "能力检测与拒绝分类",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I6"
+      ],
+      "fixture": "原生有效的 rule max_tokens/max_chars、capture、structural tags、temperature、jump-forward；递归括号 CFG；另无效 regex。",
+      "action": "按源格式、实际优化IR和选项逐层准入；注入未知节点、预算、lazy、capture、tag、token边、温度、真CFG及unsupported选项。",
+      "expected": "不支持项明确拒绝，不自动后端fallback或弱化；原前端语法错误与本适配不支持分开。已lower成普通有限图的schema长度约束不是运行预算，必须有F15正例。",
+      "coverage": "每类有效负例≥1及正向对照；任何未支持请求入队为 0；未来 CFG 正向另列延期。",
+      "procedure": "P-G / P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "GR14"
+    },
+    {
+      "id": "GR15",
+      "title": "图与缓存比较器的故障校准",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I1",
+        "I2",
+        "I3",
+        "I4",
+        "I5",
+        "I6"
+      ],
+      "fixture": "表M01–M12的受控单故障；各有不变异对照。",
+      "action": "只在未来隔离测试构建中逐一注入；记录对应检测点和具体首差异/拒绝原因，不进入正式服务。",
+      "expected": "12种故障全部由指定比较器或门禁检出；异常退出、普通超时不算有效检测。charcounts重算本身不算故障。",
+      "coverage": "12/12；可观测性不足记BLOCKED，不用随机命中替代。",
+      "procedure": "P-G / P-M / P-H",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "GR15"
+    },
+    {
+      "id": "GR16",
+      "title": "一般FSM生成与循环覆盖",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I2",
+        "I3",
+        "I5",
+        "I7"
+      ],
+      "fixture": "64个确定性源规则含32个无界循环族；64个有环byte-NFA低层fixture；具名FSM F05/F11/F12。",
+      "action": "按正文recipe冻结源/图、独立oracle和witness；图层穷尽256字节转移，源层对参考可达ID历史做全mask差分；长循环和回滚单独记录。",
+      "expected": "图层对应、token操作和全mask零差异；无限语言不能以有限枚举代替；低层图不能代替原生前端覆盖。反例保留同ID历史、profile和执行域。",
+      "coverage": "详见执行矩阵：生成源每项3profile×16checkpoint；toy图11profile；循环0/1/2/31/32/127/128/129/257/4096次；0次按原语义可能接受或拒绝。",
+      "procedure": "P-G / P-M / P-H",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "GR16"
+    },
+    {
+      "id": "CA01",
+      "title": "专用入口：优化图导入正例",
+      "fixture": "C_MAIN：root ::= \"ab\" | \"d\"；RAW ID0=a、1=ab、2=b、3=d、4=x、5=stop、6=空、7=padding；交换61/FF、62/00、64/10。",
+      "action": "可信前端生成并清理优化图；云侧专用入口导入并重建缓存。记录入口调用、数值图、原σ/trie、各状态A/R/U及同ID轨迹。",
+      "expected": "云侧重优化/ToString/EBNF重解析/RAW重排调用0，实际cache构建发生。初态允许{0,1,3}，接受0后仅{2}，再接受2后仅stop5；6/7始终拒绝。同图、同缓存分类与原参考逐项对应。",
+      "coverage": "全量字段和状态；NUL/FF同一fixture覆盖；另对全部已准入源fixture重复导入。",
+      "proof_refs": [
+        "I1",
+        "I2",
+        "I6",
+        "I7"
+      ],
+      "status": "NOT_RUN",
+      "legacy_id": null,
+      "execution_stage": "后续实现与功能验证",
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-G / P-M"
+    },
+    {
+      "id": "CA02",
+      "title": "专用入口：无效制品与禁路拒绝",
+      "fixture": "CA01有效包为基准；逐次改优化模式标记、rule/state/body引用、版本/profile摘要；加入禁用能力或开启cache/max_threads>1。",
+      "action": "分别提交单故障材料；观察注册校验、入口和READY发布。对有效对照确认通过。",
+      "expected": "每项在不安全访问/采样前明确拒绝，无READY、无模型执行、无原schema或无约束fallback。结构合法但来源重新发布并绑定的错误语义不冒充云侧可独立识别；其检测归CA03差分。",
+      "coverage": "至少标记、引用越界、版本、profile、未知能力、cache开关、线程开关7类；实际IR检查不能只信声明。",
+      "proof_refs": [
+        "I2",
+        "I6"
+      ],
+      "status": "NOT_RUN",
+      "legacy_id": null,
+      "execution_stage": "后续实现与功能验证",
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-G / P-M"
+    },
+    {
+      "id": "CA03",
+      "title": "专用入口：重优化与文本往返故障校准",
+      "fixture": "C_MAIN有效包及含FF/00、已清理AST的合法混淆优化图。",
+      "action": "隔离构建中分别把入口接回普通compile、增加GrammarOptimizer、走ToString/EBNF文本往返；与未变异B比较。",
+      "expected": "每个变异均由禁用调用计数或图/字节/行为差分检出，不能以同一条路径异常退出代替定位。FF/00往返不应被误当合法编码；无需声称每种重优化都必定改变最终mask。",
+      "coverage": "3类变异各1次以上；禁用GetNextStates和CompactFSM::Advance的探针同时校准。",
+      "proof_refs": [
+        "I2",
+        "I6"
+      ],
+      "status": "NOT_RUN",
+      "legacy_id": null,
+      "execution_stage": "后续实现与功能验证",
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-G / P-M"
+    },
+    {
+      "id": "CA04",
+      "title": "候选计划：空区间与阈值正例",
+      "fixture": "C_PLAN普通σ=[a,ab,b,d]，root ::= \"ab\" | \"c\" | \"e\"；另C_THRESHOLD取N=998/999/1000。",
+      "action": "比较原GetPossibleTokenIntervals输出与导入Plan；逐区间观察候选、空区间、gap和fill_reject更新；比较缓存和完整mask。",
+      "expected": "C_PLAN区间严格为[(0,2),(3,3),(4,4)]、possible=2，根允许{a,ab}。阈值三例返回rejected_filled依次True/False/False；N=999在首gap后计数1000转False。区间边界/访问/存储与原侧相同。",
+      "coverage": "所有扫描状态全量；first_char_mask为空的状态沿原分支跳过，不强求非空Plan；阈值前/等/后三点。",
+      "proof_refs": [
+        "I1",
+        "I3"
+      ],
+      "status": "NOT_RUN",
+      "legacy_id": null,
+      "execution_stage": "后续实现与功能验证",
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-G / P-M"
+    },
+    {
+      "id": "CA05",
+      "title": "候选计划：覆盖与边界校验",
+      "fixture": "CA04有效Plan；独立修改state键、漏项/重项、lo/hi、possible计数、profile/词表绑定。",
+      "action": "向B导入缺必要扫描状态、0≤lo≤hi≤m不满足、sum(hi−lo)与possible不符等材料；检查查询失败处理。",
+      "expected": "无效计划拒绝且不进入READY；缺Plan不得临时用原lower_bound重算，空区间不能被当缺项。结构合法且错误的重新发布并绑定计划需由可信前端/差分检出，不假定云侧可复原原顺序语义。",
+      "coverage": "缺项、重复键、倒置、负数、越界、计数不符、绑定错配7类及空区间合法对照。",
+      "proof_refs": [
+        "I1",
+        "I3",
+        "I6"
+      ],
+      "status": "NOT_RUN",
+      "legacy_id": null,
+      "execution_stage": "后续实现与功能验证",
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-G / P-M"
+    },
+    {
+      "id": "CA06",
+      "title": "候选计划：去空重排故障校准",
+      "fixture": "C_PLAN、C_THRESHOLD及非保序profile。",
+      "action": "隔离注入删空、合并、重排区间、计数改1、绕过Plan调用native lower_bound；比较事件流、阈值返回与缓存。",
+      "expected": "各变异由指定边界/访问/计数或禁用调用观察检出；删空可能保持最终mask和store_type相同，仍必须因事件或rejected_filled不符判FAIL。不得只用最终采样结果校准。",
+      "coverage": "5种变异；C_THRESHOLD的N=999定向观察首区间结束阈值。",
+      "proof_refs": [
+        "I1",
+        "I3",
+        "I6"
+      ],
+      "status": "NOT_RUN",
+      "legacy_id": null,
+      "execution_stage": "后续实现与功能验证",
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-G / P-M"
+    },
+    {
+      "id": "CA07",
+      "title": "ASCII谓词：跨高低字节正例",
+      "fixture": "C_ASCII：root ::= \"\" | \"a\" root；ID0=a、1=aa、2=b、3=stop、4=空、5=padding；交换61↔FF。",
+      "action": "全256字节检查集合；确认原优化图自递归快路径并比较a/aa与FF/FFFF的分支trace及同IDmask。",
+      "expected": "对每b满足ascii_pi[π(b)]=(b<128)，集合128位为1。0/1仍走all_accepted快路径；根及a历史后允许{0,1,3}。ASCII数值跨域不改变分支与分类。",
+      "coverage": "11全局profile×256谓词，加定向61/FF；快路径、fallback各有有效见证。",
+      "proof_refs": [
+        "I4",
+        "I7"
+      ],
+      "status": "NOT_RUN",
+      "legacy_id": null,
+      "execution_stage": "后续实现与功能验证",
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-G / P-M"
+    },
+    {
+      "id": "CA08",
+      "title": "ASCII谓词：尺寸与绑定校验",
+      "fixture": "合法32B的πASCII集合；长度31/33B、popcount127/129、缺字段、错profile摘要。",
+      "action": "分别导入；以有效32B/128位集合为对照，记录注册拒绝原因。",
+      "expected": "结构或绑定错误在READY前拒绝。恰128位但内容错误且被可信重新发布并绑定的集合，云侧无π不能独立认证语义；须由可信生产者校验及CA09差分发现。",
+      "coverage": "长度2点、popcount2点、缺失、绑定错配；无原π下载或原字符串fallback。",
+      "proof_refs": [
+        "I4",
+        "I6"
+      ],
+      "status": "NOT_RUN",
+      "legacy_id": null,
+      "execution_stage": "后续实现与功能验证",
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-G / P-M"
+    },
+    {
+      "id": "CA09",
+      "title": "ASCII谓词：原isascii故障校准",
+      "fixture": "C_ASCII及原低字节映高字节的profile。",
+      "action": "隔离把映射谓词换回isascii，或置换一真一假成员保持popcount128；比较predicate、快路径trace、A/R/U和mask。",
+      "expected": "isascii变异必须检出a/aa从fast变fallback，纵使最终mask仍相同也判FAIL；成员变异全256谓词检查必须定位首个错误byte。不能以最终mask无差异判mutation未生效。",
+      "coverage": "2类变异；单bit校验错误另由CA08拒绝，重新发布并绑定语义变异由可信域差分检测。",
+      "proof_refs": [
+        "I4",
+        "I6"
+      ],
+      "status": "NOT_RUN",
+      "legacy_id": null,
+      "execution_stage": "后续实现与功能验证",
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-G / P-M"
+    },
+    {
+      "id": "CA10",
+      "title": "前瞻observer：返回优先级正例",
+      "fixture": "C_OBSERVER五子例：r=a r|a；tail依次为ε|z、b、bc、ab|aabx；目标ax、abX、ab、ax、aaab。实际lookahead槽位从原优化IR读取。",
+      "action": "逐observer节点/边对原probe；比较初态、advance_ok、completed、suffix倒序、返回对和主体history；再比较局部A/R/U与全mask。",
+      "expected": "依次验证初态TT、中途TT且不读X、整后缀未完成TF、全失败FF。aaab按起点3失败→2完成返回TT，不访1；exact无budget时该候选U，不能以升序所得TF/A代替。每次查询后主体history恢复。",
+      "coverage": "全部实际query边；普通FSM循环、多规则、UTF8中间态由F13/GR07补充；若源前端未触发指定路径则BLOCKED补合法见证。",
+      "proof_refs": [
+        "I2",
+        "I5",
+        "I7"
+      ],
+      "status": "NOT_RUN",
+      "legacy_id": null,
+      "execution_stage": "后续实现与功能验证",
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-G / P-M"
+    },
+    {
+      "id": "CA11",
+      "title": "前瞻observer：缺查询与资源拒绝",
+      "fixture": "CA10有效observer；删除必查询边、wrong lookahead槽位、next_state越界、缺initial_completed、错词表绑定、超资源上限。",
+      "action": "校验查询域闭包与引用后导入；另以test-only查询触发缺边；观察错误类别与fallback调用。",
+      "expected": "缺查询/无效引用/超限必须明确拒绝，无READY或运行中成功结果；缺边不能返回普通(false,false)，不能调用原AST或逆映射回退。首次complete之后不会访问的后缀边不要求无条件存在。",
+      "coverage": "6类单故障；真实不匹配与缺表分别测试；限额L−1/L/L+1在PF02展开。",
+      "proof_refs": [
+        "I5",
+        "I6"
+      ],
+      "status": "NOT_RUN",
+      "legacy_id": null,
+      "execution_stage": "后续实现与功能验证",
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-G / P-M"
+    },
+    {
+      "id": "CA12",
+      "title": "前瞻observer：状态与顺序故障校准",
+      "fixture": "CA10五子例及F13。",
+      "action": "逐次忽略初态complete、完成后继续读、把未完成置complete、起点改升序、后缀间不复位、将advance_ok误换活跃状态判断；比较指定局部事件及A/R/U。",
+      "expected": "每个可达变异在对应返回/分类/历史观察点被检出；aaab升序应从TT/U变TF/A，abX继续读会丢首次完成。advance_ok专项需先有原primitive见证，不用无效或未触发样例冒充覆盖。",
+      "coverage": "6类变异及不变异对照；覆盖不足BLOCKED，不以最后mask可能相同豁免。",
+      "proof_refs": [
+        "I5",
+        "I6"
+      ],
+      "status": "NOT_RUN",
+      "legacy_id": null,
+      "execution_stage": "后续实现与功能验证",
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-G / P-M"
+    },
+    {
+      "id": "DF01",
+      "title": "Unicode前瞻缺陷：原生诊断",
+      "fixture": "F13：root ::= r [乡-乢] \"x\"；r ::= \"b\" r | \"b\"。固定Qwen ID4494=ba；双码点范围不得简化成单点。",
+      "action": "隔离原参考编译，确认r的派生exact lookahead；读probe、局部分类和初始mask；新matcher直接accept4494，另用独立byte语义判断。",
+      "expected": "源码预测probe=(True,False)、4494局部A、初始mask4494=1，但accept4494=False；独立语义也拒绝ba。公开状态仍未完成/未终止，恢复后mask与初始参考对应。仅缺陷复现通过，不标schema语义通过。",
+      "coverage": "完整原mask另留存；原AST两码点截断路径、exact标志和实际ID字节须先核验。",
+      "proof_refs": [
+        "I5",
+        "I7"
+      ],
+      "status": "NOT_RUN",
+      "legacy_id": null,
+      "execution_stage": "后续实现与功能验证",
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-G / P-M"
+    },
+    {
+      "id": "DF02",
+      "title": "Unicode前瞻缺陷：严格混淆兼容",
+      "fixture": "F13及定向π交换61/FF、62/00、E4/7F；4494混淆bytes=00FF；另全局P0–P10。",
+      "action": "隔离B从混淆材料重建缓存，与DF01原参考按状态/同ID比较；以用理想Unicode byte前瞻替代observer作为单故障对照。",
+      "expected": "B保留probeTF、局部A、mask4494=1及accept=False，所有ID位与A相同；不能因混淆侧修好错误而判兼容通过。正确Unicode前瞻替换必须在probe/分类或mask差分中被检出。",
+      "coverage": "所有扫描状态与全位图；仅诊断绕过服务门禁，正常入口继续DF03拒绝。",
+      "proof_refs": [
+        "I1",
+        "I2",
+        "I5",
+        "I7"
+      ],
+      "status": "NOT_RUN",
+      "legacy_id": null,
+      "execution_stage": "后续实现与功能验证",
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-G / P-M"
+    },
+    {
+      "id": "DF03",
+      "title": "Unicode前瞻缺陷：正式服务拒绝",
+      "fixture": "F13、固定登记结构签名及已证明等价变体；合法Unicode正向fixture作对照。",
+      "action": "经正式准入提交；尝试通过用户参数启用诊断或复用诊断handle；观察READY与模型队列。",
+      "expected": "登记缺陷在生成前明确拒绝，无可用READY/模型入队/无约束fallback；诊断绕过不能从正常请求开启。合法Unicode对照不被一律封禁；拒绝名单不声称覆盖全部未知native缺陷。",
+      "coverage": "源请求、注册制品及句柄3入口；缺陷和正向对照各至少1项。",
+      "proof_refs": [
+        "I5",
+        "I6",
+        "I8"
+      ],
+      "status": "NOT_RUN",
+      "legacy_id": null,
+      "execution_stage": "后续实现与功能验证",
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-G / P-M"
+    },
+    {
+      "id": "DF04",
+      "title": "CRCRLF词表trie缺陷：原生诊断",
+      "fixture": "F14：root ::= \"\\r\\r\\n\"；目标ID201=0D、317=0D0A、5744=0D0D0A。使用字面量EBNF，非JSON enum。",
+      "action": "导出原σ/trie，追踪317拒绝与5744跳过；读初始mask；在新诊断matcher直接accept5744并检查完成/终止。",
+      "expected": "源码预测原trie把5744纳入317子树，mask5744=0；直接accept5744=True、completed=True、terminated=False。独立语义接受CRCRLF；这是位图误拒绝，不是输入非法。",
+      "coverage": "完整位图与祖先/skip事件；索引从完整profile查询κ(ID)，不硬编码base-vocab静态索引。",
+      "proof_refs": [
+        "I1",
+        "I3",
+        "I7"
+      ],
+      "status": "NOT_RUN",
+      "legacy_id": null,
+      "execution_stage": "后续实现与功能验证",
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-G / P-M"
+    },
+    {
+      "id": "DF05",
+      "title": "CRCRLF词表trie缺陷：严格混淆兼容",
+      "fixture": "F14，P9仅交换0A/0D；5744混淆为0A0A0D。",
+      "action": "B保原σ/trie/Plan重建，对照DF04；隔离RAW重排混淆TI及修find为startswith分别作变异，追踪候选访问。",
+      "expected": "R3的mask5744仍0、直接accept仍True且完成；全mask与A相同。RAW重排对照预测mask5744=1；更正trie也不能算原baseline兼容。差异须定位到原祖先/skip关系。",
+      "coverage": "冻结TI序列化导入正例与2种布局变异；P9定向、其余profile作兼容覆盖。",
+      "proof_refs": [
+        "I1",
+        "I3",
+        "I7"
+      ],
+      "status": "NOT_RUN",
+      "legacy_id": null,
+      "execution_stage": "后续实现与功能验证",
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-G / P-M"
+    },
+    {
+      "id": "DF06",
+      "title": "CRCRLF词表trie缺陷：正式服务拒绝",
+      "fixture": "F14及固定profile下登记的缺陷结构；其他无该缺陷的CR/LF字面量作正向对照。",
+      "action": "分别经源请求/制品注册/句柄调用尝试正常推理；禁止诊断句柄进入服务；验证有效profile绑定。",
+      "expected": "登记F14在模型生成前拒绝，无READY或fallback；不能把mask误拒绝解释成正确约束。正向CR/LF不被全局禁用；新profile必须重新认证，不能复用旧缺陷或通过证明。",
+      "coverage": "3入口、profile错配及正向对照；与DF04/05诊断结果分开报告。",
+      "proof_refs": [
+        "I1",
+        "I3",
+        "I6",
+        "I8"
+      ],
+      "status": "NOT_RUN",
+      "legacy_id": null,
+      "execution_stage": "后续实现与功能验证",
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-G / P-M"
+    },
+    {
+      "id": "RT01",
+      "title": "实际配置与停止三集合",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "固定 config/tokenizer/generation_config；默认请求及显式等效请求。",
+      "action": "按原生次序合并，分别捕获编译、matcher、engine 的有效集合及参数，在 worker 加载后再核验。",
+      "expected": "按固定实际配置确认S_c={248046}、S_m=S_e={248044,248046}及N=248320；若执行环境不符先阻断核对，不改golden掩盖版本差异。token分类由原TokenizerInfo确认。",
+      "coverage": "默认/显式两类×runtime profiles；S7 附真实有效配置，不只保存请求。",
+      "procedure": "P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT01"
+    },
+    {
+      "id": "RT02",
+      "title": "新入口与首次采样约束",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "拟新增serialized_grammar_handle或等价专用入口；原生schema入口为互斥对照。",
+      "action": "通过正式入口关联编译Future，等待READY后新建Matcher；记录首个采样的prefix_id/mask版本与logits应用；试图将句柄作为EBNF或同时传两个约束类型。",
+      "expected": "首个新token使用空正文前缀位图；句柄不当EBNF，冲突入口拒绝；prompt闭合think标记不被当新生成正文。",
+      "coverage": "进程内和序列化导入路径×分部署runtime profiles；cloud专用分类构建必须发生；重优化/文本往返/fallback为0；首步全mask对齐。",
+      "procedure": "P-R / P-M",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT02"
+    },
+    {
+      "id": "RT03",
+      "title": "EOS 与 engine 同步终止",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "root ::= \"ab\"，空/a/ab 状态，两个 stop；[EOS,h(x)] 接口批次。h 表示独立单字节表。",
+      "action": "未完成试 EOS，完成后接收；检查 native 与 manager/engine 调度，按实际消费记录输出。",
+      "expected": "EOS 后无新增正文，尾部被忽略 token 不输出；manager 终止行全一不能使引擎继续生成。native 终止后不 fill。",
+      "coverage": "2 stop×3 状态×runtime profiles；全 mask、正文 ab；TK16 共享输出 witness。",
+      "procedure": "P-H / P-O / P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT03"
+    },
+    {
+      "id": "RT04",
+      "title": "停止与文本采样参数拒绝",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "ignore_eos=True、min_tokens>0、额外 stop 文本/ID、terminate_without_stop_token=True、text logprobs、bad_words、detokenize=True。",
+      "action": "逐项经真实入口和有效配置合并注入；未暴露参数从内部启动配置注入。",
+      "expected": "明确拒绝，不忽略/改写/无约束放行；支持参数对照正常。错误不携带原 prompt 或 schema 内容。",
+      "coverage": "每类至少 1 个显式和适用默认冲突；拒绝后 enqueue/model/fallback 调用为 0。",
+      "procedure": "P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT04"
+    },
+    {
+      "id": "RT05",
+      "title": "validate 与失败恢复",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "root ::= \"abc\"；初态和 a 态；空列表、合法串、首/中/末坏 token、token 内部分失败和 EOS 批次。",
+      "action": "调用 validate，再 fill、正式 accept；与调用前状态和原 wrapper 的最长可接受前缀返回值对照。",
+      "expected": "validate按固定wrapper实际消费语义对照；恢复后mask/状态一致；EOS后批尾不假设消费。模型侧输出处理不承担生成下一mask的专用新逻辑。",
+      "coverage": "每类×runtime profiles；所有恢复点全 mask、终止位与 wrapper 计数一致。",
+      "procedure": "P-H",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT05"
+    },
+    {
+      "id": "RT06",
+      "title": "回滚及完整 reset",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "abc→EOS，两种 stop；未终止 rollback(0/1/all)、EOS 后 rollback(1)、新请求复用。",
+      "action": "比较原 wrapper 与新建 matcher；同时观察 num_processed_tokens、终止缓存和请求 phase 状态。",
+      "expected": "EOS 零 byte 历史正确恢复；reset 无跨请求残留。负 k/越界在 adapter 安全拒绝，不赋予终止后 rollback(0) 新语义。",
+      "coverage": "全部边界×runtime profiles；32 轮跨请求复用；GR12 轨迹在 wrapper 层抽取200条重放。",
+      "procedure": "P-H",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT06"
+    },
+    {
+      "id": "RT07",
+      "title": "异步批次与请求状态隔离",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "同一active profile内ab/ac两文法；活跃、终止、取消请求混合。",
+      "action": "用参考ID回放，在编译完成/CPU accept/位图提交位置设置确定性屏障；交错A/B请求及batch行复用，强制编译Future完成乱序。",
+      "expected": "mask(h)只用于h后的采样；前一ID接受后才能形成下一prefix mask。forward重叠不放宽此依赖；无跨请求或复用行串写。",
+      "coverage": "串行、异步开启、8请求交错；正常/取消/编译失败各一轮；每步prefix/row/profile/grammar版本可追踪。",
+      "procedure": "P-H / P-M / P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT07"
+    },
+    {
+      "id": "RT08",
+      "title": "完成判定与最终校验",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "相同正文前缀，分别以正常 EOS、length、正文完成未EOS、cancel、timeout、disconnect、后端异常结束。",
+      "action": "记录 matcher完成/停止、finish_reason、流完整性、严格UTF-8及独立语言校验；再注入完整但 schema 错误的正文。",
+      "expected": "schema_success要求grammar允许的停止、流完整、逆映射bytes正确及独立语义校验都通过；text/JSON模式另需严格UTF-8，低层raw-only模式仅按bytes语言判定；一般max_tokens截断/取消不算结构化成功。缺陷诊断永不标schema_success。",
+      "coverage": "7 类结束＋1类错误正文；虚假成功=0；不要求任意有限 max_tokens 请求必完成。",
+      "procedure": "P-O / P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT08"
+    },
+    {
+      "id": "RT09",
+      "title": "失败生命周期与无 fallback",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "prepare_profile/prepare_grammar/register_profile/register_grammar/generate各阶段故障及资源超限。",
+      "action": "检查请求中止、资源引用与半成品清理、共享对象存活；故障恢复后提交合法请求。不强制集中式可信前端或worker退出。",
+      "expected": "未完整构建不发布READY；失败请求中止且不扰动其他只读共享缓存；无原schema恢复或无约束回退。资源限额按PF02实测，普通日志不打印载荷。",
+      "coverage": "全部故障点；32轮创建/取消；待处理对象回基线；S7至少取消和load失败冒烟。",
+      "procedure": "P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT09"
+    },
+    {
+      "id": "RT10",
+      "title": "句柄与不可变版本绑定",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "正确句柄；profile、tokenizer布局、backend、serializer、编译选项、capability或payload digest错配。",
+      "action": "逐字段替换并交叉引用旧/新版本，注入未知/未READY句柄；同配置多请求正常复用。",
+      "expected": "错配或未READY在生成前拒绝，同一合法配置可复用；不要求首版实现租户、计费、签名体系。未来网络认证独立排期。",
+      "coverage": "7类单字段错配、未知与未READY；合法复用≥2请求。",
+      "procedure": "P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT10"
+    },
+    {
+      "id": "RT11",
+      "title": "最终缓存隔离与原子发布",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "同内容键重复提交；key含grammar、IntervalPlan、observer、capability/options、profile/layout、backend/serializer完整摘要；逐项变异及并发同key失败。",
+      "action": "记录外层CompiledGrammar cache命中、构建次数和不可变对象摘要；每请求独立Matcher。冻结native cache_enabled=False/max_threads=1。",
+      "expected": "同键可复用最终产物，错键不命中，半成品不可见；原生跨规则热缓存和多线程不偷偷打开。并发服务不等于多线程编译。",
+      "coverage": "各维度逐一变异、所有失败点；错误命中/半成品加载=0；恢复重试成功。",
+      "procedure": "P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT11"
+    },
+    {
+      "id": "RT12",
+      "title": "首版功能拒绝与关闭对照",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "逐项N01–N12；普通工具参数JSON与thinking关闭纯文本正例。",
+      "action": "针对每个入口开关及对应载荷分别提交；检查真实有效配置和编译IR，不只查用户声明。",
+      "expected": "每个禁用特性在相关计算前拒绝且无fallback；正文写有thinking/MM标记不误当启用请求；未来正向适配列为DEFERRED。",
+      "coverage": "12项门禁至少各1正当拒绝及相应关闭对照；输入多模态与仅标记字面量分开。",
+      "procedure": "P-G / P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT12"
+    },
+    {
+      "id": "RT13",
+      "title": "混淆分词与各worker加载",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "正确混淆分段入口及worker配置；缺插件、版本错误、错误profile、绕过必要profile加载。",
+      "action": "从混淆分段经过实际BPE得到ID，再经TokensPrompt进入模型；逐进程确认需要的facade/control元数据来源，注入构造和get_vocab失败。",
+      "expected": "实际需要tokenizer的进程/worker加载同profile；只能用控制元数据，不能补载原vocab；可信前端外不做原prompt再次encode。失败拒绝。",
+      "coverage": "每进程角色正/负覆盖；S7必须真实worker证据，mock不替代；ID详测沿用TK。",
+      "procedure": "P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT13"
+    },
+    {
+      "id": "RT14",
+      "title": "集中式可信边界和云模块数据流",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "独立标记原prompt、schema属性名、正文、π；无约束和约束请求。",
+      "action": "对可信前端、编译模块、推理模块分别标记数据来源，捕获接口、日志、错误及序列化字段；屏蔽云模块访问原schema/π/原vocab后运行准备和回放。",
+      "expected": "可信前端允许原文；编译/推理常规接口只含混淆数据、ID和元数据；未授权原文呈现0。集中式同进程不声称内存隔离或抗攻击保密。",
+      "coverage": "正常/编译失败/解析失败/取消路径；每类数据至少1个动态canary，不能仅全文grep。",
+      "procedure": "P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT14"
+    },
+    {
+      "id": "RT15",
+      "title": "载荷清理和profile生命周期",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "原schema属性/规则名/const、原vocab、π、完整原字节顺序256桶目录；合法32B πASCII集合对照。",
+      "action": "检查Grammar AST数值/规则名/regex/debug字段；只保合法占位、混淆图、计划与observer。请求中尝试同profile_id换表或替换句柄对象。",
+      "expected": "原source/vocab/π、完整原字节顺序256桶目录及原字面量不进入云模块制品；32B πASCII集合按S1合法保留；无需禁存合法混淆bytes或原ID。首版单profile请求内不可换表；未来多profile仍DEFERRED。",
+      "coverage": "全字段清单；成功及各失败路径；不批准常驻字段=0，未说明对象不能忽略。",
+      "procedure": "P-G / P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT15"
+    },
+    {
+      "id": "RT16",
+      "title": "泄漏观测器校准",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "故意cloud compile日志打印原schema、普通输出提交原正文；阴性为公开控制常量、可信前端合法原文、偶然相同bytes及合法πASCII集合。",
+      "action": "扫描stdout/stderr、请求log、错误响应、trace、metric、持久cache，并结合来源/区域确认命中。",
+      "expected": "故意泄漏原schema到cloud compile日志及原正文到普通输出两类阳性均检出；可信前端允许原文、偶然相同bytes不误报；无检出不能证明内存擦除或不可逆。",
+      "coverage": "至少2阳性/4阴性；未裁决命中不得PASS；公开报告只含安全引用。",
+      "procedure": "P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT16"
+    },
+    {
+      "id": "RT17",
+      "title": "接口与时序检测器校准",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "8类故障：错profile、错grammar、stale mask、batch行串写、未READY发布、EOS后未消费批尾输出、泄漏原文、无约束fallback。",
+      "action": "在隔离未来harness逐个注入；先证明对应健康路径通过，再证明观测点可捕获该故障。",
+      "expected": "8/8在明确定义检查点检出；进程崩溃、环境OOM、无报告超时不算有效检测。",
+      "coverage": "每mutant明确检测器与最小反例；重叠TK/GR缺陷可共享证据但保留映射。",
+      "procedure": "P-H / P-O / P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT17"
+    },
+    {
+      "id": "RT18",
+      "title": "相同 logits 的采样条件",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "20组固定float32 logits，含同值tie；合法checkpoint的全mask；greedy与固定随机数输入。",
+      "action": "同采样参数和同随机流对A/B应用mask并采样；逐项比较masked logits及ID，padding/EOS同处理。",
+      "expected": "给相同logits、ID位图和独立同随机数流，应用mask后候选集合及采样ID一致。真实GPU两请求的自然生成文本可因数值/调度不同，不以跨设备逐字相等作为普遍验收。",
+      "coverage": "至少100个checkpoint×20 logits×greedy/随机两方式；种子及RNG实现冻结。",
+      "procedure": "P-M / P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT18"
+    },
+    {
+      "id": "RT19",
+      "title": "修改范围和默认路径回归",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "S1批准的4个compiler接入、header/FFI/Python绑定、只读构建桥、vLLM新输入type及独立适配包。",
+      "action": "审查最终diff与有效调用；在未启用混淆模式的同commit运行原生代表性测试和接口冒烟；对专用类型/普通类型混用做负例。",
+      "expected": "常规Matcher/Earley/GPU/scheduler算法不因本模式改动；若必须扩大范围先回S1/S2确认；默认路径行为不变，诊断模式不能由用户开关启用。",
+      "coverage": "完整生产diff审查；至少12个普通基线用例。不是全vLLM回归或性能零开销证明。",
+      "procedure": "P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT19"
+    },
+    {
+      "id": "RT20",
+      "title": "Qwen集中式端到端验收",
+      "execution_stage": "后续实现与功能验证",
+      "proof_refs": [
+        "I7",
+        "I8"
+      ],
+      "fixture": "固定Qwen3.8-27B；12个prompt/schema配对，P4/P6，greedy与temperature=0.7、top_p=1、seed=20261110；另4个无约束prompt；两个profile在分别启动的单profile部署轮次执行。",
+      "action": "12对分配F05/F07/F11/F12各3对，保存请求；每次原prompt ID先比对。对候选实际采样历史由独立原生Matcher逐步回放比全mask，再核验输出与停止。无约束4条×2profile×2采样方式另计。",
+      "expected": "48条约束和16条无约束正常请求均有完整成功记录；对照使用同历史不是强迫两模型独立请求同输出。若达到max_tokens未完成应记录失败/不完整并审查fixture，不能改成成功或mock替代。",
+      "coverage": "至少64条真实模型请求，其中至少8条约束请求以实际GPU并发≥4执行并逐步核验mask绑定；定向EOS/截断/取消另计；依赖环境缺失BLOCKED。",
+      "procedure": "P-T / P-M / P-O / P-R",
+      "priority": "P0",
+      "status": "NOT_RUN",
+      "scope": "CENTRAL_REQUIRED",
+      "legacy_id": "RT20"
+    },
+    {
+      "id": "PF01",
+      "title": "共享包与每schema尺寸",
+      "fixture": "F01–F15及生成语法，固定JSON serializer；原样/已声明压缩器参数。",
+      "action": "分别计raw字节、wire字节、Grammar/Plan/observer组成、profile常驻与每schema重复项；记R+1完整图复制因子、状态/边/区间/observer节点数。",
+      "expected": "尺寸是实际输出长度，不从schema长度或S1小中大情景反推；共享profile只计一次，cache不得混入云前端输入。",
+      "coverage": "全部固定fixture；生成源至少小中大各3个；无前瞻/有前瞻分别统计。",
+      "proof_refs": [
+        "I8"
+      ],
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P1",
+      "procedure": "P-P",
+      "execution_stage": "后续实现与功能验证",
+      "status": "NOT_RUN",
+      "legacy_id": null
+    },
+    {
+      "id": "PF02",
+      "title": "资源限额与明确拒绝",
+      "fixture": "实际配置的wire bytes、解压bytes、状态/边、observer节点/边、候选区间、构建deadline限额。",
+      "action": "每个整数限额取L−1/L/L+1；用实际最终序列化尺寸或精确低层fixture对齐，不按schema字符数；若编码不能表示恰好L±1，取最近可表示内/外界并登记偏移。超时用受控时钟/阶段阻塞作确定性检查。",
+      "expected": "边界策略明确且一致，超限拒绝并无READY或fallback；资源上限值需在后续实现前登记，不把S1估算当默认配置。构建超时不能作为差分通过。",
+      "coverage": "每个声明资源上限3点；压缩解包膨胀至少1项；deadline前/后2点。",
+      "proof_refs": [
+        "I5",
+        "I6",
+        "I8"
+      ],
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P0",
+      "procedure": "P-R / P-P",
+      "execution_stage": "后续实现与功能验证",
+      "status": "NOT_RUN",
+      "legacy_id": null
+    },
+    {
+      "id": "PF03",
+      "title": "准备阶段与逐token耗时分离",
+      "fixture": "固定硬件/CPU线程/依赖，三个可达场景：首次profile及schema、profile已载但schema新、profile及最终schema缓存均命中；并发1/8。",
+      "action": "准备各阶段记录前端lower、observer/plan、序列化、压缩、导入校验、分类缓存、READY；真实模型记录TTFT/TPOT与CPU mask/accept，预热环境5次、测量30次；每个cold样本重新清理对应profile/schema缓存并核验未命中，warm样本核验命中，预热不能改变场景。",
+      "expected": "报告median/p95/max及失败数；原参考与候选同选项，默认值另列。S3不预设速度提升或可接受退化百分比，性能SLA待实测评审。",
+      "coverage": "3准备场景×2并发，CPU与GPU阶段分别记录；必要重复只为失败或新改动。",
+      "proof_refs": [
+        "I8"
+      ],
+      "scope": "CENTRAL_REQUIRED",
+      "priority": "P1",
+      "procedure": "P-P",
+      "execution_stage": "后续实现与功能验证",
+      "status": "NOT_RUN",
+      "legacy_id": null
+    },
+    {
+      "id": "PF04",
+      "title": "未来边云传输验证",
+      "fixture": "相同profile/envelope经两个进程及真实2 Gbps限速链路；首次schema和句柄命中。",
+      "action": "比较进程内与网络导入后的语义对象和全mask；量测载荷/RTT/压缩/解包/云编译；断连重试不得发布半成品。",
+      "expected": "未来拆分不新增每token位图往返；payload理论时间=B/250000 ms仅为计算下限；本轮集中式不以真实网络结果作为已通过结论。",
+      "coverage": "未来拆分阶段必做；本轮仅本地序列化边界由GR01/RT14覆盖。",
+      "proof_refs": [
+        "I8"
+      ],
+      "scope": "FUTURE_SPLIT",
+      "priority": "P1",
+      "procedure": "P-P",
+      "execution_stage": "后续实现与功能验证",
+      "status": "NOT_RUN",
+      "legacy_id": null
+    }
+  ],
+  "migration": [
+    [
+      "TK01–16",
+      "保留并更新",
+      "输入分段、BPE同ID及输出增量bytes要求延续；全profile扩至11个"
+    ],
+    [
+      "GR01 GR06 GR13",
+      "改写",
+      "从完整缓存运输改为混淆Grammar导入和cloud实际重建"
+    ],
+    [
+      "GR02 GR05",
+      "强化",
+      "原σ/trie及错误剪枝必须保留；新增DF回归"
+    ],
+    [
+      "GR07 GR08 GR15",
+      "改写",
+      "observer/禁路契约；字符计数允许重算，非法开启预算才是故障"
+    ],
+    [
+      "GR03 GR04 GR09–12 GR14 GR16",
+      "保留并扩展",
+      "普通字节图、一般FSM循环、语义/兼容双判定和有界覆盖"
+    ],
+    [
+      "RT01–09 RT13 RT18 RT20",
+      "保留并细化",
+      "正式入口、异步prefix时序、同历史回放及集中式真实模型"
+    ],
+    [
+      "RT10–12 RT14–17 RT19",
+      "改写",
+      "单profile句柄绑定、最终缓存、cloud不恢复schema、批准改动范围"
+    ],
+    [
+      "旧租户 签名 远程传输要求",
+      "移出首版",
+      "未来独立认证与网络验证；不增加集中式未授权产品功能"
+    ],
+    [
+      "CA01–12 DF01–06 PF01–04",
+      "新增",
+      "四处编译适配、两个缺陷三层回归、尺寸及资源测量"
+    ]
+  ],
+  "interpretation": "与同版DOCX的公共规程、执行矩阵、生成规约和能力门禁共同解释；非可执行测试程序。",
+  "sources": [
+    {
+      "label": "X1",
+      "title": "XGrammar 编译入口 候选区间与分类缓存",
+      "url": "https://github.com/mlc-ai/xgrammar/blob/97787376faee5ed8466cfad57c99855e4ce2f6aa/cpp/grammar_compiler.cc"
+    },
+    {
+      "label": "X2",
+      "title": "TokenizerInfo 排序 前缀索引与序列化",
+      "url": "https://github.com/mlc-ai/xgrammar/blob/97787376faee5ed8466cfad57c99855e4ce2f6aa/cpp/tokenizer_info.cc"
+    },
+    {
+      "label": "X3",
+      "title": "Earley 字节推进 字符类与完成行为",
+      "url": "https://github.com/mlc-ai/xgrammar/blob/97787376faee5ed8466cfad57c99855e4ce2f6aa/cpp/earley_parser.cc"
+    },
+    {
+      "label": "X4",
+      "title": "Grammar 优化 字符展开与前瞻分析",
+      "url": "https://github.com/mlc-ai/xgrammar/blob/97787376faee5ed8466cfad57c99855e4ce2f6aa/cpp/grammar_functor.cc"
+    },
+    {
+      "label": "X5",
+      "title": "Grammar 数字节点 序列化字段与公开接口",
+      "url": "https://github.com/mlc-ai/xgrammar/blob/97787376faee5ed8466cfad57c99855e4ce2f6aa/cpp/grammar_impl.h"
+    },
+    {
+      "label": "X6",
+      "title": "CompactFSM 查找约束与序列化",
+      "url": "https://github.com/mlc-ai/xgrammar/blob/97787376faee5ed8466cfad57c99855e4ce2f6aa/cpp/fsm.cc"
+    },
+    {
+      "label": "X7",
+      "title": "JSON 序列化 数字字段与字符串字节承载",
+      "url": "https://github.com/mlc-ai/xgrammar/blob/97787376faee5ed8466cfad57c99855e4ce2f6aa/cpp/support/json_serializer.h"
+    },
+    {
+      "label": "X8",
+      "title": "Matcher 位图 接受 回滚与停止逻辑",
+      "url": "https://github.com/mlc-ai/xgrammar/blob/97787376faee5ed8466cfad57c99855e4ce2f6aa/cpp/grammar_matcher.cc"
+    },
+    {
+      "label": "X9",
+      "title": "Grammar Python 序列化和反序列化接口",
+      "url": "https://github.com/mlc-ai/xgrammar/blob/97787376faee5ed8466cfad57c99855e4ce2f6aa/python/xgrammar/grammar.py"
+    },
+    {
+      "label": "X10",
+      "title": "Compiler Python 接口与 CompiledGrammar 对象",
+      "url": "https://github.com/mlc-ai/xgrammar/blob/97787376faee5ed8466cfad57c99855e4ce2f6aa/python/xgrammar/compiler.py"
+    },
+    {
+      "label": "X11",
+      "title": "JSON Schema 的语义转换与字面量生成",
+      "url": "https://github.com/mlc-ai/xgrammar/blob/97787376faee5ed8466cfad57c99855e4ce2f6aa/cpp/json_schema_converter.cc"
+    },
+    {
+      "label": "V1",
+      "title": "vLLM XGrammar 后端初始化 编译 验证与 Matcher 包装",
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/structured_output/backend_xgrammar.py"
+    },
+    {
+      "label": "V2",
+      "title": "vLLM StructuredOutputManager 编译调度与位图",
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/structured_output/__init__.py"
+    },
+    {
+      "label": "V3",
+      "title": "vLLM 请求约束类型与编译键",
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/structured_output/request.py"
+    },
+    {
+      "label": "M1",
+      "title": "Qwen3.8 27B 固定模型配置与 tokenizer 文件",
+      "url": "https://huggingface.co/Qwen/Qwen3.8-27B/tree/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
+    }
+  ]
+}

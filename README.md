@@ -1,131 +1,321 @@
-# 混淆字节约束解码集中式 Demo
+# 混淆 tokenizer 与 vLLM 集中式 Demo
 
-**T01 已通过用户检查并提交**：`fc1e3b4e463709d2fc26c3a7e3ae93d46d891c41`，tag `demo-t01-tokenizer`。
+本仓库交付已确认的 **T01 离线 tokenizer 混淆**和 **T02 无约束文本真实 vLLM 推理及输出还原**。T02 在 macOS arm64 CPU 上完成 66 项分段回归、12 组真实服务端到端验证。**910B、27B 正式权重、Grammar、MTP 尚未验证；T03 未开始。**
 
-当前已完成实现和验证、等待用户检查 **T02：27B 完整 tokenizer 分段验证＋固定随机权重最小模型真实 vLLM 集成验证**。实现范围、验收和限制见 `docs/task02_design.md`；66项分段回归与12组真实服务验收全部通过，详见T02测试报告。27B 正式权重及 910B3 验证移至 T04。
+| 检查点 | commit | tag |
+|---|---|---|
+| T01 | `fc1e3b4e463709d2fc26c3a7e3ae93d46d891c41` | `demo-t01-tokenizer` |
+| T02 | `9b1aa25b6954b49e2985ed7b7963af797a7c25b1` | `demo-t02-unconstrained` |
 
-## T01 运行环境与历史边界
-
-- T01 核心实现：Python ≥ 3.10；段内 BPE 运行时只使用标准库。T02 的 vLLM 集成另需下文列出的环境。
-- 差分测试：`tokenizers==0.23.2`，调用其原生 Rust BPE。
-- 模型资产：固定 `Qwen/Qwen3.8-27B` revision `1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0`。
-- 源文件列表与 SHA-256 在 `src/mixed_tokenizer/reference.py`。源码适配器验证完整文件内容，不能只修改文件名冒充相同版本。
-- 仅需 tokenizer/config 五个小文件，不需要模型权重或 NPU。
-
-可以在隔离环境安装测试依赖：
+T02 tag 保存审阅通过的代码和证据；本 README、辅助脚本和文档归档由后续交付提交补齐。**复现请使用交付标签 `demo-t02-handoff`**；开发分支为 `demo/scheme3`。历史报告中的“待审”是生成时状态，当前批准情况见 [CHECKPOINTS](docs/CHECKPOINTS.md)。
 
 ```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements-test.txt
+git clone --branch demo/scheme3 git@github.com:Catherine-Chu/vllm-mixed-tokenizer-demo.git
+cd vllm-mixed-tokenizer-demo
+git checkout demo-t02-handoff
 ```
 
-## 输入格式与云侧加载目标
+私有仓库需由仓库所有者为同事配置访问权限；无需向同事转发个人 token/SSH 私钥。检出 tag 用于固定版本复现，继续开发时切回开发分支或另建分支。
 
-离线输入是模型发布目录配套的 `tokenizer.json`、`tokenizer_config.json`、`config.json` 和 `generation_config.json`。当前适配器还核验 S1 保存的 `model_info.json` 来源快照；该快照不是 HF tokenizer 的标准运行文件。本项不读取 `.safetensors` 等模型权重文件，不修改 embedding 或输出 head。
+## 1. 选择运行路径
 
-输出 `runtime/mixed_tokenizer.json` 使用本项目的 `mixed-byte-bpe-v1` 格式。它与原 `tokenizer.json` 都采用 JSON 容器，但不是相同协议，不能只改文件名交给未修改的 HF `AutoTokenizer` 或 vLLM。当前已实现的直接加载入口是 `MixedTokenizer.from_file()`。
+- **完整复现原 T02**：按 [CPU 环境准备](docs/CPU_REPRODUCTION.md)安装固定 vLLM，再执行第 2–7 节。
+- **910B 接入验证**：保留现场匹配 vLLM 0.32.0 的 Ascend 环境，执行第 2–4 节准备制品，按第 8 节启动。不要使用 CPU 启动器、CPU 依赖或 CPU 补丁。
 
-接入目标是：**vLLM 服务启动时直接导入离线混淆制品，不先加载原词表再做混淆**。T01 交付段内 BPE 制品；T02 新增 tokenizer 加载器、renderer 和可信前处理，见文末部署说明。原模板、NFC、预切分和 added-token 识别仍归可信前处理。
+以下命令从仓库根目录执行，使用 Bash/Zsh；`PY` 和其他变量均为绝对路径。新开终端时重新设置。参考环境为 Python 3.12.14；T01 核心要求 Python ≥ 3.10。
 
-第 2 项必须交付可部署的离线制品目录、配置和启动命令，从服务未启动状态启动目标 vLLM，并通过完整文本请求验证真实模型推理与输出还原。独立 tokenizer 测试或测试脚本预计算 prompt IDs、绕过服务分词入口的运行，均不能代替此验收。字段处理与证据要求见 `docs/CHECKPOINTS.md`。
+资产固定为 `Qwen/Qwen3.8-27B` revision `1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0`。**当前只支持该快照，不支持任意模型/revision**。五文件 SHA 见 [reference.py](src/mixed_tokenizer/reference.py)，不应删除校验或修改黄金值绕过不匹配。
 
-## 导出与加载
+## 2. 安装项目并准备原资产
 
-下面命令从本仓库根目录运行；`SOURCE_DIR` 指向包含五个固定资产的目录。输出目录必须不存在，其父目录必须已存在。
+完成 CPU 环境安装后：
 
 ```sh
+export DEMO_ROOT="$PWD"
+export PY="$DEMO_ROOT/.venv/bin/python"
+uv pip install --python "$PY" --no-deps --no-build-isolation -e .
+"$PY" -c 'import mixed_tokenizer; from importlib.metadata import entry_points; print(mixed_tokenizer.__file__); print([e.name for e in entry_points(group="vllm.general_plugins")])'
 mkdir -p artifacts
-PYTHONPATH=src .venv/bin/python -m mixed_tokenizer build \
-  --source-dir "$SOURCE_DIR" --output-dir artifacts/task01
-PYTHONPATH=src .venv/bin/python -m mixed_tokenizer inspect \
-  artifacts/task01/runtime/mixed_tokenizer.json
 ```
 
-导出为两个职责不同的目录：
+插件列表应包含 `mixed_bytes`。仅设置 `PYTHONPATH` 不能代替 entry point 安装。910B 上将 `PY` 设置为现场环境的 Python，用该环境的包管理器执行 `"$PY" -m pip install --no-deps -e .`；**不要整体安装 `requirements-task02.txt`，以免替换 torch/torch_npu 配套依赖。**
 
-- `runtime/mixed_tokenizer.json`：混淆普通词表、混淆 added-token bytes、原 ID merge 边与 rank、配置绑定和表摘要。运行时不需要原始 tokenizer 或置换表。
-- `trusted/byte_permutation.json`：完整字节双射，仅可信前处理/输出还原端读取。目录权限 0700、文件权限 0600。不要把整个导出根目录复制给推理 worker。
+资产准备选择下面一种。**推荐使用本仓库发布附件的固定快照**，它与 T01/T02 已验证资产逐字节一致（约 3.53 MB，不含权重或私有双射），并附模型发布方许可证。
 
-`profile_id` 是独立随机 UUID4；不是映射表的编码。`permutation_commitment` 是带 profile 域分隔的 SHA-256 摘要，用于检测私有表与运行制品误配。摘要不是签名；不能防止攻击者同时替换制品与可信期望摘要。
+已登录且有仓库访问权限的 GitHub CLI 可执行：
 
-这是自定义 bytes tokenizer，**不能直接交给 HF AutoTokenizer，也不能接受任意 Unicode prompt**。T01 接口要求调用方已经按原 tokenizer 前端生成规范字节分段。T02 通过专用加载器和可信前处理接入 vLLM。
-
-```python
+```sh
+gh release download demo-t02-handoff \
+  --repo Catherine-Chu/vllm-mixed-tokenizer-demo \
+  --pattern qwen38-27b-t01-t02-source.tar.gz --dir artifacts
+"$PY" - <<'PY'
 from pathlib import Path
-from mixed_tokenizer.runtime import MixedTokenizer
-from mixed_tokenizer.build import load_trusted_mapping  # 仅可信端导入
-
-runtime = MixedTokenizer.from_file(Path("artifacts/task01/runtime/mixed_tokenizer.json"))
-mapping = load_trusted_mapping(
-    Path("artifacts/task01/trusted/byte_permutation.json"),
-    profile_id=runtime.profile_id,
-    artifact_digest=runtime.artifact_digest,
-    permutation_commitment=runtime.permutation_commitment,
-)
-# 仅演示单段 bytes，不代表完整 prompt 前处理已经实现。
-original_segment = b"hello"
-ids = runtime.encode_segment(mapping.apply(original_segment))
-mixed_output = b"".join(runtime.token_bytes(token_id) for token_id in ids)
-assert mapping.restore(mixed_output) == original_segment
+import hashlib
+p = Path('artifacts/qwen38-27b-t01-t02-source.tar.gz')
+assert hashlib.sha256(p.read_bytes()).hexdigest() == '394ff37af13136077f03d5e059251463f7f59b99a2b9f62c45e5066ec9c6f389'
+print('Source archive SHA256 verified')
+PY
+tar -xzf artifacts/qwen38-27b-t01-t02-source.tar.gz -C artifacts
+"$PY" scripts/prepare_source_assets.py \
+  --source-dir artifacts/qwen38-27b-t01-t02-source \
+  --output-dir artifacts/source-qwen38-27b
 ```
 
-普通段仅执行 BPE，不重新识别控制标记。可信端已识别的 added token 通过 `accept_added_id` 验证 ID；`token_bytes` 始终返回原始混淆 bytes，不按 HF special 标记跳过内容，不做 UTF-8 replacement。padding ID 没有字节表示，必须报错。
+没有 CLI 时，可登录浏览器从 [Release](https://github.com/Catherine-Chu/vllm-mixed-tokenizer-demo/releases/tag/demo-t02-handoff) 下载同名附件至 `artifacts/`，再执行校验、解压、准备命令。归档 SHA 与逐文件清单见 [source_archive_manifest.json](docs/source_archive_manifest.json)。
 
-## 复现验证
+也可直接从 HF 固定 revision 下载四个原生文件（不下载权重）：
 
 ```sh
-PYTHONPATH=src .venv/bin/python scripts/run_tests.py \
-  --source-dir "$SOURCE_DIR" --report docs/task01_test_results.json
+"$PY" scripts/prepare_source_assets.py \
+  --output-dir artifacts/source-qwen38-27b
 ```
 
-测试包括 P0–P10 映射、全部 248044 普通词项的原生 BPE 差分、全部 248077 真实 ID 的 bytes 对比、全部 247587 merge、243 个 padding ID，以及 rank/tie/stale、段边界、制品负例和私有表误配。随机字节输入只证明段内 BPE 契约，不将其冒称完整规范文本输入。
-
-测试报告必须包含真实结果，不以当前 README 宣称通过。正式评审证据见 `docs/task01_test_results.json` 和 `docs/task01_review.md`。检查结果与代码后，用户确认通过才创建阶段 commit/tag；检查点规则见 `docs/CHECKPOINTS.md`。
-
-## T01 证据边界
-
-T01 证据不证明完整 prompt ID 相等、模型推理结果相等或约束位图相等。前两项由 T02 验证；原生 TokenizerInfo 的分类、排序 σ、trie 及相关布局保留属于 T03，禁止直接对混淆 bytes 重排序来构造替代布局。
-
-当前目标是常规服务链路不呈现明文，且 Token ID 不变；不是加密安全或对拥有原始词表的攻击者保密。生成的实际置换表与 tokenizer 制品均被 `.gitignore` 排除，不进入提交。
-
-## T02 集中式部署与运行
-
-T02 使用 vLLM `0.32.0` 精确提交 `5df63a7203cdb9328d824a27b682e77c7b9928be`。通过 `vllm.general_plugins` 注册 `mixed_bytes` tokenizer/renderer，通过原生 `--middleware` 加载能力校验；不修改 scheduler、sampler、model forward 或 XGrammar。本机另需修复原生CPU slot-mapping参数错位，补丁为`patches/vllm-0.32.0-cpu-slot-mapping.patch`，两路同时应用。固定环境依赖见 `requirements-task02.txt`，构建及补丁复现见 `docs/task02_environment.md`。
-
-以下命令从本仓库目录执行。`SOURCE_DIR` 指向固定 27B 的五份原 tokenizer/config 资产，`RUNTIME_ARTIFACT` 指向 T01 的 `runtime/mixed_tokenizer.json`，`TRUSTED_MAP` 指向配套私有表。三个变量都需要真实存在的绝对路径。
+已有固定 revision 的原生模型目录时使用：
 
 ```sh
-# 只生成约61 MiB固定随机权重，不下载27B训练权重。
-.venv/bin/python -m mixed_tokenizer.tiny_model \
+"$PY" scripts/prepare_source_assets.py \
+  --source-dir /absolute/path/to/Qwen3.8-27B \
+  --output-dir artifacts/source-qwen38-27b
+```
+
+不要先后写同一目标目录。脚本核验全部文件后才创建目标，拒绝覆盖。交付检查曾遇到 HF 返回截断 tokenizer，脚本会校验完整长度与 SHA 并重试；持续失败时使用上面的已核验归档，不放宽黄金 SHA。
+
+```sh
+export SOURCE_DIR="$DEMO_ROOT/artifacts/source-qwen38-27b"
+```
+
+四个原生文件是 `tokenizer.json`、`tokenizer_config.json`、`config.json`、`generation_config.json`。第五个 [model_info.json](docs/assets/model_info.json)由脚本从仓库复制，是固定来源快照，**不是模型标准运行文件**，不能从当前 HF API 重新生成。原生文件使用条件随模型发布方；仓库不包含原词表或训练权重。
+
+## 3. 离线生成双射及混淆 tokenizer
+
+```sh
+"$PY" -m mixed_tokenizer build \
+  --source-dir "$SOURCE_DIR" --output-dir artifacts/task01
+export RUNTIME_ARTIFACT="$DEMO_ROOT/artifacts/task01/runtime/mixed_tokenizer.json"
+export TRUSTED_MAP="$DEMO_ROOT/artifacts/task01/trusted/byte_permutation.json"
+export MIXED_TOKENIZER_TEST_BUNDLE="$DEMO_ROOT/artifacts/task01"
+"$PY" -m mixed_tokenizer inspect "$RUNTIME_ARTIFACT"
+```
+
+每次新构建生成随机双射与独立 `profile_id`，文件摘要不必与历史报告相同。一次实验中客户端和服务必须使用配套制品。预期真实词项 `248077`、模型词表槽 `248320`，Token ID 不变。
+
+| 制品 | 作用及放置位置 |
+|---|---|
+| `task01/runtime/mixed_tokenizer.json` | 混淆 bytes、原 ID、merge/rank 与配置绑定；用于服务部署 |
+| `task01/trusted/byte_permutation.json` | 完整双射；仅可信端输入混淆/输出还原使用，不能复制进服务目录 |
+| 原 `SOURCE_DIR` | 离线构建、可信模板/正规化/预切分、原生对照使用 |
+
+混淆制品不是 HF tokenizer 协议，不能仅重命名后交给 AutoTokenizer；通过下面的 `mixed_bytes` 插件加载。隐私目标是“常规服务链路不呈现明文”，不提供密码学保密性：ID 不变且原词表可对照。
+
+## 4. 生成小模型及可加载服务目录
+
+```sh
+"$PY" -m mixed_tokenizer.tiny_model \
   --source-dir "$SOURCE_DIR" --output-dir artifacts/task02-tiny-model
-
-# 服务目录只有原数值权重、测试模型配置和混淆tokenizer；不复制原词表或私有表。
-.venv/bin/python -m mixed_tokenizer.service build \
+"$PY" -m mixed_tokenizer.service build \
   --model artifacts/task02-tiny-model --artifact "$RUNTIME_ARTIFACT" \
   --output artifacts/task02-service
+```
 
-# 新进程启动原生vLLM HTTP服务。需先用uv安装本仓库editable包以注册插件。
-.venv/bin/python -m mixed_tokenizer.service serve \
+一个原生 Qwen full-attention block：hidden/head_dim=32、Q/KV head=1、FP32、最大上下文 512，保留全部 248320 输出槽。约 61 MiB 权重、15,903,904 参数，只验证管线、不验证语言质量。原生与混淆两路必须复用此次生成的相同权重 SHA；固定种子不能替代校验。原环境权重 SHA：`160210b9333bd9c516c3d3828fcdb20f95889cf5b583260d53b722072f12a50c`。
+
+```text
+artifacts/task02-tiny-model/       # 原生对照：小模型及原 tokenizer
+artifacts/task02-service/
+  launch.json                     # CPU 参考参数、模型 SHA
+  model/                          # 相同权重、config、generation_config
+  tokenizer/
+    mixed_tokenizer.json           # 混淆 BPE 输入制品
+    tokenizer.json                # 输出载体的 ID lookup，不是输入 BPE
+    tokenizer_config.json         # 控制 ID、混淆协议
+    deployment.json               # profile、文件 SHA
+```
+
+服务目录不含原词表、模板、双射。`bos/eos/pad` 保持原数值与配置角色；不能把全部 special token 当作 EOS，也不能手改制品后跳过摘要校验。业务插件不修改 scheduler、sampler、模型 forward 或 XGrammar；另附一个原生 CPU 平台补丁。
+
+## 5. 启动 CPU 服务并运行可信客户端
+
+终端 A：
+
+```sh
+"$PY" -m mixed_tokenizer.service serve \
   --deployment artifacts/task02-service --port 8127
 ```
 
-在另一个终端运行可信客户端。原文本的模板、正规化、added提取和预切分在此完成，普通BPE由服务实际加载的混淆tokenizer执行。服务使用标准 `/v1/completions`；Chat请求在可信端渲染后也通过该入口提交。
+启动器使用原生 `vllm.entrypoints.openai.api_server`、`--tokenizer-mode mixed_bytes` 和 `MixedRequestGuard`。固定 CPU 环境、FP32、eager、上下文 512、最大并发 4，绑定 `127.0.0.1`。**910B 不用这个启动器。**
+
+终端 B 设置相同变量后：
 
 ```sh
-.venv/bin/python -m mixed_tokenizer.client \
+curl --fail http://127.0.0.1:8127/v1/models
+"$PY" -m mixed_tokenizer.client \
   --source-dir "$SOURCE_DIR" --artifact "$RUNTIME_ARTIFACT" \
-  --trusted-map "$TRUSTED_MAP" --text '你好，请输出一个词。' --chat --stream
+  --trusted-map "$TRUSTED_MAP" --base-url http://127.0.0.1:8127 \
+  --text '你好，请输出一个词。' --max-tokens 12
+"$PY" -m mixed_tokenizer.client \
+  --source-dir "$SOURCE_DIR" --artifact "$RUNTIME_ARTIFACT" \
+  --trusted-map "$TRUSTED_MAP" --base-url http://127.0.0.1:8127 \
+  --text '你好，请输出一个词。' --chat --stream --max-tokens 12
 ```
 
-测试模型只有一个原生Qwen full-attention block，输出不代表语言能力。普通及added ID、248320输出槽都保留；混淆前后加载相同权重SHA。原生/混淆端到端对照由以下脚本创建两个真实服务器进程执行，不用mock模型或客户端prompt IDs：
+`--chat` 在可信端应用原模板并关闭 thinking，仍调用标准 `/v1/completions`。普通 BPE 由服务实际加载的混淆 tokenizer 执行，客户端不预计算普通 prompt ID。随机模型输出没有语言质量意义，可能很快输出 EOS。
+
+## 6. 构造混淆 prompt 并直接调用标准 API
+
+在可信端准备请求文件；`prompt` 是以 `mixed-input-v1:` 开头的字符串，内含 profile、摘要、普通段混淆 bytes 的 Base64 和显式 added/control ID。不是裸原文，也不是普通文本的 ID 数组。
 
 ```sh
-.venv/bin/python scripts/run_task02_tests.py \
-  --source-dir "$SOURCE_DIR" --report docs/task02_segmented_results.json
-.venv/bin/python scripts/run_task02_e2e.py \
+"$PY" scripts/api_example.py prepare \
+  --source-dir "$SOURCE_DIR" --artifact "$RUNTIME_ARTIFACT" \
+  --trusted-map "$TRUSTED_MAP" --text '你好，测试混淆推理。' \
+  --output artifacts/request.json
+curl --fail-with-body --max-time 120 http://127.0.0.1:8127/v1/completions \
+  -H 'Content-Type: application/json' \
+  --data-binary @artifacts/request.json --output artifacts/response.json
+"$PY" scripts/api_example.py decode \
+  --artifact "$RUNTIME_ARTIFACT" --trusted-map "$TRUSTED_MAP" \
+  --response artifacts/response.json --output artifacts/restored.json
+```
+
+`restored.json` 包含还原文本、输入/输出 ID。`prepare` 默认 temperature=0、seed=19、max_tokens=12、ignore_eos=true、skip_special_tokens=false、return_token_ids=true、stream=false；加 `--chat` 可先应用可信模板。脚本拒绝覆盖输出文件，重复测试换文件名。
+
+API 的 `choices[].text` 是 U+E000～U+E0FF 字节载体，显示为私用字符属正常现象。还原顺序为 `carrier_to_bytes → 逆置换 → 增量 UTF-8 解码`。SSE 使用第 5 节客户端，每个 chunk 增量还原，在 `[DONE]` 后 `finish()`，不能逐 token 单独做 UTF-8 replacement。
+
+## 7. 完整复现验收
+
+使用固定 CPU 环境，先停止手动服务，避免多实例占用内存。新结果写 `artifacts/`，保留历史证据不变。
+
+```sh
+export MIXED_TOKENIZER_TEST_BUNDLE="$DEMO_ROOT/artifacts/task01"
+"$PY" scripts/run_task02_tests.py \
+  --source-dir "$SOURCE_DIR" --report artifacts/retest-segmented.json
+"$PY" scripts/run_task02_e2e.py \
   --source-dir "$SOURCE_DIR" --native-model artifacts/task02-tiny-model \
   --deployment artifacts/task02-service --trusted-map "$TRUSTED_MAP" \
-  --logs ../report/work/s4_task02/e2e_logs --report docs/task02_e2e_results.json
+  --logs artifacts/retest-e2e-logs --report artifacts/retest-e2e.json
 ```
 
-T02拒绝文本stop、裸prompt ID、embedding、多模态、服务端chat模板、Grammar、工具解析等未适配入口。数字stop ID、EOS、special过滤分别验证；开启MTP及27B正式部署不属于本项。私有输出字节经U+E000到U+E0FF的无损载体经过HTTP/SSE，可信客户端逆置换后增量UTF-8解码。
+分段报告应 `status=PASS`、66 tests、零失败/错误/跳过；端到端报告应 `status=PASS`、12 组 PASS。真实冷启动两路服务，比较完整输入 ID、生成 ID、输出 bytes/text，覆盖 SSE、batch、并发隔离、special 过滤、EOS、数字 stop 和负例；不使用 mock 或普通 prompt IDs 绕过分词。
+
+E2E 脚本要求固定 vLLM Git checkout 且恰好应用所附 CPU 补丁，**不能直接用于任意 wheel/NPU 环境，也不能删断言后冒称原验收通过**。参考 [审阅摘要](docs/task02_review.md)、[分段结果](docs/task02_segmented_results.json)、[E2E 结果](docs/task02_e2e_results.json)。跨平台数值差异应定位并记录，不自动豁免。
+
+## 8. 910B 接入验证
+
+### 8.1 软件栈与插件
+
+先确认现场原生 vLLM 0.32.0 能运行，记录 CANN、torch、torch_npu、vllm、vllm-ascend 版本/commit。驱动、CANN、框架、插件按对应版本的[官方兼容矩阵](https://docs.vllm.ai/projects/ascend/en/latest/getting_started/installation.html)配套，不能用网页最新版本直接替换项目固定版本。本项目尚无已通过 910B 验证的完整镜像。
+
+运行时需兼容 tokenizers=0.23.2、transformers=5.19.0；可信 chat 前端还核验 Jinja2=3.1.6。若现场不兼容，先记录并适配；不要强制覆盖 NPU 软件栈。也可在 CPU 可信构建机生成制品，再复制小模型/服务目录至设备。
+
+```sh
+"$PY" - <<'PY'
+from importlib.metadata import entry_points, version, PackageNotFoundError
+for name in ('vllm', 'vllm-ascend', 'torch', 'torch-npu', 'transformers', 'tokenizers', 'Jinja2'):
+    try:
+        print(name, version(name))
+    except PackageNotFoundError:
+        print(name, 'NOT INSTALLED')
+for group in ('vllm.platform_plugins', 'vllm.general_plugins'):
+    print(group, [(ep.name, ep.value) for ep in entry_points(group=group)])
+PY
+```
+
+`VLLM_PLUGINS` 同时过滤 platform/general 插件。**不能只设置 `mixed_bytes`**；已有白名单中保留现场 Ascend 插件名并追加 `mixed_bytes`，以实际 entry point 名称为准。专用受控环境也可 `unset VLLM_PLUGINS`，让 vLLM 自动发现全部已安装插件。不要照搬 `service_environment()` 的 CPU 环境。
+
+### 8.2 原生小模型先行，随后只替换 tokenizer 入口
+
+先单卡 TP=1（小模型 Q/KV head=1，不适合直接 4 卡 TP），保留现场设备可见性及已验证的 NPU 参数。下面 FP32/head_dim32 是与 T02 一致的**待验证起点**，不保证现场算子支持；原生路即失败时先处理平台支持。
+
+```sh
+# 先启动原生对照，采集结果后停止，再启动混淆路。
+"$PY" -m vllm.entrypoints.openai.api_server \
+  --model "$DEMO_ROOT/artifacts/task02-tiny-model" \
+  --served-model-name mixed-tiny --host 127.0.0.1 --port 8126 \
+  --dtype float32 --tensor-parallel-size 1 \
+  --max-model-len 512 --max-num-seqs 4 --max-num-batched-tokens 512 \
+  --enforce-eager
+```
+
+另一个终端在原生服务运行时保存对照响应（原文只发给这条可信测试基线）：
+
+```sh
+curl --fail-with-body --max-time 120 http://127.0.0.1:8126/v1/completions \
+  -H 'Content-Type: application/json' \
+  --data-binary '{"model":"mixed-tiny","prompt":"你好，测试混淆推理。","max_tokens":12,"temperature":0,"seed":19,"ignore_eos":true,"skip_special_tokens":false,"return_token_ids":true,"stream":false}' \
+  --output artifacts/native-response.json
+```
+
+停止原生服务后，启动混淆服务：
+
+```sh
+"$PY" -m vllm.entrypoints.openai.api_server \
+  --model "$DEMO_ROOT/artifacts/task02-service/model" \
+  --tokenizer "$DEMO_ROOT/artifacts/task02-service/tokenizer" \
+  --tokenizer-mode mixed_bytes \
+  --middleware mixed_tokenizer.service_guard.MixedRequestGuard \
+  --served-model-name mixed-tiny --host 127.0.0.1 --port 8127 \
+  --dtype float32 --tensor-parallel-size 1 \
+  --max-model-len 512 --max-num-seqs 4 --max-num-batched-tokens 512 \
+  --enforce-eager
+```
+
+用第 5–6 节客户端测试。远程可用 SSH 端口转发，无需把服务公开。两路对同一原 prompt 使用相同采样参数，比较 `prompt_token_ids`、`token_ids`、还原文本；原生请求仅用于可信对照。若需改变 head_dim/dtype，应另建配置和证据、同步改变两路，不能手改已有 manifest 或复用历史 PASS。
+
+执行第 6 节的固定示例（不加 `--chat`），得到 `restored.json` 后比较：
+
+```sh
+"$PY" - <<'PY'
+import json
+from pathlib import Path
+native = json.loads(Path('artifacts/native-response.json').read_text())
+mixed = json.loads(Path('artifacts/restored.json').read_text())
+a, b = native['choices'][0], mixed['choices'][0]
+assert a.get('prompt_token_ids', native.get('prompt_token_ids')) == b['prompt_token_ids']
+assert a['token_ids'] == b['token_ids']
+assert a['text'] == b['text']
+assert a['finish_reason'] == b['finish_reason']
+print('PASS: prompt IDs, output IDs, restored text and finish reason')
+PY
+```
+
+如果仅文本尾部不同，须按 T02 设计中的“最终不完整 UTF-8”边界检查原始 bytes；不能直接忽略文本断言。这条 smoke test 不替代完整的 12 组端到端用例在 NPU 上重新适配和执行。
+
+### 8.3 后续正式 27B 模型的集成入口
+
+`service build` 只接受 tiny 模型。正式模型单独打包混淆 tokenizer：
+
+```sh
+"$PY" -m mixed_tokenizer.deployment \
+  --artifact "$RUNTIME_ARTIFACT" --output artifacts/tokenizer-deployment
+```
+
+原生 `--model` 指向正式权重，`--tokenizer` 指向该目录，保留 `--tokenizer-mode mixed_bytes`、middleware 和当前客户端使用的 `--served-model-name mixed-tiny`。正式模型的特殊 ID 消费、多模态关闭、混合注意力/平台算子在 T04 验证。当前 tokenizer 配置严格固定 512，**不覆盖 3.5K 输入/1K 输出、四卡、MTP 和性能目标**，不能手改配置后声称已支持。
+
+## 9. 模块、文档与边界
+
+| 模块 | 功能 |
+|---|---|
+| `build.py` / `permutation.py` / `bpe.py` | 双射、混淆词表/merge、保留 ID 的段内 BPE |
+| `frontend.py` | 可信模板、正规化、预切分、added 识别、混淆/还原 |
+| `deployment.py` | 可直接加载的 tokenizer 目录及摘要 |
+| `vllm_plugin.py` / `vllm_tokenizer.py` / `vllm_renderer.py` | 原生插件注册、服务分词和输出解码 |
+| `service_guard.py` | 拒绝未适配入口 |
+| `tiny_model.py` / `service.py` / `client.py` | 小模型、CPU 启动器、可信客户端 |
+| `patches/vllm-0.32.0-cpu-slot-mapping.patch` | CPU fallback 参数绑定/PAD 尾部修复，两路同时应用，不是 NPU 补丁 |
+
+方案三 S1/S2/S3、测试规格、T01/T02 代码增补和 SHA 见 [文档索引](docs/DOCUMENTS.md)。实现理由、配置修改及反例见 [T02 设计增补](docs/task02_design.md)和对应 DOCX。
+
+| 能力 | 当前状态 |
+|---|---|
+| 无约束文本、完整 prompt ID、输出还原 | CPU 已验证 |
+| 可信 chat（thinking 关闭）、SSE、batch、低并发 | CPU 已验证 |
+| 数字 stop、EOS、special/non-special added 过滤 | CPU 已验证 |
+| 文本 stop、服务端 chat、echo、logprobs 文本、裸 ID、embedding、多模态输入 | Demo 拒绝，未完成适配 |
+| Grammar/schema/XGrammar/bitmap | T03 未实现，不能通过参数开启 |
+| thinking 分段约束、工具文本解析 | 尚未适配 |
+| MTP/其他投机、27B 正式权重、混合注意力/视觉、910B、设备异步调度 | 尚未验证，CPU 原生关闭异步调度 |
+| 边云拆分、长上下文、TTFT/吞吐目标 | 本次集中式功能结果不构成性能结论 |
+
+常见失败：来源 SHA 错误→检查 revision/五文件；插件未发现→同一 Python 安装及 `VLLM_PLUGINS`；profile/摘要不匹配→两端是否混用不同构建；输出私用字符→执行还原；NPU 原生路失败→平台支持；CPU slot mapping→固定 CPU 补丁，不能盲目用于 NPU。
+
+原资产、实际随机双射、模型、制品、请求和日志放在忽略的 `artifacts/`，不进入 Git 历史。远端代码仓库仅含必要代码、固定来源元数据和文档证据；Release 另附公开的固定原 tokenizer/config 快照及许可证用于复现，不含权重或实际双射。

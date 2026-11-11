@@ -1,0 +1,339 @@
+{
+  "task": "T02_REAL_VLLM_E2E",
+  "status": "PASS",
+  "records": [
+    {
+      "test": "concurrent_request_isolation",
+      "result": "PASS",
+      "requests": 2
+    },
+    {
+      "test": "service_rejects_unsupported_inputs",
+      "result": "PASS",
+      "requests": 5
+    },
+    {
+      "test": "real_model_case_0",
+      "result": "PASS",
+      "prompt_ids": [
+        814,
+        20139,
+        264,
+        4821,
+        1228,
+        303,
+        799,
+        11316,
+        13
+      ],
+      "generated_ids": [
+        5542,
+        151857,
+        189846,
+        28650,
+        86064,
+        160696,
+        46824,
+        16153,
+        182346,
+        108014,
+        138700,
+        98530
+      ],
+      "output_byte_count": 75,
+      "native_incomplete_final_UTF8_display_boundary": false
+    },
+    {
+      "test": "real_model_case_1",
+      "result": "PASS",
+      "prompt_ids": [
+        99986,
+        95999,
+        36280,
+        169171,
+        3709,
+        34,
+        2492,
+        933,
+        3709,
+        96755,
+        95835,
+        198,
+        131957,
+        1710
+      ],
+      "generated_ids": [
+        131422,
+        119652,
+        101744,
+        139558,
+        128813,
+        199768,
+        140289,
+        234695,
+        45853,
+        148011,
+        192457,
+        22149
+      ],
+      "output_byte_count": 95,
+      "native_incomplete_final_UTF8_display_boundary": false
+    },
+    {
+      "test": "real_model_case_2",
+      "result": "PASS",
+      "prompt_ids": [
+        64,
+        248046,
+        65,
+        248060,
+        66,
+        248062
+      ],
+      "generated_ids": [
+        162644,
+        21076,
+        95110,
+        42868,
+        82727,
+        202735,
+        37056,
+        51802,
+        140978,
+        42700,
+        53964,
+        151150
+      ],
+      "output_byte_count": 85,
+      "native_incomplete_final_UTF8_display_boundary": false
+    },
+    {
+      "test": "real_model_case_3",
+      "result": "PASS",
+      "prompt_ids": [
+        248045,
+        8678,
+        198,
+        15666,
+        25899,
+        13,
+        248046,
+        198,
+        248045,
+        846,
+        198,
+        109266,
+        3709,
+        96220,
+        100627,
+        96125,
+        96919,
+        1710,
+        248046,
+        198,
+        248045,
+        74455,
+        198,
+        248068,
+        271,
+        248069,
+        271
+      ],
+      "generated_ids": [
+        116128,
+        167493,
+        190022,
+        194578,
+        44413,
+        205336,
+        61921,
+        205320,
+        205401,
+        49672,
+        232144,
+        59951
+      ],
+      "output_byte_count": 83,
+      "native_incomplete_final_UTF8_display_boundary": false
+    },
+    {
+      "test": "real_SSE_incremental_restoration",
+      "result": "PASS",
+      "frames": 12,
+      "token_ids": [
+        131422,
+        119652,
+        101744,
+        139558,
+        128813,
+        199768,
+        140289,
+        234695,
+        45853,
+        148011,
+        192457,
+        22149
+      ]
+    },
+    {
+      "test": "real_skip_special_filter",
+      "result": "PASS",
+      "token_ids": [
+        162644,
+        21076,
+        95110,
+        42868,
+        82727,
+        202735,
+        37056,
+        51802,
+        140978,
+        42700,
+        53964,
+        151150
+      ]
+    },
+    {
+      "test": "real_special_and_non_special_added_filter_branches",
+      "result": "PASS",
+      "conditions": [
+        [
+          248045,
+          false
+        ],
+        [
+          248045,
+          true
+        ],
+        [
+          248058,
+          true
+        ]
+      ],
+      "sampling_condition": "native allowed_token_ids; actual model and sampler"
+    },
+    {
+      "test": "native_stop_token_id",
+      "result": "PASS",
+      "stop_id": 5542
+    },
+    {
+      "test": "native_multi_prompt_HTTP_batch",
+      "result": "PASS",
+      "prompts": 2
+    },
+    {
+      "test": "native_generation_EOS_roles",
+      "result": "PASS",
+      "eos_ids": [
+        248046,
+        248044
+      ],
+      "sampling_condition": "native allowed_token_ids forces each EOS; model forward remains real"
+    }
+  ],
+  "weight_sha256": "160210b9333bd9c516c3d3828fcdb20f95889cf5b583260d53b722072f12a50c",
+  "profile_id": "5fcd0e53-1720-42ab-9842-f95d23845612",
+  "artifact_sha256": "d6f66d014e69cf8a68f8eaf2a7c882802960f4fd44eddc0b3d3ab4a4aacd42e4",
+  "model_runner_mocked": false,
+  "sampler_mocked": false,
+  "training_weights_used": false,
+  "target_27B_NPU_verified": false,
+  "engine": {
+    "commit": "5df63a7203cdb9328d824a27b682e77c7b9928be",
+    "checkout": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/s4_task02/vllm-src",
+    "modified_files_sha256": {
+      "vllm/utils/cpu_triton_utils.py": "c4acb37217c2a111eb892c9f82040052d2dac0c6416cb5e362f9879689302627"
+    },
+    "versions": {
+      "vllm": "0.32.0+cpu",
+      "torch": "2.13.0",
+      "transformers": "5.19.0",
+      "tokenizers": "0.23.2"
+    }
+  },
+  "created_utc": "2026-11-11T07:17:12.089360+00:00",
+  "source_sha256": {
+    "src/mixed_tokenizer/__init__.py": "9ceb3f4e1574be7e67957e8e7ebb4b35a2bdb9b35e005204727a194ef6fa5614",
+    "src/mixed_tokenizer/__main__.py": "6d8b7d7846a845059d7a3107143f11131f63c5511d669b44085b15ec5e3d2279",
+    "src/mixed_tokenizer/bpe.py": "c1d639d00962333419185abc76bde1b92867a0368f8080607210ac54d0774641",
+    "src/mixed_tokenizer/build.py": "e2d2906ad5b197c2b0b210316015d51a24cbeac0b214b7ade8aa37dd8444169a",
+    "src/mixed_tokenizer/bytelevel.py": "1abb6492d69765a4c00a85ee716e63054decd985f7589d1d084cf61ecbb71cc0",
+    "src/mixed_tokenizer/cli.py": "47d7283f44fae222947fdd143d4b069d4b6fc38cb709c5edeaefec222986cc07",
+    "src/mixed_tokenizer/client.py": "67ab20f5f2c217e1ca5a1cf6977e26575a8be39a94c74f1e2fbc65c4b3052549",
+    "src/mixed_tokenizer/codec.py": "f2da5a6d92422c16e5b046e191cc64173576fc5331c50bc828664c8ee509ea73",
+    "src/mixed_tokenizer/deployment.py": "5012d5696e3563827e4d87416ba1fd67ccd7e83310b5bb5a292cacdd64d6d825",
+    "src/mixed_tokenizer/frontend.py": "4c1ee204e4b468362fb3810d8a3ed25e4bb6006405482796fc624f84e42314f1",
+    "src/mixed_tokenizer/permutation.py": "eae70146224cc507c7edc5e26f6820f794fe382dd5abc48980bea5747f1b62cc",
+    "src/mixed_tokenizer/reference.py": "e1ff11d088b5e6fa17729c06492f5879e217518c7a9c769083bb7c86f4c4a22b",
+    "src/mixed_tokenizer/runtime.py": "b328706f78f312a06f4c99f3262a6d372eeb51d0df06b7120fc757c7067f61ab",
+    "src/mixed_tokenizer/service.py": "e8d351d555c2599b3577d5f2c1b17fb94946d54c79eabdb9709adec5041ca269",
+    "src/mixed_tokenizer/service_guard.py": "a6126e0bbc431ac88af01140018d0856acbda16ed908917136ac1952478b938a",
+    "src/mixed_tokenizer/tiny_model.py": "db9a20b4415d80ed924be4b96b55b5d986fec2f34758c79cb71de00cb141550a",
+    "src/mixed_tokenizer/transport.py": "1e22e15b4c272400b0bafeda08ce63cd19dac594fa24ed15074183f328990ef5",
+    "src/mixed_tokenizer/vllm_plugin.py": "948bc437f23046ea68e2630f03418a9721b8a89ce8a630a9c4dad580d8e63880",
+    "src/mixed_tokenizer/vllm_renderer.py": "e30965edec447ac04ed1cb0428601f573b88079d69a54db3259cfd633fddf46a",
+    "src/mixed_tokenizer/vllm_tokenizer.py": "a5ed3ee58a2adb4917670b30197a4d735b11fa2c0336c3a6c7c1ed5b5db4d483",
+    "scripts/api_example.py": "4b589f0b7cf0cc4a52eaa5cb4fad9f7b98ec78d9d680a40eea549a08528be5a7",
+    "scripts/prepare_source_assets.py": "52760128573782fb0cf95fcb57643f422daf9c8bffa21562e397509632721101",
+    "scripts/run_task02_e2e.py": "68029a24e6019bb2928e3034710f935ad923735ad9f17f2be3c052447853cfe1",
+    "scripts/run_task02_tests.py": "aef5c50e03b21646d4aac39ed7823b441a6600eccfad034e3da9256e464c636d",
+    "scripts/run_tests.py": "17a10d949c53196820ef920563d818491907bf13c6f8083184eb06a90b8892e0"
+  },
+  "native_command": [
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/.venv/bin/python",
+    "-m",
+    "vllm.entrypoints.openai.api_server",
+    "--model",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/handoff-tiny-model",
+    "--served-model-name",
+    "mixed-tiny",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "56749",
+    "--dtype",
+    "float32",
+    "--max-model-len",
+    "512",
+    "--max-num-seqs",
+    "4",
+    "--max-num-batched-tokens",
+    "512",
+    "--enforce-eager"
+  ],
+  "native_pid": 12490,
+  "mixed_command": [
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/.venv/bin/python",
+    "-m",
+    "vllm.entrypoints.openai.api_server",
+    "--model",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/handoff-service/model",
+    "--tokenizer",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/handoff-service/tokenizer",
+    "--tokenizer-mode",
+    "mixed_bytes",
+    "--middleware",
+    "mixed_tokenizer.service_guard.MixedRequestGuard",
+    "--served-model-name",
+    "mixed-tiny",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "56952",
+    "--dtype",
+    "float32",
+    "--max-model-len",
+    "512",
+    "--max-num-seqs",
+    "4",
+    "--max-num-batched-tokens",
+    "512",
+    "--enforce-eager"
+  ],
+  "mixed_pid": 12518,
+  "logs_sha256": {
+    "artifacts/handoff-e2e-logs/mixed.log": "054d522433f46a1c517a7d960f6993ab4d0c456b5ee2f2122d96fe1c3044146d",
+    "artifacts/handoff-e2e-logs/native.log": "d120a59c4a33763b60b4243600dac588f0e945e41c2f65c3f173b391027c5644"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "checks": [
+    "published prepare CLI",
+    "real native vLLM HTTP server cold start",
+    "curl standard /v1/completions request",
+    "published decode CLI",
+    "full prompt IDs equal original tokenizer",
+    "restored text equals native decode of 12 real model output IDs"
+  ],
+  "model_mocked": false,
+  "NPU_verified": false,
+  "helpers_sha256": {
+    "scripts/prepare_source_assets.py": "52760128573782fb0cf95fcb57643f422daf9c8bffa21562e397509632721101",
+    "scripts/api_example.py": "4b589f0b7cf0cc4a52eaa5cb4fad9f7b98ec78d9d680a40eea549a08528be5a7"
+  },
+  "log_sha256": "3926869ef062aa53a43b67a6e1ca3cc38810a1d9ee3bfccf6656cefb5d093212"
+}
