@@ -1,0 +1,489 @@
+{
+  "task": "T02_SEGMENTED_AND_T01_REGRESSION",
+  "status": "PASS",
+  "created_utc": "2026-11-11T05:29:44.476764+00:00",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "python": "3.12.14 (main, Aug 25 2026, 13:50:33) [Clang 22.1.3 ]",
+  "versions": {
+    "torch": "2.13.0",
+    "transformers": "5.19.0",
+    "tokenizers": "0.23.2",
+    "jinja2": "3.1.6",
+    "safetensors": "0.8.0"
+  },
+  "tests_run": 66,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "elapsed_seconds_not_performance": 125.637,
+  "test_results": [
+    {
+      "test": "test_cpu_platform_regression.CpuSlotMappingRegressionTests.test_context_parallelism_remains_rejected",
+      "result": "PASS",
+      "elapsed_seconds": 0.000427
+    },
+    {
+      "test": "test_cpu_platform_regression.CpuSlotMappingRegressionTests.test_empty_batch_clears_all_padding_slots",
+      "result": "PASS",
+      "elapsed_seconds": 0.000385
+    },
+    {
+      "test": "test_cpu_platform_regression.CpuSlotMappingRegressionTests.test_single_decode_token_uses_absolute_position_without_padding",
+      "result": "PASS",
+      "elapsed_seconds": 0.000466
+    },
+    {
+      "test": "test_cpu_platform_regression.CpuSlotMappingRegressionTests.test_two_requests_cross_blocks_and_clear_unused_tail",
+      "result": "PASS",
+      "elapsed_seconds": 0.000424
+    },
+    {
+      "test": "test_frontend.FrontendTests.test_NFC_and_canonical_boundaries_are_preserved",
+      "result": "PASS",
+      "elapsed_seconds": 0.000451
+    },
+    {
+      "test": "test_frontend.FrontendTests.test_all_33_added_events_include_non_special_and_keep_whitespace",
+      "result": "PASS",
+      "elapsed_seconds": 0.000301
+    },
+    {
+      "test": "test_frontend.FrontendTests.test_chat_rejects_media_tools_and_unreviewed_options",
+      "result": "PASS",
+      "elapsed_seconds": 9.3e-05
+    },
+    {
+      "test": "test_frontend.FrontendTests.test_chat_template_and_complete_IDs_match_independent_transformers_oracle",
+      "result": "PASS",
+      "elapsed_seconds": 0.69351
+    },
+    {
+      "test": "test_frontend.FrontendTests.test_complete_text_pipeline_matches_native_under_11_profiles",
+      "result": "PASS",
+      "elapsed_seconds": 25.791471
+    },
+    {
+      "test": "test_frontend.FrontendTests.test_frontend_calls_no_native_BPE_or_full_encode",
+      "result": "PASS",
+      "elapsed_seconds": 0.001077
+    },
+    {
+      "test": "test_frontend.FrontendTests.test_incremental_output_matches_native_decode_all_profiles",
+      "result": "PASS",
+      "elapsed_seconds": 0.104108
+    },
+    {
+      "test": "test_frontend.FrontendTests.test_input_types_binding_and_envelope_rejections",
+      "result": "PASS",
+      "elapsed_seconds": 0.00033
+    },
+    {
+      "test": "test_frontend.FrontendTests.test_literal_leftmost_longest_and_unsupported_flags_rejected",
+      "result": "PASS",
+      "elapsed_seconds": 0.000171
+    },
+    {
+      "test": "test_frontend.FrontendTests.test_output_finalization_reset_and_errors",
+      "result": "PASS",
+      "elapsed_seconds": 4.6e-05
+    },
+    {
+      "test": "test_primitives.BPETests.test_TK08_tie_and_stale_all_profiles_and_NUL_FF",
+      "result": "PASS",
+      "elapsed_seconds": 0.000729
+    },
+    {
+      "test": "test_primitives.BPETests.test_TK09_segment_boundaries_and_empty_segments",
+      "result": "PASS",
+      "elapsed_seconds": 0.00053
+    },
+    {
+      "test": "test_primitives.BPETests.test_configuration_is_a_snapshot_and_calls_are_independent",
+      "result": "PASS",
+      "elapsed_seconds": 2.9e-05
+    },
+    {
+      "test": "test_primitives.BPETests.test_duplicate_and_inconsistent_merges_rejected",
+      "result": "PASS",
+      "elapsed_seconds": 5.5e-05
+    },
+    {
+      "test": "test_primitives.BPETests.test_invalid_ID_rank_operand_vocabulary_and_options",
+      "result": "PASS",
+      "elapsed_seconds": 0.000156
+    },
+    {
+      "test": "test_primitives.BPETests.test_missing_initial_byte_not_hidden_by_whole_word",
+      "result": "PASS",
+      "elapsed_seconds": 2.2e-05
+    },
+    {
+      "test": "test_primitives.BPETests.test_random_scanning_oracle_1500_cases",
+      "result": "PASS",
+      "elapsed_seconds": 1.743598
+    },
+    {
+      "test": "test_primitives.BPETests.test_rank_priority_is_not_output_ID_priority",
+      "result": "PASS",
+      "elapsed_seconds": 0.000659
+    },
+    {
+      "test": "test_primitives.ByteLevelTests.test_independent_byte_alphabet_and_all_bytes",
+      "result": "PASS",
+      "elapsed_seconds": 0.000229
+    },
+    {
+      "test": "test_primitives.ByteLevelTests.test_noncarrier_unicode_empty_and_nonstring_rejected",
+      "result": "PASS",
+      "elapsed_seconds": 0.000105
+    },
+    {
+      "test": "test_primitives.CodecTests.test_canonical_json_and_raw_bytes_are_lossless",
+      "result": "PASS",
+      "elapsed_seconds": 0.004057
+    },
+    {
+      "test": "test_primitives.CodecTests.test_duplicate_JSON_fields_even_when_nested_rejected",
+      "result": "PASS",
+      "elapsed_seconds": 0.001201
+    },
+    {
+      "test": "test_primitives.CodecTests.test_integer_and_exact_key_validation",
+      "result": "PASS",
+      "elapsed_seconds": 6.7e-05
+    },
+    {
+      "test": "test_primitives.CodecTests.test_invalid_or_noncanonical_base64_rejected",
+      "result": "PASS",
+      "elapsed_seconds": 7.6e-05
+    },
+    {
+      "test": "test_primitives.CodecTests.test_nonstandard_malformed_and_oversized_JSON_rejected",
+      "result": "PASS",
+      "elapsed_seconds": 0.001773
+    },
+    {
+      "test": "test_primitives.PermutationTests.test_S3_profile_recipe_and_sha_stream",
+      "result": "PASS",
+      "elapsed_seconds": 0.000775
+    },
+    {
+      "test": "test_primitives.PermutationTests.test_TK02_all_256_values_and_65536_ordered_pairs_all_profiles",
+      "result": "PASS",
+      "elapsed_seconds": 0.039254
+    },
+    {
+      "test": "test_primitives.PermutationTests.test_TK02_invalid_tables_and_nonbytes_input",
+      "result": "PASS",
+      "elapsed_seconds": 0.000147
+    },
+    {
+      "test": "test_primitives.PermutationTests.test_random_uses_os_draws_and_allows_fixed_points",
+      "result": "PASS",
+      "elapsed_seconds": 0.001347
+    },
+    {
+      "test": "test_reference.PinnedReferenceTests.test_added_identity_and_raw_lookup_are_distinct_from_bpe",
+      "result": "PASS",
+      "elapsed_seconds": 0.000673
+    },
+    {
+      "test": "test_reference.PinnedReferenceTests.test_all_real_ids_merges_and_native_bpe_under_11_profiles",
+      "result": "PASS",
+      "elapsed_seconds": 31.533065
+    },
+    {
+      "test": "test_reference.PinnedReferenceTests.test_changed_source_is_not_accepted",
+      "result": "PASS",
+      "elapsed_seconds": 0.000547
+    },
+    {
+      "test": "test_reference.PinnedReferenceTests.test_control_configuration_roles_not_hf_special_guesses",
+      "result": "PASS",
+      "elapsed_seconds": 2.6e-05
+    },
+    {
+      "test": "test_reference.PinnedReferenceTests.test_corrupted_checksum_and_expected_digest",
+      "result": "PASS",
+      "elapsed_seconds": 1.372503
+    },
+    {
+      "test": "test_reference.PinnedReferenceTests.test_malformed_artifacts_are_rejected_even_with_recomputed_digest",
+      "result": "PASS",
+      "elapsed_seconds": 17.15259
+    },
+    {
+      "test": "test_reference.PinnedReferenceTests.test_raw_random_and_unicode_byte_segments",
+      "result": "PASS",
+      "elapsed_seconds": 16.484405
+    },
+    {
+      "test": "test_reference.PinnedReferenceTests.test_reentrant_encoding_and_input_rejection",
+      "result": "PASS",
+      "elapsed_seconds": 0.004212
+    },
+    {
+      "test": "test_reference.PinnedReferenceTests.test_segment_boundaries_are_preserved",
+      "result": "PASS",
+      "elapsed_seconds": 6.5e-05
+    },
+    {
+      "test": "test_reference.PinnedReferenceTests.test_serialized_roundtrip_private_binding_and_no_overwrite",
+      "result": "PASS",
+      "elapsed_seconds": 3.969363
+    },
+    {
+      "test": "test_service.ServiceBoundaryTests.test_carrier_is_lossless_for_every_byte_and_all_pair_boundaries",
+      "result": "PASS",
+      "elapsed_seconds": 0.032026
+    },
+    {
+      "test": "test_service.ServiceBoundaryTests.test_completion_gate_rejects_unadapted_paths_and_raw_id_bypass",
+      "result": "PASS",
+      "elapsed_seconds": 0.000182
+    },
+    {
+      "test": "test_service.ServiceBoundaryTests.test_invalid_carrier_rejects_instead_of_silently_inserting_bytes",
+      "result": "PASS",
+      "elapsed_seconds": 7.8e-05
+    },
+    {
+      "test": "test_tiny_model.TinyModelTests.test_actual_fp32_shapes_count_and_padding_rows",
+      "result": "PASS",
+      "elapsed_seconds": 0.009573
+    },
+    {
+      "test": "test_tiny_model.TinyModelTests.test_all_tokenizer_assets_and_roles_are_unchanged",
+      "result": "PASS",
+      "elapsed_seconds": 0.038861
+    },
+    {
+      "test": "test_tiny_model.TinyModelTests.test_config_is_single_full_attention_and_complete_id_space",
+      "result": "PASS",
+      "elapsed_seconds": 0.00014
+    },
+    {
+      "test": "test_tiny_model.TinyModelTests.test_hf_checkpoint_load_and_forward_not_engine_evidence",
+      "result": "PASS",
+      "elapsed_seconds": 0.0548
+    },
+    {
+      "test": "test_tiny_model.TinyModelTests.test_same_seed_file_hash_and_global_rng_isolation",
+      "result": "PASS",
+      "elapsed_seconds": 0.585403
+    },
+    {
+      "test": "test_vllm_adapter.VllmTokenizerAdapterTests.test_HF_decode_skip_and_space_matrix_has_no_inserted_carrier_bytes",
+      "result": "PASS",
+      "elapsed_seconds": 0.017013
+    },
+    {
+      "test": "test_vllm_adapter.VllmTokenizerAdapterTests.test_explicit_truncation_preserves_native_ID_order",
+      "result": "PASS",
+      "elapsed_seconds": 1.757574
+    },
+    {
+      "test": "test_vllm_adapter.VllmTokenizerAdapterTests.test_incomplete_final_UTF8_is_preserved_even_if_original_stream_waits",
+      "result": "PASS",
+      "elapsed_seconds": 0.004926
+    },
+    {
+      "test": "test_vllm_adapter.VllmTokenizerAdapterTests.test_invalid_deployment_fails_closed_even_when_file_hashes_are_recomputed",
+      "result": "PASS",
+      "elapsed_seconds": 8.018769
+    },
+    {
+      "test": "test_vllm_adapter.VllmTokenizerAdapterTests.test_native_DecodeStream_prompt_priming_added_adjacency_and_UTF8",
+      "result": "PASS",
+      "elapsed_seconds": 0.018318
+    },
+    {
+      "test": "test_vllm_adapter.VllmTokenizerAdapterTests.test_padding_is_explicit_invalid_carrier_instead_of_empty_text",
+      "result": "PASS",
+      "elapsed_seconds": 0.001543
+    },
+    {
+      "test": "test_vllm_adapter.VllmTokenizerAdapterTests.test_plain_text_unbound_requests_and_extra_configuration_rejected",
+      "result": "PASS",
+      "elapsed_seconds": 0.000249
+    },
+    {
+      "test": "test_vllm_adapter.VllmTokenizerAdapterTests.test_real_encode_and_batch_call_match_full_native_pipeline",
+      "result": "PASS",
+      "elapsed_seconds": 0.000663
+    },
+    {
+      "test": "test_vllm_adapter.VllmTokenizerAdapterTests.test_superclass_preserves_all_IDs_added_flags_and_aliases",
+      "result": "PASS",
+      "elapsed_seconds": 0.437598
+    },
+    {
+      "test": "test_vllm_output.VllmNativeOutputTests.test_fast_detokenizer_full_matrix_preserves_each_ID_and_byte",
+      "result": "PASS",
+      "elapsed_seconds": 0.031284
+    },
+    {
+      "test": "test_vllm_output.VllmNativeOutputTests.test_output_processor_delta_cumulative_final_and_coalescing",
+      "result": "PASS",
+      "elapsed_seconds": 0.123936
+    },
+    {
+      "test": "test_vllm_output.VllmNativeOutputTests.test_output_processor_final_does_not_flush_original_half_character",
+      "result": "PASS",
+      "elapsed_seconds": 0.000496
+    },
+    {
+      "test": "test_vllm_output.VllmNativeOutputTests.test_output_processor_request_local_UTF8_state_and_cleanup",
+      "result": "PASS",
+      "elapsed_seconds": 0.000111
+    },
+    {
+      "test": "test_vllm_output.VllmNativeOutputTests.test_output_processor_stop_delivery",
+      "result": "PASS",
+      "elapsed_seconds": 0.003867
+    },
+    {
+      "test": "test_vllm_output.VllmNativeOutputTests.test_stop_finish_excludes_text_but_retains_stop_ID",
+      "result": "PASS",
+      "elapsed_seconds": 0.000883
+    }
+  ],
+  "metrics": {
+    "test_cpu_platform_regression": {},
+    "test_frontend": {
+      "full_chat_template_and_ID_comparisons": 3,
+      "full_text_native_comparisons": 2431,
+      "text_fixtures": 221,
+      "profiles": [
+        "P0",
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10"
+      ],
+      "ordinary_segments_sent": 6578,
+      "added_events_sent": 13541,
+      "native_output_decode_split_comparisons": 3333
+    },
+    "test_primitives": {},
+    "test_reference": {
+      "profiles": [
+        "P0",
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10"
+      ],
+      "full_vocabulary_native_bpe_comparisons": 2728484,
+      "raw_output_and_inverse_comparisons": 2728847,
+      "merge_record_comparisons": 2723457,
+      "padding_rejections": 2673,
+      "malformed_artifact_mutations_rejected": 13,
+      "additional_native_segment_comparisons": 4499
+    },
+    "test_service": {},
+    "test_tiny_model": {},
+    "test_vllm_adapter": {
+      "HF_decode_skip_space_matrix_cases": 16,
+      "vllm_FastIncrementalDetokenizer_executed_here": false,
+      "incomplete_final_UTF8_display_boundary_cases": 12,
+      "deployment_invalid_cases": 8,
+      "deployment_invalid_case_names": [
+        "missing_decoder_file",
+        "unchanged_manifest_file_hash",
+        "manifest_profile_mismatch",
+        "rehashed_config_EOS_mismatch",
+        "rehashed_config_profile_mismatch",
+        "rehashed_ordinary_ID_swap",
+        "rehashed_wrong_decoder",
+        "rehashed_added_special_mismatch"
+      ],
+      "native_DecodeStream_sequences": 16,
+      "padding_carrier_rejections": 486,
+      "adapter_complete_text_fixtures": 7,
+      "post_superclass_real_ID_lookup_checks": 248077
+    },
+    "test_vllm_output": {
+      "scope": "A-layer native output processing with preset token IDs and finish events",
+      "model_executed": false,
+      "sampler_executed": false,
+      "HTTP_executed": false,
+      "MTP_executed": false,
+      "native_sources": {
+        "vllm.v1.engine": {
+          "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/s4_task02/vllm-src/vllm/v1/engine/__init__.py",
+          "sha256": "5a525d4fc6e9a802be0d211d98b42cd196ac3bfd91906eb98a9dd47a15ecac22"
+        },
+        "vllm.v1.engine.detokenizer": {
+          "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/s4_task02/vllm-src/vllm/v1/engine/detokenizer.py",
+          "sha256": "b9e23b5714b80fbccbff3149541f690bc3ff1d41b064f27bfa7fe85b2bc15476"
+        },
+        "vllm.v1.engine.output_processor": {
+          "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/s4_task02/vllm-src/vllm/v1/engine/output_processor.py",
+          "sha256": "e78c5af6b0db10c93f19af359d4cb003a82f7ddfde1ae2c58084a53a56d0adb4"
+        }
+      },
+      "vllm_version": "0.32.0",
+      "tokenizers_version": "0.23.2",
+      "transformers_version": "5.19.0",
+      "fast_detokenizer_matrix_cases": 108,
+      "fast_detokenizer_update_steps": 1332,
+      "output_processor_matrix_cases": 192,
+      "output_processor_emissions": 2880,
+      "output_processor_incomplete_final_UTF8_cases": 12,
+      "output_processor_interleaved_requests": 2,
+      "output_processor_stop_cases": 64,
+      "fast_stop_flag_cases": 32
+    }
+  },
+  "source_sha256": {
+    "src/mixed_tokenizer/__init__.py": "9ceb3f4e1574be7e67957e8e7ebb4b35a2bdb9b35e005204727a194ef6fa5614",
+    "src/mixed_tokenizer/__main__.py": "6d8b7d7846a845059d7a3107143f11131f63c5511d669b44085b15ec5e3d2279",
+    "src/mixed_tokenizer/bpe.py": "c1d639d00962333419185abc76bde1b92867a0368f8080607210ac54d0774641",
+    "src/mixed_tokenizer/build.py": "e2d2906ad5b197c2b0b210316015d51a24cbeac0b214b7ade8aa37dd8444169a",
+    "src/mixed_tokenizer/bytelevel.py": "1abb6492d69765a4c00a85ee716e63054decd985f7589d1d084cf61ecbb71cc0",
+    "src/mixed_tokenizer/cli.py": "47d7283f44fae222947fdd143d4b069d4b6fc38cb709c5edeaefec222986cc07",
+    "src/mixed_tokenizer/client.py": "67ab20f5f2c217e1ca5a1cf6977e26575a8be39a94c74f1e2fbc65c4b3052549",
+    "src/mixed_tokenizer/codec.py": "f2da5a6d92422c16e5b046e191cc64173576fc5331c50bc828664c8ee509ea73",
+    "src/mixed_tokenizer/deployment.py": "5012d5696e3563827e4d87416ba1fd67ccd7e83310b5bb5a292cacdd64d6d825",
+    "src/mixed_tokenizer/frontend.py": "4c1ee204e4b468362fb3810d8a3ed25e4bb6006405482796fc624f84e42314f1",
+    "src/mixed_tokenizer/permutation.py": "eae70146224cc507c7edc5e26f6820f794fe382dd5abc48980bea5747f1b62cc",
+    "src/mixed_tokenizer/reference.py": "e1ff11d088b5e6fa17729c06492f5879e217518c7a9c769083bb7c86f4c4a22b",
+    "src/mixed_tokenizer/runtime.py": "b328706f78f312a06f4c99f3262a6d372eeb51d0df06b7120fc757c7067f61ab",
+    "src/mixed_tokenizer/service.py": "e8d351d555c2599b3577d5f2c1b17fb94946d54c79eabdb9709adec5041ca269",
+    "src/mixed_tokenizer/service_guard.py": "a6126e0bbc431ac88af01140018d0856acbda16ed908917136ac1952478b938a",
+    "src/mixed_tokenizer/tiny_model.py": "db9a20b4415d80ed924be4b96b55b5d986fec2f34758c79cb71de00cb141550a",
+    "src/mixed_tokenizer/transport.py": "1e22e15b4c272400b0bafeda08ce63cd19dac594fa24ed15074183f328990ef5",
+    "src/mixed_tokenizer/vllm_plugin.py": "948bc437f23046ea68e2630f03418a9721b8a89ce8a630a9c4dad580d8e63880",
+    "src/mixed_tokenizer/vllm_renderer.py": "e30965edec447ac04ed1cb0428601f573b88079d69a54db3259cfd633fddf46a",
+    "src/mixed_tokenizer/vllm_tokenizer.py": "a5ed3ee58a2adb4917670b30197a4d735b11fa2c0336c3a6c7c1ed5b5db4d483",
+    "tests/fixtures.py": "83a547ab47f416dea6e611842ddb691335f6c9ff2a92b9034de947df6f0989a5",
+    "tests/test_cpu_platform_regression.py": "489250b5184fe967c1f917ea800db3dc0bb68f8f54acd3b47376a2ffce7bbf65",
+    "tests/test_frontend.py": "b7a497fe3db5e6b9794e29d959132de46c0609e77dd30be015123bde89bd4d7f",
+    "tests/test_primitives.py": "ef9dcb8441f5299ff59586acc70a9a7926ff0bda3b5f4e31ed8f084ade3b1d2e",
+    "tests/test_reference.py": "9e11aba5d9c265d174cce512fd6f228c3b1cd5a0e31a38142784fc5778dce237",
+    "tests/test_service.py": "9e2ce06190b90d3eda40bd9bc5cde696aeb24330b56209d371a70436634fe426",
+    "tests/test_tiny_model.py": "15abf95040664296fcacb42dafa7e2b863953ebd711ca6880584584b1d4726c6",
+    "tests/test_vllm_adapter.py": "6b8ea78a6f61ec6429e406b274d41cae77fbfc750b3f69977ff3d1a70f7a621b",
+    "tests/test_vllm_output.py": "ad75e6b5ef1a368e4a999185286e2d17e29fe99ec8245f3114967f580d0947f3",
+    "scripts/run_task02_e2e.py": "68029a24e6019bb2928e3034710f935ad923735ad9f17f2be3c052447853cfe1",
+    "scripts/run_task02_tests.py": "aef5c50e03b21646d4aac39ed7823b441a6600eccfad034e3da9256e464c636d",
+    "scripts/run_tests.py": "17a10d949c53196820ef920563d818491907bf13c6f8083184eb06a90b8892e0"
+  },
+  "real_vllm_service_in_this_report": false,
+  "next_required_evidence": "run_task02_e2e.py cold-start real-vLLM report",
+  "commit_created": false,
+  "user_review_status": "AWAITING_USER_REVIEW"
+}

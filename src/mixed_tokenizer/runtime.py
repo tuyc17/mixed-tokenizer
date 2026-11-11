@@ -114,6 +114,7 @@ class MixedTokenizer:
         self._ordinary_count = len(raw_by_id)
 
         added_ids: set[int] = set()
+        special_ids: set[int] = set()
         for row in _require_list(payload["added_tokens"], "added tokens"):
             row = require_keys(row, {"id", "bytes", "flags"}, "added token")
             token_id = require_int(row["id"], "added token ID", width)
@@ -128,6 +129,8 @@ class MixedTokenizer:
             # distinct, so never deduplicate the combined table by byte string.
             raw_by_id[token_id] = token_bytes
             added_ids.add(token_id)
+            if flags["special"]:
+                special_ids.add(token_id)
 
         roles = require_keys(payload["control_ids"], CONTROL_ROLES, "control roles")
         controls = {}
@@ -142,6 +145,7 @@ class MixedTokenizer:
             controls[role] = tuple(ids)
         self._raw_by_id = MappingProxyType(raw_by_id)
         self._added_ids = frozenset(added_ids)
+        self._special_ids = frozenset(special_ids)
         self._controls = MappingProxyType(controls)
         self._width = width
         self._digest = digest
@@ -170,6 +174,20 @@ class MixedTokenizer:
     def control_ids(self) -> MappingProxyType:
         """Numeric configuration roles; this is not an XGrammar classification."""
         return self._controls
+
+    @property
+    def vocab_bytes(self) -> MappingProxyType:
+        """Read-only original-ID to mixed-bytes view for deployment adapters."""
+        return self._raw_by_id
+
+    @property
+    def added_ids(self) -> frozenset[int]:
+        return self._added_ids
+
+    @property
+    def special_ids(self) -> frozenset[int]:
+        """HF special identity, deliberately distinct from EOS/stop roles."""
+        return self._special_ids
 
     def encode_segment(self, mixed_bytes: bytes) -> list[int]:
         """Run BPE inside one canonical segment; never scan for added markers."""

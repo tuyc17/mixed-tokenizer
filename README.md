@@ -1,10 +1,12 @@
 # 混淆字节约束解码集中式 Demo
 
-当前完成范围是 **S4–S5 六子任务中的第 1 项：离线字节双射与混淆 tokenizer**。本仓库保持独立模块，尚未修改或运行 vLLM、XGrammar 和模型。
+**T01 已通过用户检查并提交**：`fc1e3b4e463709d2fc26c3a7e3ae93d46d891c41`，tag `demo-t01-tokenizer`。
 
-## 运行环境
+当前已完成实现和验证、等待用户检查 **T02：27B 完整 tokenizer 分段验证＋固定随机权重最小模型真实 vLLM 集成验证**。实现范围、验收和限制见 `docs/task02_design.md`；66项分段回归与12组真实服务验收全部通过，详见T02测试报告。27B 正式权重及 910B3 验证移至 T04。
 
-- 实现：Python ≥ 3.10；运行时只使用标准库。
+## T01 运行环境与历史边界
+
+- T01 核心实现：Python ≥ 3.10；段内 BPE 运行时只使用标准库。T02 的 vLLM 集成另需下文列出的环境。
 - 差分测试：`tokenizers==0.23.2`，调用其原生 Rust BPE。
 - 模型资产：固定 `Qwen/Qwen3.8-27B` revision `1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0`。
 - 源文件列表与 SHA-256 在 `src/mixed_tokenizer/reference.py`。源码适配器验证完整文件内容，不能只修改文件名冒充相同版本。
@@ -23,9 +25,9 @@ python3 -m venv .venv
 
 输出 `runtime/mixed_tokenizer.json` 使用本项目的 `mixed-byte-bpe-v1` 格式。它与原 `tokenizer.json` 都采用 JSON 容器，但不是相同协议，不能只改文件名交给未修改的 HF `AutoTokenizer` 或 vLLM。当前已实现的直接加载入口是 `MixedTokenizer.from_file()`。
 
-最终接入目标是：**vLLM 服务启动时直接导入离线混淆制品，不先加载原词表再做混淆**。第 2 项需在实际 tokenizer 创建/加载位置加入加载器与接口适配，并覆盖需要 tokenizer 的前端、引擎和 worker。该接入尚未实现；制品加载不会自动完成原模板、NFC、预切分和 added-token 识别，这些仍归可信前处理。
+接入目标是：**vLLM 服务启动时直接导入离线混淆制品，不先加载原词表再做混淆**。T01 交付段内 BPE 制品；T02 新增 tokenizer 加载器、renderer 和可信前处理，见文末部署说明。原模板、NFC、预切分和 added-token 识别仍归可信前处理。
 
-第 2 项必须交付可部署的离线制品目录、配置和启动命令，从服务未启动状态启动目标 vLLM，并通过完整文本请求验证真实模型推理与输出还原。独立 tokenizer 测试或测试脚本预计算 prompt IDs、绕过服务分词入口的运行，均不能代替此验收。字段处理与证据要求见 `docs/CHECKPOINTS.md`；本项代码仍未开始 vLLM 接入。
+第 2 项必须交付可部署的离线制品目录、配置和启动命令，从服务未启动状态启动目标 vLLM，并通过完整文本请求验证真实模型推理与输出还原。独立 tokenizer 测试或测试脚本预计算 prompt IDs、绕过服务分词入口的运行，均不能代替此验收。字段处理与证据要求见 `docs/CHECKPOINTS.md`。
 
 ## 导出与加载
 
@@ -46,7 +48,7 @@ PYTHONPATH=src .venv/bin/python -m mixed_tokenizer inspect \
 
 `profile_id` 是独立随机 UUID4；不是映射表的编码。`permutation_commitment` 是带 profile 域分隔的 SHA-256 摘要，用于检测私有表与运行制品误配。摘要不是签名；不能防止攻击者同时替换制品与可信期望摘要。
 
-这是自定义 bytes tokenizer，**不能直接交给 HF AutoTokenizer，也不能接受任意 Unicode prompt**。本项接口要求调用方已经按原 tokenizer 前端生成规范字节分段。完整前处理、模板、added-token 提取和 vLLM 接入属于第 2 项。
+这是自定义 bytes tokenizer，**不能直接交给 HF AutoTokenizer，也不能接受任意 Unicode prompt**。T01 接口要求调用方已经按原 tokenizer 前端生成规范字节分段。T02 通过专用加载器和可信前处理接入 vLLM。
 
 ```python
 from pathlib import Path
@@ -80,8 +82,50 @@ PYTHONPATH=src .venv/bin/python scripts/run_tests.py \
 
 测试报告必须包含真实结果，不以当前 README 宣称通过。正式评审证据见 `docs/task01_test_results.json` 和 `docs/task01_review.md`。检查结果与代码后，用户确认通过才创建阶段 commit/tag；检查点规则见 `docs/CHECKPOINTS.md`。
 
-## 边界
+## T01 证据边界
 
-本任务不证明完整 prompt ID 相等、模型推理结果相等或约束位图相等。原生 TokenizerInfo 的分类、排序 σ、trie 及相关布局保留属于第 3 项，禁止直接对混淆 bytes 重排序来构造替代布局。
+T01 证据不证明完整 prompt ID 相等、模型推理结果相等或约束位图相等。前两项由 T02 验证；原生 TokenizerInfo 的分类、排序 σ、trie 及相关布局保留属于 T03，禁止直接对混淆 bytes 重排序来构造替代布局。
 
 当前目标是常规服务链路不呈现明文，且 Token ID 不变；不是加密安全或对拥有原始词表的攻击者保密。生成的实际置换表与 tokenizer 制品均被 `.gitignore` 排除，不进入提交。
+
+## T02 集中式部署与运行
+
+T02 使用 vLLM `0.32.0` 精确提交 `5df63a7203cdb9328d824a27b682e77c7b9928be`。通过 `vllm.general_plugins` 注册 `mixed_bytes` tokenizer/renderer，通过原生 `--middleware` 加载能力校验；不修改 scheduler、sampler、model forward 或 XGrammar。本机另需修复原生CPU slot-mapping参数错位，补丁为`patches/vllm-0.32.0-cpu-slot-mapping.patch`，两路同时应用。固定环境依赖见 `requirements-task02.txt`，构建及补丁复现见 `docs/task02_environment.md`。
+
+以下命令从本仓库目录执行。`SOURCE_DIR` 指向固定 27B 的五份原 tokenizer/config 资产，`RUNTIME_ARTIFACT` 指向 T01 的 `runtime/mixed_tokenizer.json`，`TRUSTED_MAP` 指向配套私有表。三个变量都需要真实存在的绝对路径。
+
+```sh
+# 只生成约61 MiB固定随机权重，不下载27B训练权重。
+.venv/bin/python -m mixed_tokenizer.tiny_model \
+  --source-dir "$SOURCE_DIR" --output-dir artifacts/task02-tiny-model
+
+# 服务目录只有原数值权重、测试模型配置和混淆tokenizer；不复制原词表或私有表。
+.venv/bin/python -m mixed_tokenizer.service build \
+  --model artifacts/task02-tiny-model --artifact "$RUNTIME_ARTIFACT" \
+  --output artifacts/task02-service
+
+# 新进程启动原生vLLM HTTP服务。需先用uv安装本仓库editable包以注册插件。
+.venv/bin/python -m mixed_tokenizer.service serve \
+  --deployment artifacts/task02-service --port 8127
+```
+
+在另一个终端运行可信客户端。原文本的模板、正规化、added提取和预切分在此完成，普通BPE由服务实际加载的混淆tokenizer执行。服务使用标准 `/v1/completions`；Chat请求在可信端渲染后也通过该入口提交。
+
+```sh
+.venv/bin/python -m mixed_tokenizer.client \
+  --source-dir "$SOURCE_DIR" --artifact "$RUNTIME_ARTIFACT" \
+  --trusted-map "$TRUSTED_MAP" --text '你好，请输出一个词。' --chat --stream
+```
+
+测试模型只有一个原生Qwen full-attention block，输出不代表语言能力。普通及added ID、248320输出槽都保留；混淆前后加载相同权重SHA。原生/混淆端到端对照由以下脚本创建两个真实服务器进程执行，不用mock模型或客户端prompt IDs：
+
+```sh
+.venv/bin/python scripts/run_task02_tests.py \
+  --source-dir "$SOURCE_DIR" --report docs/task02_segmented_results.json
+.venv/bin/python scripts/run_task02_e2e.py \
+  --source-dir "$SOURCE_DIR" --native-model artifacts/task02-tiny-model \
+  --deployment artifacts/task02-service --trusted-map "$TRUSTED_MAP" \
+  --logs ../report/work/s4_task02/e2e_logs --report docs/task02_e2e_results.json
+```
+
+T02拒绝文本stop、裸prompt ID、embedding、多模态、服务端chat模板、Grammar、工具解析等未适配入口。数字stop ID、EOS、special过滤分别验证；开启MTP及27B正式部署不属于本项。私有输出字节经U+E000到U+E0FF的无损载体经过HTTP/SSE，可信客户端逆置换后增量UTF-8解码。

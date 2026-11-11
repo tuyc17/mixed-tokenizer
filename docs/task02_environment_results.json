@@ -1,0 +1,140 @@
+{
+  "status": "PASS",
+  "updated_at_utc": "2026-11-11T05:39:36.278850+00:00",
+  "scope": "T02 fixed vLLM CPU build, one-file platform compatibility fix, and real tiny-model E2E. No trained 27B weights, NPU, Grammar, MTP or edge-cloud validation.",
+  "source": {
+    "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/s4_task02/vllm-src",
+    "requested_commit": "5df63a7203cdb9328d824a27b682e77c7b9928be",
+    "actual_commit": "5df63a7203cdb9328d824a27b682e77c7b9928be",
+    "existing_sources_vllm_untouched": true
+  },
+  "environment": {
+    "venv": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/.venv",
+    "python": "3.12.14",
+    "python_executable": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/.venv/bin/python",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "ram_bytes": 25769803776,
+    "cpu_count": 10,
+    "bf16_hardware_flag": true,
+    "xcode": "26.4 (17E192)",
+    "uv": "uv 0.13.7 (316c827e0 2026-11-03 aarch64-apple-darwin)",
+    "uv_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/s4_task02/tools/uv-aarch64-apple-darwin/uv",
+    "uv_binary_sha256": "0f333833a6d011710d3edc0e45b55d3d934aef15bb83a25b29848c241ac513b4",
+    "global_installation": false,
+    "installed_versions": {
+      "torch": "2.13.0",
+      "transformers": "5.19.0",
+      "tokenizers": "0.23.2",
+      "jinja2": "3.1.6",
+      "safetensors": "0.8.0",
+      "numpy": "2.3.5",
+      "pre-commit": "4.7.0",
+      "mixed-tokenizer-demo": "0.1.0"
+    },
+    "dependency_install_status": "PASS; initial uv install session 20547 exited 0",
+    "torch_import_and_cpu_tensor_smoke": {
+      "status": "PASS",
+      "result": [
+        6.0
+      ],
+      "operation": "torch.tensor([2.0]) * 3",
+      "test_session": 4323
+    },
+    "prototype_editable_install": "PASS; uv pip install --offline --no-deps --no-build-isolation -e ./prototype",
+    "pre_commit_hook_install": "PASS; isolated source checkout only; PRE_COMMIT_HOME is workspace local",
+    "frontend_venv": {
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/s4_task02/frontend-venv",
+      "python": "3.12.14",
+      "tokenizers": "0.23.2",
+      "transformers": "5.19.0",
+      "jinja2": "3.1.6",
+      "numpy": "2.3.5",
+      "import_status": "PASS",
+      "purpose": "Unblocked independent frontend tests while primary environment was still preparing Torch; no shared-venv concurrent installation"
+    }
+  },
+  "logs": {
+    "dependency_install": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/s4_task02/install_dependencies.log",
+    "build": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/s4_task02/build_vllm_cpu.log",
+    "ruff_install": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/s4_task02/install_ruff.log",
+    "successful_cpu_build": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/s4_task02/build_vllm_cpu_unsandboxed.log"
+  },
+  "commands": [
+    "git clone --depth 1 --branch v0.32.0 https://github.com/vllm-project/vllm.git report/work/s4_task02/vllm-src",
+    "UV_CACHE_DIR=report/work/s4_task02/uv-cache report/work/s4_task02/tools/uv-aarch64-apple-darwin/uv venv prototype/.venv --python /Users/chuwenjie/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "UV_CACHE_DIR=report/work/s4_task02/uv-cache report/work/s4_task02/tools/uv-aarch64-apple-darwin/uv pip install --python prototype/.venv/bin/python -r report/work/s4_task02/vllm-src/requirements/cpu.txt -r report/work/s4_task02/vllm-src/requirements/build/cpu.txt -r report/work/s4_task02/vllm-src/requirements/lint.txt tokenizers==0.23.2 pytest",
+    "UV_CACHE_DIR=report/work/s4_task02/uv-cache report/work/s4_task02/tools/uv-aarch64-apple-darwin/uv pip install --offline --python prototype/.venv/bin/python tokenizers==0.23.2 transformers==5.19.0 jinja2==3.1.6",
+    "PRE_COMMIT_HOME=report/work/s4_task02/pre-commit-cache prototype/.venv/bin/pre-commit install (cwd fixed vllm-src)",
+    "UV_CACHE_DIR=report/work/s4_task02/uv-cache report/work/s4_task02/tools/uv-aarch64-apple-darwin/uv pip install --offline --python prototype/.venv/bin/python --no-deps --no-build-isolation -e ./prototype",
+    "UV_CACHE_DIR=report/work/s4_task02/uv-cache report/work/s4_task02/tools/uv-aarch64-apple-darwin/uv pip install --python report/work/s4_task02/frontend-venv/bin/python ruff"
+  ],
+  "pending": [],
+  "failures": [
+    {
+      "step": "pre-commit install with default cache",
+      "error": "PermissionError at /Users/chuwenjie/.cache/pre-commit",
+      "resolution": "Set PRE_COMMIT_HOME to report/work/s4_task02/pre-commit-cache; hook installation passed without global writes",
+      "resolved": true
+    },
+    {
+      "step": "previous CPU build tool request",
+      "error": "Tool interrupted after 1088.1s without a process/session result",
+      "resolution": "Root took over and reported actual default-sandbox launch session 1992",
+      "resolved_by_handoff": true
+    },
+    {
+      "step": "ruff installation in frontend-venv",
+      "error": "Default-sandbox DNS failure fetching https://pypi.org/simple/ruff/ after three retries",
+      "exit_code": 2,
+      "resolved": true,
+      "reported_to_root": true,
+      "resolution": "Installed with required network execution permission in frontend-venv only; session19825 exit0"
+    }
+  ],
+  "model_execution": "PASS: two cold-start real vLLM services, fixed random one-block model, 12 E2E groups; no 27B trained weights or NPU",
+  "build": {
+    "owner": "/root",
+    "status": "PASS",
+    "launch_session_id": 68166,
+    "launch_confirmed_by": "exec session 68166 completed; vllm 0.32.0+cpu installed; imports and native C++ output/KV regressions passed",
+    "previous_attempt": {
+      "owner": "/root/scheme3_direct_compile",
+      "sandbox_permissions": "require_escalated",
+      "session_id": null,
+      "status": "TOOL_INTERRUPTED_WITHOUT_CONFIRMED_PROCESS_START",
+      "tool_result": "aborted by user after 1088.1s",
+      "compilation_started_confirmed": false,
+      "note": "No session ID or executed-build result returned; absence of build log/directory at handoff confirmed by root. Do not describe that waiting period as compilation."
+    },
+    "exit_code": 0,
+    "log": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/s4_task02/build_vllm_cpu_unsandboxed.log"
+  },
+  "ruff": {
+    "status": "PASS",
+    "version": "0.17.4",
+    "environment": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/s4_task02/frontend-venv",
+    "system_install": false,
+    "checks": "Selected T02 new/modified Python files: ruff check PASS; format PASS"
+  },
+  "engine": {
+    "commit": "5df63a7203cdb9328d824a27b682e77c7b9928be",
+    "checkout": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/s4_task02/vllm-src",
+    "modified_files_sha256": {
+      "vllm/utils/cpu_triton_utils.py": "c4acb37217c2a111eb892c9f82040052d2dac0c6416cb5e362f9879689302627"
+    },
+    "versions": {
+      "vllm": "0.32.0+cpu",
+      "torch": "2.13.0",
+      "transformers": "5.19.0",
+      "tokenizers": "0.23.2"
+    }
+  },
+  "active_build_session": null,
+  "completed_scope": "T02 environment, source build, CPU platform fix and real E2E; no T03/MTP/27B/NPU validation",
+  "diagnostics": [
+    "Initial default-sandbox build rejected CPU sysctl detection; isolated build completed with required execution permission.",
+    "Native baseline first request failed due to stale CPU slot-mapping signature; one-file platform fix applied identically to both services.",
+    "ruff 0.17.4 installed only in frontend-venv; final selected T02 file check passed."
+  ]
+}

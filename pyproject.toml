@@ -12,5 +12,8 @@ dependencies = []
 [project.scripts]
 mixed-tokenizer = "mixed_tokenizer.cli:main"
 
+[project.entry-points."vllm.general_plugins"]
+mixed_bytes = "mixed_tokenizer.vllm_plugin:register"
+
 [tool.setuptools.packages.find]
 where = ["src"]

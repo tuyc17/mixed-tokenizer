@@ -1,0 +1,215 @@
+"""Native vLLM tokenizer-mode adapter with a mixed-only runtime vocabulary."""
+
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+
+from tokenizers import Tokenizer
+from transformers import BatchEncoding, TokenizersBackend
+
+from .codec import parse_json, require_keys
+from .deployment import load_deployment
+from .runtime import MixedTokenizer
+from .transport import MAX_INPUT_BYTES, bytes_to_carrier, encode_envelope
+
+# Inherit vLLM's configured service handler so startup evidence includes the
+# actual process, bound artifact, and resolved local directory (never bytes).
+logger = logging.getLogger("vllm.mixed_tokenizer")
+
+
+class MixedVllmTokenizer(TokenizersBackend):
+    """Encode envelopes with mixed BPE and decode with native Rust Fuse.
+
+    The Rust WordLevel model is an output lookup table, not the input tokenizer.
+    Both public input entry points below dispatch to the same envelope parser.
+    This distinction prevents accidentally applying WordLevel to a prompt.
+    """
+
+    @classmethod
+    def from_pretrained(cls, path_or_repo_id, *args, **kwargs):
+        if args:
+            raise ValueError("positional tokenizer overrides are unsupported")
+        allowed = {"truncation_side", "trust_remote_code", "revision", "download_dir"}
+        if kwargs.keys() - allowed:
+            raise ValueError("unsupported tokenizer loading overrides")
+        if kwargs.get("trust_remote_code") or kwargs.get("revision") is not None:
+            raise ValueError("mixed tokenizer requires a local pinned deployment")
+        return cls(
+            Path(path_or_repo_id), truncation_side=kwargs.get("truncation_side", "left")
+        )
+
+    def __init__(self, directory: Path, *, truncation_side: str = "left"):
+        if truncation_side not in {"left", "right"}:
+            raise ValueError("invalid truncation side")
+        directory = directory.resolve()
+        manifest, blobs = load_deployment(directory)
+        mixed = MixedTokenizer(
+            parse_json(blobs["mixed_tokenizer.json"]),
+            expected_digest=manifest["artifact_sha256"],
+        )
+        if mixed.profile_id != manifest["profile_id"]:
+            raise ValueError("deployment profile mismatch")
+        config = require_keys(
+            parse_json(blobs["tokenizer_config.json"]),
+            {
+                "tokenizer_class",
+                "model_max_length",
+                "clean_up_tokenization_spaces",
+                "input_contract",
+                "output_contract",
+                "profile_id",
+                "bos_token_id",
+                "eos_token_id",
+                "pad_token_id",
+            },
+            "tokenizer configuration",
+        )
+        expected_config = {
+            "tokenizer_class": "MixedVllmTokenizer",
+            "model_max_length": 512,
+            "clean_up_tokenization_spaces": False,
+            "input_contract": "mixed-input-v1",
+            "output_contract": "mixed-pua-byte-carrier-v1",
+            "profile_id": mixed.profile_id,
+            "bos_token_id": mixed.control_ids["generation_bos"][0],
+            "eos_token_id": mixed.control_ids["tokenizer_eos"][0],
+            "pad_token_id": mixed.control_ids["generation_pad"][0],
+        }
+        if config != expected_config:
+            raise ValueError("tokenizer configuration differs from the bound profile")
+        decoder_json = parse_json(blobs["tokenizer.json"])
+        if decoder_json["decoder"] != {"type": "Fuse"} or any(
+            decoder_json[key] is not None
+            for key in (
+                "normalizer",
+                "pre_tokenizer",
+                "post_processor",
+                "padding",
+                "truncation",
+            )
+        ):
+            raise ValueError("unexpected decoder processing configuration")
+        backend = Tokenizer.from_str(blobs["tokenizer.json"].decode("utf-8"))
+        expected_vocab = {
+            bytes_to_carrier(data): tid for tid, data in mixed.vocab_bytes.items()
+        }
+        for tid in range(mixed.model_vocab_size):
+            if tid not in mixed.vocab_bytes:
+                expected_vocab[f"\ue100INVALID_ID_{tid}"] = tid
+        if backend.get_vocab() != expected_vocab:
+            raise ValueError("decoder ID/bytes mapping differs from the bound profile")
+        super().__init__(
+            tokenizer_object=backend,
+            bos_token=bytes_to_carrier(mixed.token_bytes(config["bos_token_id"])),
+            eos_token=bytes_to_carrier(mixed.token_bytes(config["eos_token_id"])),
+            pad_token=bytes_to_carrier(mixed.token_bytes(config["pad_token_id"])),
+            extra_special_tokens=[
+                bytes_to_carrier(mixed.token_bytes(tid))
+                for tid in sorted(mixed.special_ids)
+            ],
+            clean_up_tokenization_spaces=False,
+            model_max_length=config["model_max_length"],
+            truncation_side=truncation_side,
+        )
+        self.mixed = mixed
+        self.deployment_directory = directory
+        self.name_or_path = str(directory)
+        if set(self.all_special_ids) != mixed.special_ids:
+            raise ValueError("decoder special-token identity changed")
+        if len(self) != mixed.model_vocab_size:
+            raise ValueError("decoder vocabulary width changed")
+        for tid, token in self._tokenizer.get_added_tokens_decoder().items():
+            if (
+                tid not in mixed.added_ids
+                or token.content != bytes_to_carrier(mixed.token_bytes(tid))
+                or token.special != (tid in mixed.special_ids)
+            ):
+                raise ValueError("decoder added-token identity changed")
+        if set(self._tokenizer.get_added_tokens_decoder()) != mixed.added_ids:
+            raise ValueError("decoder added-token set changed")
+        logger.info(
+            "Loaded mixed tokenizer profile=%s artifact=%s directory=%s",
+            mixed.profile_id,
+            mixed.artifact_digest,
+            directory,
+        )
+
+    @property
+    def max_token_id(self) -> int:
+        return self.mixed.model_vocab_size - 1
+
+    @property
+    def max_chars_per_token(self) -> int:
+        # Native char pre-trimming would cut JSON framing before BPE runs.
+        # The bounded envelope parser limits bytes; native post-tokenization
+        # checks still enforce model context length on the actual token IDs.
+        return MAX_INPUT_BYTES
+
+    def encode(
+        self, text, truncation=None, max_length=None, add_special_tokens=True, **kwargs
+    ):
+        if kwargs:
+            raise ValueError(f"unsupported tokenizer options: {sorted(kwargs)}")
+        if truncation is not None and type(truncation) is not bool:
+            raise ValueError("truncation must be bool or None")
+        if type(add_special_tokens) is not bool:
+            raise ValueError("add_special_tokens must be bool")
+        ids = encode_envelope(text, self.mixed)
+        # Its ByteLevel postprocessor changes offsets only and adds no BOS.
+        # Trusted chat rendering already supplied explicit added-token events.
+        if truncation and max_length is not None:
+            if type(max_length) is not int or max_length < 0:
+                raise ValueError("invalid tokenizer max_length")
+            ids = (
+                ids[-max_length:]
+                if self.truncation_side == "left" and max_length
+                else ids[:max_length]
+            )
+        return ids
+
+    def __call__(
+        self,
+        text,
+        text_pair=None,
+        add_special_tokens=True,
+        truncation=False,
+        max_length=None,
+        **kwargs,
+    ):
+        if text_pair is not None or kwargs:
+            raise ValueError(
+                "paired text, offsets and extra tokenizer options are unsupported"
+            )
+        if isinstance(text, list):
+            rows = [
+                self.encode(item, truncation, max_length, add_special_tokens)
+                for item in text
+            ]
+            return BatchEncoding(
+                {"input_ids": rows, "attention_mask": [[1] * len(row) for row in rows]}
+            )
+        ids = self.encode(text, truncation, max_length, add_special_tokens)
+        return BatchEncoding({"input_ids": ids, "attention_mask": [1] * len(ids)})
+
+    def apply_chat_template(self, *args, **kwargs):
+        raise ValueError("chat rendering belongs to the trusted frontend")
+
+    def __deepcopy__(self, memo):
+        # MappingProxyType in the BPE snapshot is intentionally not picklable.
+        # Reconstruct from the verified startup bundle if a consumer needs a copy.
+        duplicate = type(self)(
+            self.deployment_directory, truncation_side=self.truncation_side
+        )
+        memo[id(self)] = duplicate
+        return duplicate
+
+    def __reduce__(self):
+        return _restore_tokenizer, (
+            str(self.deployment_directory),
+            self.truncation_side,
+        )
+
+
+def _restore_tokenizer(directory: str, truncation_side: str):
+    return MixedVllmTokenizer(Path(directory), truncation_side=truncation_side)
