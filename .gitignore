@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.test-deps/
+.venv/
+*.egg-info/
+build/
+dist/
+# Generated profiles contain private permutation material. Never commit them.
+artifacts/
+.DS_Store

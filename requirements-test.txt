@@ -1,0 +1,2 @@
+# Offline Rust BPE oracle. No model weights, transformers or vLLM are required.
+tokenizers==0.23.2
