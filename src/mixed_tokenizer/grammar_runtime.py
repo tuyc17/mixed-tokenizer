@@ -1,0 +1,745 @@
+"""Import immutable scheme-3 byte grammars into the normal XGrammar backend.
+
+Only the prepared, permuted Grammar and its compiler-observation plan cross this
+boundary.  This module never reads the original schema, byte permutation, or a
+reference CompiledGrammar.  SHA-256 is an integrity/binding mechanism, not a
+signature; artifact publication remains a trusted deployment operation.
+"""
+
+# Payload type errors are invalid protocol values; vLLM reports these as 400s.
+# ruff: noqa: TRY004
+
+from __future__ import annotations
+
+import hmac
+import os
+import stat
+import threading
+from collections import OrderedDict
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+from .codec import (
+    MAX_JSON_BYTES,
+    canonical_json,
+    digest_json,
+    parse_json,
+    read_bounded_bytes,
+    require_int,
+    require_keys,
+    require_sha256,
+)
+from .grammar_ir import (
+    COMPILE_OPTIONS,
+    GRAMMAR_FORMAT,
+    PROFILE_FORMAT,
+    SERIALIZER_VERSION,
+    XGRAMMAR_COMMIT,
+    layout_digest,
+    validate_optimized_grammar,
+)
+from .runtime import MixedTokenizer
+
+if TYPE_CHECKING:
+    import xgrammar
+
+_PROFILE_KEYS = {
+    "format",
+    "backend_commit",
+    "serializer_version",
+    "profile_id",
+    "tokenizer_artifact_sha256",
+    "tokenizer_layout_digest",
+    "tokenizer_info",
+    "compile_options",
+    "model_vocab_size",
+}
+_GRAMMAR_KEYS = {
+    "format",
+    "backend_commit",
+    "serializer_version",
+    "profile_id",
+    "profile_sha256",
+    "tokenizer_layout_digest",
+    "compile_options_digest",
+    "grammar_json",
+    "plan_json",
+    "capability_manifest",
+}
+_TI_KEYS = {
+    "vocab_type",
+    "vocab_size",
+    "add_prefix_space",
+    "stop_token_ids",
+    "special_token_ids",
+    "decoded_vocab",
+    "sorted_decoded_vocab",
+    "trie_subtree_nodes_range",
+    "__VERSION__",
+}
+_PLAN_KEYS = {
+    "format",
+    "vocab_size",
+    "sorted_token_ids",
+    "trie_subtree_nodes_range",
+    "ascii_bytes",
+    "intervals",
+    "observers",
+}
+_MAX_OBSERVER_NODES = 10_000_000
+_MAX_CONTEXTS = 8
+_DEBUG_ENV = "MIXED_GRAMMAR_DEBUG_VALIDATION"
+_REGISTRY_ATTRIBUTE = "_mixed_grammar_registry"
+_REGISTRY_CREATION_LOCK = threading.Lock()
+
+
+def _reset_registry_creation_lock() -> None:
+    # A child may not inherit a creation lock owned by a vanished parent thread.
+    # Existing registries/compilers are rejected by their process binding below.
+    global _REGISTRY_CREATION_LOCK
+    _REGISTRY_CREATION_LOCK = threading.Lock()
+
+
+if hasattr(os, "register_at_fork"):
+    os.register_at_fork(after_in_child=_reset_registry_creation_lock)
+
+
+def _list(value: object, label: str) -> list:
+    if not isinstance(value, list):
+        raise ValueError(f"invalid {label}")
+    return value
+
+
+def _bool(value: object, label: str) -> bool:
+    if type(value) is not bool:
+        raise ValueError(f"invalid {label}")
+    return value
+
+
+def _same_digest(value: object, expected: str, label: str) -> None:
+    if not hmac.compare_digest(require_sha256(value, label), expected):
+        raise ValueError(f"{label} mismatch")
+
+
+def _read_envelope(path: Path, *, no_follow: bool = False) -> tuple[dict, str]:
+    # Parse and hash one buffer, not two file reads. A replaced handle can never
+    # inherit a previously validated payload merely because its path is equal.
+    if no_follow:
+        # Reject a final-component symlink even when it is swapped after the
+        # path check. Published files must be immutable, regular JSON files.
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(descriptor, "rb") as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                raise ValueError("serialized grammar must be a regular file")
+            raw = stream.read(MAX_JSON_BYTES + 1)
+        if len(raw) > MAX_JSON_BYTES:
+            raise ValueError("JSON artifact exceeds the size limit")
+    else:
+        raw = read_bounded_bytes(path)
+    envelope = require_keys(parse_json(raw), {"payload", "sha256"}, "grammar envelope")
+    payload = envelope["payload"]
+    if not isinstance(payload, dict):
+        raise ValueError("invalid grammar payload")
+    checksum = digest_json(payload)
+    _same_digest(envelope["sha256"], checksum, "grammar envelope checksum")
+    return payload, checksum
+
+
+def _validate_version(payload: dict, format_name: str) -> None:
+    if (
+        payload["format"] != format_name
+        or payload["backend_commit"] != XGRAMMAR_COMMIT
+        or payload["serializer_version"] != SERIALIZER_VERSION
+    ):
+        raise ValueError("unsupported mixed grammar format or backend version")
+
+
+def _mixed_tokenizer(tokenizer: Any) -> MixedTokenizer:
+    mixed = getattr(tokenizer, "mixed", None)
+    if not isinstance(mixed, MixedTokenizer):
+        raise ValueError("mixed grammar requires the mixed tokenizer facade")
+    return mixed
+
+
+def _profile_path(tokenizer: Any) -> Path:
+    directory = getattr(tokenizer, "deployment_directory", None)
+    if not isinstance(directory, (str, Path)):
+        raise ValueError("mixed tokenizer has no deployment directory")
+    return Path(directory) / "grammar_profile.json"
+
+
+def _validate_tokenizer_info(
+    ti: object, mixed: MixedTokenizer, *, compare_tokenizer_bytes: bool = True
+) -> dict:
+    """Validate byte lookup and preserve the reference compiler's index layout.
+
+    Sorting mixed bytes or rebuilding the trie is specifically forbidden: either
+    would repair/reorder native observations and break strict R3 equivalence.
+    HF added/special flags are also not XGrammar's stop/special classification.
+    """
+    ti = require_keys(ti, _TI_KEYS, "TokenizerInfo")
+    width = require_int(ti["vocab_size"], "TokenizerInfo vocabulary size", 1 << 24)
+    if width != mixed.model_vocab_size or ti["__VERSION__"] != SERIALIZER_VERSION:
+        raise ValueError("TokenizerInfo version or vocabulary width mismatch")
+    require_int(ti["vocab_type"], "TokenizerInfo vocabulary type", 3)
+    _bool(ti["add_prefix_space"], "TokenizerInfo prefix-space flag")
+    decoded = _list(ti["decoded_vocab"], "decoded vocabulary")
+    if not mixed.real_token_count <= len(decoded) <= width:
+        raise ValueError("TokenizerInfo real vocabulary length mismatch")
+    for token_id, value in enumerate(decoded):
+        if not isinstance(value, str):
+            raise ValueError("invalid decoded vocabulary bytes")
+        try:
+            raw = value.encode("latin-1")
+        except UnicodeEncodeError:
+            raise ValueError("TokenizerInfo requires raw byte strings") from None
+        if token_id < mixed.real_token_count:
+            if compare_tokenizer_bytes and mixed.vocab_bytes.get(token_id) != raw:
+                raise ValueError(
+                    "TokenizerInfo bytes differ from loaded mixed tokenizer"
+                )
+        elif raw:
+            # HF construction may serialize model-width padding slots as empty
+            # strings. Keep those native slots; they must never acquire bytes.
+            raise ValueError("TokenizerInfo padding entries must contain no bytes")
+
+    def ids(field: str) -> set[int]:
+        values = _list(ti[field], field)
+        result = {require_int(value, field, width) for value in values}
+        if len(result) != len(values):
+            raise ValueError(f"duplicate {field}")
+        return result
+
+    stops = ids("stop_token_ids")
+    specials = ids("special_token_ids")
+    if stops != set(mixed.control_ids["tokenizer_eos"]):
+        raise ValueError("TokenizerInfo compile-time stop IDs mismatch")
+    if stops & specials:
+        raise ValueError("overlapping stop and special IDs")
+    sorted_vocab = _list(ti["sorted_decoded_vocab"], "sorted decoded vocabulary")
+    regular: set[int] = set()
+    for row in sorted_vocab:
+        if not isinstance(row, list) or len(row) != 2:
+            raise ValueError("invalid sorted vocabulary row")
+        token_id = require_int(row[0], "sorted token ID", mixed.real_token_count)
+        if token_id in regular or row[1] != decoded[token_id]:
+            raise ValueError("duplicate sorted ID or mismatched sorted bytes")
+        regular.add(token_id)
+    if regular & (stops | specials) or regular | stops | specials != set(range(width)):
+        raise ValueError(
+            "TokenizerInfo ID classes do not partition the model vocabulary"
+        )
+    if not set(range(mixed.real_token_count, width)) <= specials:
+        raise ValueError("TokenizerInfo padding must remain special")
+    trie = _list(ti["trie_subtree_nodes_range"], "trie ranges")
+    if len(trie) != len(sorted_vocab):
+        raise ValueError("TokenizerInfo trie length mismatch")
+    for index, end in enumerate(trie):
+        require_int(end, "trie subtree end", len(trie) + 1)
+        if end <= index:
+            raise ValueError("invalid TokenizerInfo trie interval")
+    return ti
+
+
+@dataclass(frozen=True)
+class _Profile:
+    checksum: str
+    profile_id: str
+    layout_checksum: str
+    options_checksum: str
+    vocab_size: int
+    tokenizer_info_json: str
+
+
+def _load_profile(tokenizer: Any, *, debug_validation: bool = True) -> _Profile:
+    mixed = _mixed_tokenizer(tokenizer)
+    payload, checksum = _read_envelope(_profile_path(tokenizer))
+    require_keys(payload, _PROFILE_KEYS, "grammar profile")
+    _validate_version(payload, PROFILE_FORMAT)
+    if payload["profile_id"] != mixed.profile_id:
+        raise ValueError("grammar profile identity mismatch")
+    _same_digest(
+        payload["tokenizer_artifact_sha256"],
+        mixed.artifact_digest,
+        "grammar tokenizer artifact",
+    )
+    width = require_int(
+        payload["model_vocab_size"], "profile vocabulary width", 1 << 24
+    )
+    if width != mixed.model_vocab_size:
+        raise ValueError("profile model vocabulary width mismatch")
+    options = require_keys(
+        payload["compile_options"], {"max_threads", "cache_enabled"}, "compile options"
+    )
+    if (
+        type(options["max_threads"]) is not int
+        or options["max_threads"] != 1
+        or options["cache_enabled"] is not False
+    ):
+        raise ValueError(
+            "mixed grammar requires one compiler thread and native cache disabled"
+        )
+    if options != COMPILE_OPTIONS:
+        raise ValueError("unsupported compile options")
+    # Width, indices, ID classes and layout bind the compiler to this profile.
+    # Byte-by-byte comparison against the facade is a producer diagnostic; the
+    # trusted builder and the bound artifact digest define that relationship.
+    ti = _validate_tokenizer_info(
+        payload["tokenizer_info"],
+        mixed,
+        compare_tokenizer_bytes=debug_validation,
+    )
+    actual_layout = layout_digest(ti)
+    _same_digest(payload["tokenizer_layout_digest"], actual_layout, "tokenizer layout")
+    return _Profile(
+        checksum,
+        mixed.profile_id,
+        actual_layout,
+        digest_json(options),
+        width,
+        canonical_json(ti).decode("ascii"),
+    )
+
+
+def _handle_checksum(handle: object) -> str:
+    if not isinstance(handle, str) or not handle.startswith("mgram_"):
+        raise ValueError("invalid serialized grammar handle")
+    return require_sha256(handle[6:], "serialized grammar handle")
+
+
+def _handle_path(handle: object, directory: str | None = None) -> tuple[Path, str]:
+    checksum = _handle_checksum(handle)
+    directory = directory or os.environ.get("MIXED_GRAMMAR_DIRECTORY")
+    if not directory:
+        raise ValueError("MIXED_GRAMMAR_DIRECTORY is not configured")
+    root = Path(directory).resolve(strict=True)
+    if not root.is_dir():
+        raise ValueError("mixed grammar directory must be a directory")
+    path = root / f"{handle}.json"
+    # Handles are opaque hex, and symlinks may not redirect a read outside the
+    # configured publication directory. No request-supplied schema/path is used.
+    if path.is_symlink() or path.resolve(strict=True).parent != root:
+        raise ValueError("serialized grammar must be a regular file in its directory")
+    if not path.is_file():
+        raise ValueError("serialized grammar must be a regular file")
+    return path, checksum
+
+
+def _scanable_states(grammar: dict) -> set[tuple[int, int]]:
+    """Mirror native reachable/scanable selection, without changing its order."""
+    result: set[tuple[int, int]] = set()
+    for rule_id, per_rule in enumerate(grammar["per_rule_fsms"]):
+        fsm, start = per_rule[0][:2]
+        edges = fsm["edges"]["data_"]
+        indptr = fsm["edges"]["indptr_"]
+        seen: set[int] = set()
+        pending = [start]
+        while pending:
+            state = pending.pop()
+            if state in seen:
+                continue
+            seen.add(state)
+            for minimum, _, target in edges[indptr[state] : indptr[state + 1]]:
+                if minimum >= 0:
+                    result.add((rule_id, state))
+                if target not in seen:
+                    pending.append(target)
+    return result
+
+
+def _validate_plan(plan: object, grammar: dict, profile: _Profile) -> dict:
+    plan = require_keys(plan, _PLAN_KEYS, "byte compilation plan")
+    if plan["format"] != "xgrammar-mixed-byte-plan-v1":
+        raise ValueError("unsupported byte compilation plan format")
+    width = require_int(plan["vocab_size"], "plan vocabulary width", 1 << 24)
+    ti = parse_json(profile.tokenizer_info_json.encode("ascii"))
+    if width != profile.vocab_size:
+        raise ValueError("plan vocabulary width mismatch")
+    index = _list(plan["sorted_token_ids"], "plan token index")
+    for token_id in index:
+        require_int(token_id, "plan token ID", width)
+    trie = _list(plan["trie_subtree_nodes_range"], "plan trie ranges")
+    for end in trie:
+        require_int(end, "plan trie end", len(index) + 1)
+    if (
+        index != [row[0] for row in ti["sorted_decoded_vocab"]]
+        or trie != ti["trie_subtree_nodes_range"]
+    ):
+        raise ValueError("plan reference layout differs from the frozen TokenizerInfo")
+    ascii_bytes = _list(plan["ascii_bytes"], "mapped ASCII bytes")
+    if (
+        len(ascii_bytes) != 128
+        or len({require_int(v, "ASCII byte", 256) for v in ascii_bytes}) != 128
+    ):
+        raise ValueError("mapped ASCII predicate requires 128 distinct bytes")
+
+    expected_states = _scanable_states(grammar)
+    observed_states: set[tuple[int, int]] = set()
+    intervals = _list(plan["intervals"], "candidate intervals")
+    for value in intervals:
+        value = require_keys(
+            value,
+            {"rule_id", "state_id", "possible_token_num", "ranges"},
+            "candidate interval",
+        )
+        key = (
+            require_int(value["rule_id"], "interval rule ID", len(grammar["rules"])),
+            require_int(value["state_id"], "interval state ID", 1 << 31),
+        )
+        if key not in expected_states or key in observed_states:
+            raise ValueError("unknown or duplicate candidate interval state")
+        observed_states.add(key)
+        count = require_int(
+            value["possible_token_num"], "possible token count", len(index) + 1
+        )
+        ranges = _list(value["ranges"], "candidate ranges")
+        if not ranges:
+            raise ValueError("missing candidate ranges")
+        previous_end = actual_count = 0
+        for pair in ranges:
+            if not isinstance(pair, list) or len(pair) != 2:
+                raise ValueError("invalid candidate range")
+            begin, end = (
+                require_int(v, "candidate boundary", len(index) + 1) for v in pair
+            )
+            if begin < previous_end or end < begin:
+                raise ValueError("unordered or overlapping candidate ranges")
+            previous_end = end
+            actual_count += end - begin
+        # Empty ranges are native observations too: retain them unchanged.
+        if actual_count != count:
+            raise ValueError("possible token count differs from candidate ranges")
+    if observed_states != expected_states:
+        raise ValueError("candidate interval state coverage mismatch")
+
+    expected_lookaheads = {rule[2] for rule in grammar["rules"] if rule[2] != -1}
+    seen_lookaheads: set[int] = set()
+    total_nodes = 0
+    for observer in _list(plan["observers"], "lookahead observers"):
+        observer = require_keys(
+            observer,
+            {"lookahead_id", "initial_completed", "nodes"},
+            "lookahead observer",
+        )
+        lookahead = require_int(
+            observer["lookahead_id"],
+            "lookahead expression ID",
+            len(grammar["grammar_expr_indptr"]),
+        )
+        if lookahead not in expected_lookaheads or lookahead in seen_lookaheads:
+            raise ValueError("unknown or duplicate lookahead observer")
+        seen_lookaheads.add(lookahead)
+        initial = _bool(observer["initial_completed"], "observer initial completion")
+        nodes = _list(observer["nodes"], "observer nodes")
+        total_nodes += len(nodes)
+        if not nodes or total_nodes > _MAX_OBSERVER_NODES:
+            raise ValueError("invalid observer node count")
+        parents = [0] * len(nodes)
+        for node_id, node in enumerate(nodes):
+            node = require_keys(node, {"completed", "edges"}, "observer node")
+            completed = _bool(node["completed"], "observer completion")
+            edges = _list(node["edges"], "observer edges")
+            if (node_id == 0 and completed != initial) or (completed and edges):
+                raise ValueError("invalid observer completion state")
+            labels: set[int] = set()
+            for edge in edges:
+                if not isinstance(edge, list) or len(edge) != 2:
+                    raise ValueError("invalid observer edge")
+                byte = require_int(edge[0], "observer edge byte", 256)
+                if byte in labels:
+                    raise ValueError("duplicate observer byte")
+                labels.add(byte)
+                child = edge[1]
+                if type(child) is not int or (
+                    child != -1 and not node_id < child < len(nodes)
+                ):
+                    raise ValueError(
+                        "observer edge must lead to a later node or failure"
+                    )
+                if child >= 0:
+                    parents[child] += 1
+                    if parents[child] != 1:
+                        raise ValueError("observer node has multiple parents")
+        if any(count != 1 for count in parents[1:]):
+            raise ValueError("unreachable observer node")
+    if seen_lookaheads != expected_lookaheads:
+        raise ValueError("lookahead observer coverage mismatch")
+    return plan
+
+
+def _load_grammar(
+    handle: str,
+    profile: _Profile,
+    *,
+    debug_validation: bool = True,
+    directory: str | None = None,
+) -> tuple[dict, dict]:
+    path, expected_checksum = _handle_path(handle, directory)
+    payload, checksum = _read_envelope(path, no_follow=True)
+    _same_digest(checksum, expected_checksum, "serialized grammar handle")
+    require_keys(payload, _GRAMMAR_KEYS, "mixed grammar payload")
+    _validate_version(payload, GRAMMAR_FORMAT)
+    if payload["profile_id"] != profile.profile_id:
+        raise ValueError("mixed grammar profile identity mismatch")
+    _same_digest(payload["profile_sha256"], profile.checksum, "grammar profile binding")
+    _same_digest(
+        payload["tokenizer_layout_digest"],
+        profile.layout_checksum,
+        "grammar layout binding",
+    )
+    _same_digest(
+        payload["compile_options_digest"],
+        profile.options_checksum,
+        "grammar compile options binding",
+    )
+    capability = require_keys(
+        payload["capability_manifest"],
+        {"mode", "semantic_gate", "max_threads", "cache_enabled"},
+        "capability manifest",
+    )
+    if (
+        capability["mode"] != "fsm-r3-strict-v1"
+        or capability["semantic_gate"] != "passed"
+        or type(capability["max_threads"]) is not int
+        or capability["max_threads"] != 1
+        or capability["cache_enabled"] is not False
+    ):
+        raise ValueError(
+            "mixed grammar is not prepared for the strict serving capability"
+        )
+    grammar = payload["grammar_json"]
+    try:
+        validate_optimized_grammar(grammar)
+        plan = require_keys(payload["plan_json"], _PLAN_KEYS, "byte compilation plan")
+        if (
+            plan["format"] != "xgrammar-mixed-byte-plan-v1"
+            or type(plan["vocab_size"]) is not int
+            or plan["vocab_size"] != profile.vocab_size
+        ):
+            raise ValueError("byte compilation plan version or vocabulary mismatch")
+        for field in _PLAN_KEYS - {"format", "vocab_size"}:
+            _list(plan[field], f"plan {field}")
+        if debug_validation:
+            # The native compiler still validates and indexes this plan on each
+            # actual build. This Python walk is redundant producer diagnostics,
+            # not a condition for reusing a successfully compiled context.
+            _validate_plan(plan, grammar, profile)
+    except (TypeError, IndexError, KeyError, OverflowError, RecursionError):
+        raise ValueError(
+            "invalid mixed Grammar or compilation plan structure"
+        ) from None
+    return grammar, plan
+
+
+def _debug_validation_enabled() -> bool:
+    value = os.environ.get(_DEBUG_ENV, "0")
+    if value not in {"0", "1"}:
+        raise ValueError(f"{_DEBUG_ENV} must be 0 or 1")
+    return value == "1"
+
+
+@dataclass(frozen=True)
+class _GrammarSnapshot:
+    """Immutable input bytes; never publish mutable JSON dictionaries."""
+
+    handle: str
+    profile_checksum: str
+    grammar_json: str
+    plan_json: str
+
+
+class _ArtifactRegistry:
+    """Process-local snapshots owned by one tokenizer service instance.
+
+    Publication is trusted and content addressed. In default mode the first
+    successful import fixes an artifact's contents for its resident lifetime;
+    later disk edits cannot replace a live context. Debug mode deliberately
+    rereads files and reruns diagnostics to detect deployment mistakes early.
+    Neither policy changes Grammar compilation or token-mask calculations.
+    """
+
+    def __init__(self, tokenizer: Any) -> None:
+        self._process_id = os.getpid()
+        self.debug_validation = _debug_validation_enabled()
+        self._mixed = _mixed_tokenizer(tokenizer)
+        self._deployment_directory = str(
+            getattr(tokenizer, "deployment_directory", None)
+        )
+        directory = os.environ.get("MIXED_GRAMMAR_DIRECTORY")
+        if not directory:
+            raise ValueError("MIXED_GRAMMAR_DIRECTORY is not configured")
+        self._configured_directory = directory
+        self._directory = str(Path(directory).resolve(strict=True))
+        if not Path(self._directory).is_dir():
+            raise ValueError("mixed grammar directory must be a directory")
+        self.profile = _load_profile(tokenizer, debug_validation=self.debug_validation)
+        self._identity = (
+            self._mixed.profile_id,
+            self._mixed.artifact_digest,
+            self._mixed.model_vocab_size,
+        )
+        self._snapshots: OrderedDict[str, _GrammarSnapshot] = OrderedDict()
+        self._lock = threading.Lock()
+
+    def assert_binding(self, tokenizer: Any) -> None:
+        """Constant-size checks; no filesystem access or vocabulary traversal."""
+        if os.getpid() != self._process_id:
+            raise ValueError(
+                "grammar registry crossed a process boundary; reload tokenizer"
+            )
+        mixed = _mixed_tokenizer(tokenizer)
+        if (
+            mixed is not self._mixed
+            or (mixed.profile_id, mixed.artifact_digest, mixed.model_vocab_size)
+            != self._identity
+        ):
+            raise ValueError("active mixed tokenizer identity changed")
+        if (
+            str(getattr(tokenizer, "deployment_directory", None))
+            != self._deployment_directory
+        ):
+            raise ValueError("active tokenizer deployment changed")
+        if os.environ.get("MIXED_GRAMMAR_DIRECTORY") != self._configured_directory:
+            raise ValueError("active grammar directory changed; create a new service")
+        if _debug_validation_enabled() != self.debug_validation:
+            raise ValueError("validation mode changed; create a new service")
+
+    def snapshot(self, tokenizer: Any, handle: str) -> _GrammarSnapshot:
+        _handle_checksum(handle)
+        self.assert_binding(tokenizer)
+        with self._lock:
+            if self.debug_validation:
+                current = _load_profile(tokenizer, debug_validation=True)
+                _same_digest(
+                    current.checksum, self.profile.checksum, "active grammar profile"
+                )
+            else:
+                existing = self._snapshots.get(handle)
+                if existing is not None:
+                    self._snapshots.move_to_end(handle)
+                    return existing
+            grammar, plan = _load_grammar(
+                handle,
+                self.profile,
+                debug_validation=self.debug_validation,
+                directory=self._directory,
+            )
+            snapshot = _GrammarSnapshot(
+                handle,
+                self.profile.checksum,
+                canonical_json(grammar).decode("ascii"),
+                canonical_json(plan).decode("ascii"),
+            )
+            # Publish only a complete validated input. Failures above leave
+            # neither partial data nor a negative cache entry behind.
+            self._snapshots[handle] = snapshot
+            self._snapshots.move_to_end(handle)
+            if len(self._snapshots) > _MAX_CONTEXTS:
+                self._snapshots.popitem(last=False)
+            return snapshot
+
+    def discard(self, handle: str) -> None:
+        with self._lock:
+            self._snapshots.pop(handle, None)
+
+
+def _artifact_registry(tokenizer: Any) -> _ArtifactRegistry:
+    """Attach registry ownership to the tokenizer; no global strong references.
+
+    vLLM's API process and engine process import their own first snapshots.
+    Profile digests and content-addressed handles bind both imports to the same
+    bytes. This registry cannot silently follow a directory/profile rotation.
+    """
+    registry = getattr(tokenizer, _REGISTRY_ATTRIBUTE, None)
+    if registry is None:
+        with _REGISTRY_CREATION_LOCK:
+            registry = getattr(tokenizer, _REGISTRY_ATTRIBUTE, None)
+            if registry is None:
+                registry = _ArtifactRegistry(tokenizer)
+                setattr(tokenizer, _REGISTRY_ATTRIBUTE, registry)
+    if not isinstance(registry, _ArtifactRegistry):
+        raise ValueError("invalid tokenizer grammar registry")
+    registry.assert_binding(tokenizer)
+    return registry
+
+
+def validate_mixed_handle(tokenizer: Any, handle: str) -> None:
+    """Bind an opaque handle before scheduling, without invoking the compiler.
+
+    Default validation reuses immutable, content-addressed snapshots. Debug
+    validation reads current files on every call. Each process has its own
+    registry and performs the same first-import binding checks.
+    """
+    _artifact_registry(tokenizer).snapshot(tokenizer, handle)
+
+
+@dataclass(frozen=True)
+class _CompiledContext:
+    snapshot: _GrammarSnapshot
+    grammar: xgrammar.Grammar
+    compiled_grammar: xgrammar.CompiledGrammar
+
+
+class MixedGrammarCompiler:
+    """Reuse immutable compiled inputs; request-local Matcher stays in vLLM.
+
+    A default cache hit performs only constant-size identity/handle checks and
+    an LRU lookup. The lock still serializes builds: multi-schema parallelism
+    and native compiler threading are outside this optimization.
+    """
+
+    def __init__(self, tokenizer: Any, vocab_size: int) -> None:
+        import xgrammar as xgr
+
+        self._tokenizer = tokenizer
+        self._registry = _artifact_registry(tokenizer)
+        self._profile = self._registry.profile
+        require_int(vocab_size, "engine vocabulary width", 1 << 24)
+        if vocab_size != self._profile.vocab_size:
+            raise ValueError("engine vocabulary width differs from grammar profile")
+        if not hasattr(xgr.GrammarCompiler, "compile_optimized_byte_grammar"):
+            raise RuntimeError(
+                "the scheme-3 XGrammar compiler adapter is not installed"
+            )
+        self._xgr = xgr
+        self._tokenizer_info = xgr.TokenizerInfo.deserialize_json(
+            self._profile.tokenizer_info_json
+        )
+        self._compiler = xgr.GrammarCompiler(self._tokenizer_info, **COMPILE_OPTIONS)
+        self._contexts: OrderedDict[str, _CompiledContext] = OrderedDict()
+        self._lock = threading.Lock()
+
+    def compile_handle(self, handle: str) -> xgrammar.CompiledGrammar:
+        _handle_checksum(handle)
+        self._registry.assert_binding(self._tokenizer)
+        with self._lock:
+            snapshot = None
+            if self._registry.debug_validation:
+                # Debug must examine disk even when a compiled result exists.
+                snapshot = self._registry.snapshot(self._tokenizer, handle)
+            context = self._contexts.get(handle)
+            if context is not None:
+                if (
+                    context.snapshot.handle != handle
+                    or context.snapshot.profile_checksum != self._profile.checksum
+                ):
+                    raise ValueError("compiled context binding mismatch")
+                self._contexts.move_to_end(handle)
+                return context.compiled_grammar
+            if snapshot is None:
+                snapshot = self._registry.snapshot(self._tokenizer, handle)
+            try:
+                grammar = self._xgr.Grammar.deserialize_json(snapshot.grammar_json)
+                compiled = self._compiler.compile_optimized_byte_grammar(
+                    grammar, snapshot.plan_json
+                )
+            except Exception:
+                # A structurally valid input can still fail native compilation.
+                # Do not leave it resident after an unsuccessful build.
+                self._registry.discard(handle)
+                raise
+            self._contexts[handle] = _CompiledContext(snapshot, grammar, compiled)
+            if len(self._contexts) > _MAX_CONTEXTS:
+                self._contexts.popitem(last=False)
+            return compiled

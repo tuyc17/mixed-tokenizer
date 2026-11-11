@@ -1,0 +1,945 @@
+diff --git a/cpp/grammar_compiler.cc b/cpp/grammar_compiler.cc
+index dcd6264de16d9379aa6c693c93d23519016d6011..82f9aebf8e7228984449e24f809ef988d1d01262 100644
+--- a/cpp/grammar_compiler.cc
++++ b/cpp/grammar_compiler.cc
+@@ -18,6 +18,7 @@
+ #include <variant>
+ #include <vector>
+ 
++#include "byte_compilation_plan.h"
+ #include "compiled_grammar_impl.h"
+ #include "earley_parser.h"
+ #include "fsm.h"
+@@ -35,6 +36,43 @@
+ 
+ namespace xgrammar {
+ 
++// Opt-in diagnostics contain reference indices and branch choices, never token text.
++struct ByteStateTrace {
++  int64_t rule_id = -1;
++  int64_t state_id = -1;
++  int64_t possible_token_num = 0;
++  std::vector<std::pair<int32_t, int32_t>> ranges;
++  bool fill_reject_initial = false;
++  bool fill_reject_final = false;
++  std::vector<int32_t> fast_accepted_indices;
++  std::vector<int32_t> fallback_indices;
++  std::vector<int32_t> trie_skip_visits;
++  std::vector<std::vector<int64_t>> lookahead_probes;
++};
++XGRAMMAR_MEMBER_TABLE(
++    ByteStateTrace,
++    "rule_id",
++    &ByteStateTrace::rule_id,
++    "state_id",
++    &ByteStateTrace::state_id,
++    "possible_token_num",
++    &ByteStateTrace::possible_token_num,
++    "ranges",
++    &ByteStateTrace::ranges,
++    "fill_reject_initial",
++    &ByteStateTrace::fill_reject_initial,
++    "fill_reject_final",
++    &ByteStateTrace::fill_reject_final,
++    "fast_accepted_indices",
++    &ByteStateTrace::fast_accepted_indices,
++    "fallback_indices",
++    &ByteStateTrace::fallback_indices,
++    "trie_skip_visits",
++    &ByteStateTrace::trie_skip_visits,
++    "lookahead_probes",
++    &ByteStateTrace::lookahead_probes
++);
++
+ /************** AdaptiveTokenMaskCache Generator **************/
+ 
+ /*! \brief The concrete implementation of GrammarMatcherNode. */
+@@ -46,7 +84,9 @@ class GrammarMatcherForTokenMaskCache : public EarleyParser {
+       const std::unordered_map<int32_t, DynamicBitset>&
+           tag_dispatch_rule_id_to_second_slicing_bitset,
+       const TokenizerInfo& tokenizer_info,
+-      std::optional<RuleLevelCache>& rule_level_cache
++      std::optional<RuleLevelCache>& rule_level_cache,
++      std::shared_ptr<const ByteCompilationPlan> byte_plan = nullptr,
++      ByteStateTrace* trace = nullptr
+   )
+       : EarleyParser(grammar, init_state),
+         init_rule_id_(init_state.rule_id),
+@@ -54,7 +94,9 @@ class GrammarMatcherForTokenMaskCache : public EarleyParser {
+         tag_dispatch_rule_id_to_second_slicing_bitset_(tag_dispatch_rule_id_to_second_slicing_bitset
+         ),
+         tokenizer_info_(tokenizer_info),
+-        rule_level_cache_(rule_level_cache) {}
++        rule_level_cache_(rule_level_cache),
++        byte_plan_(std::move(byte_plan)),
++        trace_(trace) {}
+   /*!
+    * \brief Get the adaptive token mask for the given ParserState.
+    * \param is_root_rule Whether to consider the parent rule. If false, there will be
+@@ -132,6 +174,10 @@ class GrammarMatcherForTokenMaskCache : public EarleyParser {
+ 
+   std::optional<RuleLevelCache> rule_level_cache_;
+ 
++  // Present only while rebuilding mixed-byte caches; no inverse map is used.
++  std::shared_ptr<const ByteCompilationPlan> byte_plan_;
++  ByteStateTrace* trace_;
++
+   // Temporary data for GetAdaptiveTokenMask.
+   std::vector<int32_t> tmp_accepted_indices_;
+   std::vector<int32_t> tmp_rejected_indices_;
+@@ -318,6 +364,9 @@ std::pair<bool, bool> GrammarMatcherForTokenMaskCache::IsTokenPassLookaheadAsser
+   if (lookahead_assertion_id == -1) {
+     return {accepted, can_reach_end};
+   }
++  if (byte_plan_) {
++    return byte_plan_->Probe(lookahead_assertion_id, token, can_reach_end_stack);
++  }
+   auto lookahead_state =
+       ParserState(/*rule_id*/ -1, lookahead_assertion_id, 0, ParserState::kNoPrevInputPos, 0);
+   PushStateAndExpand(lookahead_state);
+@@ -504,14 +553,28 @@ bool GrammarMatcherForTokenMaskCache::GetTokenMaskWithFirstCharacterCheck(
+   const auto& subtree_nodes_range = tokenizer_info_.GetTrieSubtreeNodesRange();
+   // the pair (a, b) means [a, b). Intialize the possible intervals.
+   std::vector<std::pair<int32_t, int32_t>> possible_intervals;
+-  int possible_token_num =
+-      GetPossibleTokenIntervals(sorted_decoded_vocab, first_char_mask, possible_intervals);
++  int possible_token_num;
++  if (byte_plan_) {
++    // Mixed bytes retain reference index order: native lower_bound is invalid.
++    const auto& plan = byte_plan_->GetIntervals(init_rule_id_, initial_state_.element_id);
++    possible_token_num = static_cast<int>(plan.possible_token_num);
++    possible_intervals.assign(plan.ranges.begin(), plan.ranges.end());
++  } else {
++    possible_token_num =
++        GetPossibleTokenIntervals(sorted_decoded_vocab, first_char_mask, possible_intervals);
++  }
+ 
+   // Check if the type of the mask can be rejected.
+   tmp_accepted_indices_.reserve(possible_token_num);
+   bool fill_reject_indices =
+       (sorted_decoded_vocab.size() - possible_token_num) < AdaptiveTokenMask::USE_BITSET_THRESHOLD;
+ 
++  if (trace_) {
++    trace_->possible_token_num = possible_token_num;
++    trace_->ranges = possible_intervals;
++    trace_->fill_reject_initial = fill_reject_indices;
++  }
++
+   XGRAMMAR_DCHECK(possible_intervals.size() > 0)
+       << "There should be at least one possible interval for the first character mask.";
+ 
+@@ -552,6 +615,7 @@ bool GrammarMatcherForTokenMaskCache::GetTokenMaskWithFirstCharacterCheck(
+       // Check if the current token is in the rejected range. i.e. check if the current token
+       // is on the subtree of the rejected token.
+       if (i < last_rejected_range) {
++        if (trace_) trace_->trie_skip_visits.push_back(i);
+         if (fill_reject_indices) {
+           tmp_rejected_indices_.push_back(i);
+           fill_reject_indices =
+@@ -586,17 +650,21 @@ bool GrammarMatcherForTokenMaskCache::GetTokenMaskWithFirstCharacterCheck(
+           for (char ch : token) {
+             // If the first character is not the ascii character or can't be accepted by the
+             // first character mask, we need to check them in the parser.
+-            if (isascii(ch) == 0 || !speculative_mask[static_cast<uint8_t>(ch)]) {
++            const bool is_reference_ascii =
++                byte_plan_ ? byte_plan_->ascii_mask[static_cast<uint8_t>(ch)] : isascii(ch) != 0;
++            if (!is_reference_ascii || !speculative_mask[static_cast<uint8_t>(ch)]) {
+               all_accepted = false;
+               break;
+             }
+           }
+           if (all_accepted) {
++            if (trace_) trace_->fast_accepted_indices.push_back(i);
+             tmp_accepted_indices_.push_back(i);
+             continue;
+           }
+         }
+       }
++      if (trace_) trace_->fallback_indices.push_back(i);
+       // Many tokens may contain the same prefix, so we will avoid unnecessary matching
+       // by finding the longest common prefix with the previous token.
+       bool accepted = true;
+@@ -653,6 +721,8 @@ bool GrammarMatcherForTokenMaskCache::GetTokenMaskWithFirstCharacterCheck(
+       } else if (can_reach_end && prev_matched_size > 0) {
+         auto [lookahead_accepted, lookahead_completed] =
+             IsTokenPassLookaheadAssertion(token, tmp_can_reach_end_stack_);
++        if (trace_)
++          trace_->lookahead_probes.push_back({i, lookahead_accepted, lookahead_completed});
+         if ((!is_root_rule) && lookahead_accepted) {
+           if (lookahead_completed || !is_exact_lookahead) {
+             tmp_uncertain_indices_.push_back(i);
+@@ -702,6 +772,7 @@ bool GrammarMatcherForTokenMaskCache::GetTokenMaskWithFirstCharacterCheck(
+     }
+   }
+ 
++  if (trace_) trace_->fill_reject_final = fill_reject_indices;
+   return fill_reject_indices;
+ }
+ 
+@@ -1046,9 +1117,17 @@ class GrammarCompilerSub {
+ 
+   CompiledGrammar CompileGrammar(const std::string& ebnf_str, std::string root_rule_name);
+ 
++  std::string PrepareByteGrammar(const Grammar& grammar, int64_t max_observer_nodes);
++  CompiledGrammar CompileOptimizedByteGrammar(const Grammar& grammar, const std::string& plan_json);
++  std::string InspectCompilation(const Grammar& grammar, const std::string& plan_json);
++
+  private:
+   /*! \brief The main logic. Compile the grammar with multi-threading. */
+-  CompiledGrammar MultiThreadCompileGrammar(Grammar grammar);
++  CompiledGrammar MultiThreadCompileGrammar(
++      Grammar grammar,
++      std::shared_ptr<const ByteCompilationPlan> byte_plan = nullptr,
++      std::vector<ByteStateTrace>* traces = nullptr
++  );
+   /*! \brief Optimization for TagDispatch.
+    *  \param compiled_grammar_impl the compiled_grammar to be optimized.
+    *  \param tag_dispatch_rule_id_to_second_slicing_bitset Return value. Mapping from the rule_id to
+@@ -1091,9 +1170,15 @@ static void CheckTokenIdsInVocab(const Grammar& grammar, int vocab_size) {
+   }
+ }
+ 
+-CompiledGrammar GrammarCompilerSub::MultiThreadCompileGrammar(Grammar grammar_unoptimized) {
++CompiledGrammar GrammarCompilerSub::MultiThreadCompileGrammar(
++    Grammar grammar_unoptimized,
++    std::shared_ptr<const ByteCompilationPlan> byte_plan,
++    std::vector<ByteStateTrace>* traces
++) {
+   auto compiled_grammar_impl = std::make_shared<CompiledGrammar::Impl>();
+-  compiled_grammar_impl->grammar = GrammarOptimizer::Apply(grammar_unoptimized);
++  // Sanitized byte-mode ASTs must never be reoptimized or printed/reparsed.
++  compiled_grammar_impl->grammar =
++      byte_plan ? grammar_unoptimized : GrammarOptimizer::Apply(grammar_unoptimized);
+   compiled_grammar_impl->tokenizer_info = tokenizer_info_;
+   CheckTokenIdsInVocab(compiled_grammar_impl->grammar, tokenizer_info_.GetVocabSize());
+   if (tokenizer_info_.GetVocabSize() == 0) {
+@@ -1123,14 +1208,20 @@ CompiledGrammar GrammarCompilerSub::MultiThreadCompileGrammar(Grammar grammar_un
+   }
+ 
+   auto add_adaptive_token_mask = [&](const ParserState& state, bool is_root_rule) {
++    ByteStateTrace trace;
++    trace.rule_id = state.rule_id;
++    trace.state_id = state.element_id;
+     auto grammar_matcher = GrammarMatcherForTokenMaskCache(
+         compiled_grammar_impl->grammar,
+         state,
+         tag_dispatch_rule_id_to_second_slicing_bitset,
+         tokenizer_info_,
+-        rule_level_cache_
++        rule_level_cache_,
++        byte_plan,
++        traces ? &trace : nullptr
+     );
+     auto cur_adaptive_token_mask_cache = grammar_matcher.GetAdaptiveTokenMask(is_root_rule);
++    if (traces) traces->push_back(std::move(trace));
+     if (max_threads_ > 1) {
+       std::lock_guard<std::mutex> lock(adaptive_token_mask_cache_mutex.value());
+       compiled_grammar_impl->adaptive_token_mask_cache[state] = cur_adaptive_token_mask_cache;
+@@ -1177,6 +1268,50 @@ CompiledGrammar GrammarCompilerSub::MultiThreadCompileGrammar(Grammar grammar_un
+   return CompiledGrammar(compiled_grammar_impl);
+ }
+ 
++std::string GrammarCompilerSub::PrepareByteGrammar(
++    const Grammar& grammar, int64_t max_observer_nodes
++) {
++  XGRAMMAR_CHECK(max_threads_ == 1 && !rule_level_cache_.has_value())
++      << "mixed byte compilation requires max_threads=1 and cache_enabled=False";
++  Grammar optimized = GrammarOptimizer::Apply(grammar);
++  auto plan = BuildByteCompilationPlan(optimized, tokenizer_info_, max_observer_nodes);
++  picojson::object result;
++  result["grammar_json"] = picojson::value(optimized.SerializeJSON());
++  result["plan_json"] = picojson::value(plan.SerializeJSON());
++  return picojson::value(result).serialize();
++}
++
++CompiledGrammar GrammarCompilerSub::CompileOptimizedByteGrammar(
++    const Grammar& grammar, const std::string& plan_json
++) {
++  XGRAMMAR_CHECK(max_threads_ == 1 && !rule_level_cache_.has_value())
++      << "mixed byte compilation requires max_threads=1 and cache_enabled=False";
++  auto plan = ByteCompilationPlan::DeserializeJSON(plan_json);
++  plan->ValidateAndIndex(grammar, tokenizer_info_);
++  return MultiThreadCompileGrammar(grammar, std::move(plan));
++}
++
++std::string GrammarCompilerSub::InspectCompilation(
++    const Grammar& grammar, const std::string& plan_json
++) {
++  XGRAMMAR_CHECK(max_threads_ == 1 && !rule_level_cache_.has_value())
++      << "compiler diagnostics require max_threads=1 and cache_enabled=False";
++  std::shared_ptr<ByteCompilationPlan> plan;
++  if (!plan_json.empty()) {
++    plan = ByteCompilationPlan::DeserializeJSON(plan_json);
++    plan->ValidateAndIndex(grammar, tokenizer_info_);
++  }
++  std::vector<ByteStateTrace> traces;
++  auto compiled = MultiThreadCompileGrammar(grammar, plan, &traces);
++  std::sort(traces.begin(), traces.end(), [](const auto& lhs, const auto& rhs) {
++    return std::tie(lhs.rule_id, lhs.state_id) < std::tie(rhs.rule_id, rhs.state_id);
++  });
++  picojson::object output;
++  output["compiled_grammar_json"] = picojson::value(compiled.SerializeJSON());
++  output["trace"] = AutoSerializeJSONValue(traces);
++  return picojson::value(output).serialize();
++}
++
+ CompiledGrammar GrammarCompilerSub::CompileBuiltinJSONGrammar() {
+   return MultiThreadCompileGrammar(Grammar::BuiltinJSONGrammar());
+ }
+@@ -1471,6 +1606,23 @@ class GrammarCompiler::Impl {
+ 
+   CompiledGrammar CompileGrammar(const std::string& ebnf_str, std::string root_rule_name);
+ 
++  std::string PrepareByteGrammar(const Grammar& grammar, int64_t max_observer_nodes) {
++    XGRAMMAR_CHECK(!cache_enabled_) << "mixed byte compilation requires cache_enabled=False";
++    return no_cache_compiler_.PrepareByteGrammar(grammar, max_observer_nodes);
++  }
++
++  CompiledGrammar CompileOptimizedByteGrammar(
++      const Grammar& grammar, const std::string& plan_json
++  ) {
++    XGRAMMAR_CHECK(!cache_enabled_) << "mixed byte compilation requires cache_enabled=False";
++    return no_cache_compiler_.CompileOptimizedByteGrammar(grammar, plan_json);
++  }
++
++  std::string InspectCompilation(const Grammar& grammar, const std::string& plan_json) {
++    XGRAMMAR_CHECK(!cache_enabled_) << "compiler diagnostics require cache_enabled=False";
++    return no_cache_compiler_.InspectCompilation(grammar, plan_json);
++  }
++
+   void ClearCache();
+ 
+   int64_t GetCacheSizeBytes() const;
+@@ -1716,6 +1868,24 @@ CompiledGrammar GrammarCompiler::CompileGrammar(
+   return pimpl_->CompileGrammar(ebnf_str, root_rule_name);
+ }
+ 
++std::string GrammarCompiler::PrepareByteGrammar(
++    const Grammar& grammar, int64_t max_observer_nodes
++) {
++  return pimpl_->PrepareByteGrammar(grammar, max_observer_nodes);
++}
++
++CompiledGrammar GrammarCompiler::CompileOptimizedByteGrammar(
++    const Grammar& grammar, const std::string& plan_json
++) {
++  return pimpl_->CompileOptimizedByteGrammar(grammar, plan_json);
++}
++
++std::string GrammarCompiler::InspectCompilation(
++    const Grammar& grammar, const std::string& plan_json
++) {
++  return pimpl_->InspectCompilation(grammar, plan_json);
++}
++
+ void GrammarCompiler::ClearCache() { pimpl_->ClearCache(); }
+ 
+ int64_t GrammarCompiler::GetCacheSizeBytes() const { return pimpl_->GetCacheSizeBytes(); }
+diff --git a/cpp/tvm_ffi/tvm_ffi.cc b/cpp/tvm_ffi/tvm_ffi.cc
+index 3025b72911ff9534c6996365008bd932ca48dd59..46d9a9fadda4543d26274ef3d0541b4510182e96 100644
+--- a/cpp/tvm_ffi/tvm_ffi.cc
++++ b/cpp/tvm_ffi/tvm_ffi.cc
+@@ -586,9 +586,43 @@ TVM_FFI_STATIC_INIT_BLOCK() {
+       .def(
+           "compile_grammar_from_strings",
+           [](GrammarCompilerObj* o, ffi::String ebnf_str, ffi::String root_rule_name) {
+-            return ffi::ObjectRef(ffi::make_object<CompiledGrammarObj>(
+-                o->value.CompileGrammar(ebnf_str, root_rule_name)
+-            ));
++            return ffi::ObjectRef(
++                ffi::make_object<CompiledGrammarObj>(
++                    o->value.CompileGrammar(ebnf_str, root_rule_name)
++                )
++            );
++          }
++      )
++      .def(
++          "prepare_byte_grammar",
++          [](GrammarCompilerObj* o, O grammar_ref, int64_t max_nodes) {
++            XGRAMMAR_FFI_TRY_BEGIN();
++            return ffi::String(
++                o->value.PrepareByteGrammar(grammar_ref.as<GrammarObj>()->value, max_nodes)
++            );
++            XGRAMMAR_FFI_TRY_END();
++          }
++      )
++      .def(
++          "compile_optimized_byte_grammar",
++          [](GrammarCompilerObj* o, O grammar_ref, ffi::String plan_json) {
++            XGRAMMAR_FFI_TRY_BEGIN();
++            return ffi::ObjectRef(
++                ffi::make_object<CompiledGrammarObj>(o->value.CompileOptimizedByteGrammar(
++                    grammar_ref.as<GrammarObj>()->value, plan_json
++                ))
++            );
++            XGRAMMAR_FFI_TRY_END();
++          }
++      )
++      .def(
++          "inspect_compilation",
++          [](GrammarCompilerObj* o, O grammar_ref, ffi::String plan_json) {
++            XGRAMMAR_FFI_TRY_BEGIN();
++            return ffi::String(
++                o->value.InspectCompilation(grammar_ref.as<GrammarObj>()->value, plan_json)
++            );
++            XGRAMMAR_FFI_TRY_END();
+           }
+       )
+       .def("clear_cache", [](GrammarCompilerObj* o) { o->value.ClearCache(); })
+diff --git a/include/xgrammar/compiler.h b/include/xgrammar/compiler.h
+index 2609e4b4d016fa2e0f171628e9feb569f4d7aa81..645f5081ff2ec114768564341610e93632fb0355 100644
+--- a/include/xgrammar/compiler.h
++++ b/include/xgrammar/compiler.h
+@@ -108,6 +108,20 @@ class GrammarCompiler {
+   /*! \brief Get the compiled grammar for a regex. */
+   CompiledGrammar CompileRegex(const std::string& regex);
+ 
++  /*! \brief Trusted scheme-3 export: optimized Grammar and native observations.
++   * No token mask/cache is transported. Requires cache disabled and one thread.
++   */
++  std::string PrepareByteGrammar(const Grammar& grammar, int64_t max_observer_nodes = 2000000);
++
++  /*! \brief Rebuild caches directly from a validated byte-translated optimized Grammar.
++   * The plan has reference indices/intervals and mapped helper observers, no inverse map.
++   * Ordinary compile APIs are unchanged.
++   */
++  CompiledGrammar CompileOptimizedByteGrammar(const Grammar& grammar, const std::string& plan_json);
++
++  /*! \brief Test-only actual compilation and index-only trace; empty plan selects native mode. */
++  std::string InspectCompilation(const Grammar& grammar, const std::string& plan_json = "");
++
+   /*! \brief Clear the internal cache of compiled grammars. */
+   void ClearCache();
+ 
+diff --git a/python/xgrammar/compiler.py b/python/xgrammar/compiler.py
+index b696f337874c8e5398ca2b422102def8c5885daf..b2901863753494de5963ce1353509f35366e5120 100644
+--- a/python/xgrammar/compiler.py
++++ b/python/xgrammar/compiler.py
+@@ -371,6 +371,45 @@ class GrammarCompiler(XGRObject):
+         else:
+             raise ValueError("Invalid grammar type. Please pass a string or a Grammar object.")
+ 
++    def prepare_byte_grammar(self, grammar: Grammar, *, max_observer_nodes: int = 2000000) -> str:
++        """Export optimized Grammar and native scheme-3 compilation sidecars as JSON.
++
++        This trusted preprocessing creates no final mask cache. The caller translates
++        byte fields and binds the result to an immutable model/profile. Cache must be
++        disabled, and max_threads must be one for this version-bound prototype ABI.
++        """
++        if not isinstance(grammar, Grammar):
++            raise TypeError("prepare_byte_grammar requires a Grammar object")
++        if type(max_observer_nodes) is not int or not 1 <= max_observer_nodes <= 10000000:
++            raise ValueError("max_observer_nodes must be in [1, 10000000]")
++        return str(self._handle.prepare_byte_grammar(grammar._handle, max_observer_nodes))
++
++    def compile_optimized_byte_grammar(self, grammar: Grammar, plan_json: str) -> CompiledGrammar:
++        """Build native caches without reoptimizing a translated, sanitized Grammar.
++
++        Sidecars supply reference intervals, the permuted ASCII predicate and finite
++        native lookahead observations; they are not precomputed final token masks.
++        """
++        if not isinstance(grammar, Grammar) or not isinstance(plan_json, str):
++            raise TypeError("expected a Grammar and byte-plan JSON string")
++        return CompiledGrammar._create_from_handle(
++            self._handle.compile_optimized_byte_grammar(grammar._handle, plan_json)
++        )
++
++    def inspect_compilation(self, grammar: Grammar, plan_json: Optional[str] = None) -> str:
++        """Test-only actual compilation and index/branch trace, without token text.
++
++        None selects native optimization and cache construction. A plan selects the
++        optimized byte entry. Production compile calls collect no diagnostic trace.
++        """
++        if not isinstance(grammar, Grammar) or (
++            plan_json is not None and not isinstance(plan_json, str)
++        ):
++            raise TypeError("expected a Grammar and optional byte-plan JSON string")
++        if plan_json is not None and not plan_json.strip():
++            raise ValueError("an explicit byte plan must not be empty")
++        return str(self._handle.inspect_compilation(grammar._handle, plan_json or ""))
++
+     def clear_cache(self) -> None:
+         """Clear all cached compiled grammars."""
+         self._handle.clear_cache()
+diff --git a/cpp/byte_compilation_plan.cc b/cpp/byte_compilation_plan.cc
+new file mode 100644
+index 0000000000000000000000000000000000000000..c3d25b37cf357d4453f7e9e18a3736d6b3be418d
+--- /dev/null
++++ b/cpp/byte_compilation_plan.cc
+@@ -0,0 +1,357 @@
++/*!
++ * Copyright (c) 2026 by Contributors
++ * \file byte_compilation_plan.cc
++ * \brief Preserve native compiler observations across an arbitrary byte bijection.
++ */
++#include "byte_compilation_plan.h"
++
++#include <algorithm>
++#include <functional>
++#include <limits>
++#include <map>
++#include <set>
++#include <stdexcept>
++#include <unordered_set>
++
++#include "earley_parser.h"
++#include "support/json_parse.h"
++
++namespace xgrammar {
++
++// Reuse the actual native interval implementation, including its empty ranges and ordering.
++int GetPossibleTokenIntervals(
++    const std::vector<std::pair<int32_t, std::string>>& vocab,
++    const std::bitset<256>& first_chars,
++    std::vector<std::pair<int32_t, int32_t>>& intervals
++);
++
++namespace {
++constexpr int64_t kMaxPlanBytes = 64 * 1024 * 1024;
++constexpr int64_t kMaxObserverNodes = 10000000;
++
++void Require(bool condition, const char* message) {
++  if (!condition) throw std::invalid_argument(std::string("mixed byte plan: ") + message);
++}
++
++uint64_t StateKey(int64_t rule, int64_t state) {
++  return (static_cast<uint64_t>(rule) << 32) | static_cast<uint32_t>(state);
++}
++
++std::set<std::pair<int32_t, int32_t>> ScanableStates(const Grammar& grammar) {
++  std::set<std::pair<int32_t, int32_t>> states;
++  for (int32_t rule = 0; rule < grammar->NumRules(); ++rule) {
++    const auto& fsm = grammar->per_rule_fsms[rule]->GetFsm();
++    std::unordered_set<int> reachable;
++    fsm.GetReachableStates(&reachable);
++    for (int state : reachable) {
++      if (fsm.IsScanableState(state)) states.emplace(rule, state);
++    }
++  }
++  return states;
++}
++
++std::set<int32_t> LookaheadIds(const Grammar& grammar) {
++  std::set<int32_t> result;
++  for (int32_t rule = 0; rule < grammar->NumRules(); ++rule) {
++    int32_t id = grammar->GetRule(rule).lookahead_assertion_id;
++    if (id != -1) result.insert(id);
++  }
++  return result;
++}
++
++struct QueryNode {
++  std::map<uint8_t, int32_t> edges;
++};
++
++std::vector<QueryNode> BuildSuffixDomain(const TokenizerInfo& tokenizer, int64_t limit) {
++  std::vector<QueryNode> domain(1);
++  for (const auto& entry : tokenizer.GetSortedDecodedVocab()) {
++    const auto& token = entry.second;
++    // Every native lookahead query is a suffix of a fixed vocabulary token.
++    Require(token.size() <= 4096, "token exceeds the observer recursion depth limit");
++    for (size_t start = 0; start < token.size(); ++start) {
++      int32_t node = 0;
++      for (size_t i = start; i < token.size(); ++i) {
++        uint8_t byte = static_cast<uint8_t>(token[i]);
++        auto found = domain[node].edges.find(byte);
++        if (found == domain[node].edges.end()) {
++          Require(static_cast<int64_t>(domain.size()) < limit, "suffix domain node limit exceeded");
++          int32_t child = static_cast<int32_t>(domain.size());
++          domain[node].edges.emplace(byte, child);
++          domain.emplace_back();
++          node = child;
++        } else {
++          node = found->second;
++        }
++      }
++    }
++  }
++  return domain;
++}
++
++ByteLookaheadObserver BuildObserver(
++    const Grammar& grammar,
++    int32_t lookahead_id,
++    const std::vector<QueryNode>& domain,
++    int64_t limit,
++    int64_t* total_nodes
++) {
++  // This is the native AST helper, including its observed UTF-8 behaviour. Do not
++  // replace it with a mathematically cleaner Unicode DFA under the strict contract.
++  EarleyParser parser(grammar, ParserState(-1, lookahead_id, 0, ParserState::kNoPrevInputPos, 0));
++  ByteLookaheadObserver result;
++  result.lookahead_id = lookahead_id;
++  result.initial_completed = parser.IsCompleted();
++  Require(++*total_nodes <= limit, "observer node limit exceeded");
++  result.nodes.push_back({result.initial_completed, {}});
++  std::function<void(int32_t, int32_t)> visit = [&](int32_t query_node, int32_t output_node) {
++    // The native probe returns at the first completion; later bytes are never queried.
++    if (result.nodes[output_node].completed) return;
++    for (const auto& [byte, query_child] : domain[query_node].edges) {
++      if (!parser.Advance(byte)) {
++        result.nodes[output_node].edges.emplace_back(byte, -1);
++        continue;
++      }
++      Require(++*total_nodes <= limit, "observer node limit exceeded");
++      int32_t output_child = static_cast<int32_t>(result.nodes.size());
++      result.nodes[output_node].edges.emplace_back(byte, output_child);
++      result.nodes.push_back({parser.IsCompleted(), {}});
++      visit(query_child, output_child);
++      parser.PopLastStates(1);
++    }
++  };
++  visit(0, 0);
++  return result;
++}
++}  // namespace
++
++void ValidateOptimizedByteGrammar(const Grammar& grammar) {
++  Require(!grammar.IsNull(), "missing grammar");
++  if (auto error = grammar->Validate()) throw std::invalid_argument(*error);
++  Require(grammar->optimized, "an already optimized grammar is required");
++  for (int32_t rule_id = 0; rule_id < grammar->NumRules(); ++rule_id) {
++    const auto& rule = grammar->GetRule(rule_id);
++    Require(
++        grammar->GetSuffixStopInfo(rule_id) == nullptr, "suffix/capture metadata is unsupported"
++    );
++    Require(rule.max_tokens == -1 && rule.max_chars == -1, "rule budgets are unsupported");
++    Require(
++        rule.capture_name.empty() && !rule.is_lazy && !rule.temperature.has_value(),
++        "capture, lazy, and temperature rules are unsupported"
++    );
++    auto type = grammar->GetGrammarExpr(rule.body_expr_id).type;
++    Require(
++        type != Grammar::Impl::GrammarExprType::kTagDispatch &&
++            type != Grammar::Impl::GrammarExprType::kTokenTagDispatch,
++        "tag dispatch is unsupported"
++    );
++  }
++  auto check_edges = [&](const CompactFSM& fsm) {
++    for (int32_t state = 0; state < fsm.NumStates(); ++state) {
++      for (const auto& edge : fsm.GetEdges(state)) {
++        Require(
++            !edge.IsToken() && !edge.IsExcludeToken(),
++            "explicit Token/ExcludeToken edges are unsupported"
++        );
++        Require(
++            edge.IsCharRange() || edge.IsEpsilon() || edge.IsRuleRef() || edge.IsRepeatRef() ||
++                edge.IsEOS(),
++            "unknown FSM edge type"
++        );
++        Require(
++            !edge.IsCharRange() || (edge.min <= edge.max && edge.max <= 255),
++            "invalid byte FSM edge"
++        );
++      }
++    }
++  };
++  check_edges(grammar->complete_fsm);
++  for (const auto& fsm : grammar->per_rule_fsms) check_edges(fsm->GetFsm().GetFsm());
++}
++
++ByteCompilationPlan BuildByteCompilationPlan(
++    const Grammar& grammar, const TokenizerInfo& tokenizer, int64_t max_observer_nodes
++) {
++  ValidateOptimizedByteGrammar(grammar);
++  Require(
++      max_observer_nodes > 0 && max_observer_nodes <= kMaxObserverNodes,
++      "observer node budget must be in [1, 10000000]"
++  );
++  ByteCompilationPlan plan;
++  plan.vocab_size = tokenizer.GetVocabSize();
++  for (const auto& entry : tokenizer.GetSortedDecodedVocab())
++    plan.sorted_token_ids.push_back(entry.first);
++  const auto& trie = tokenizer.GetTrieSubtreeNodesRange();
++  plan.trie_subtree_nodes_range.assign(trie.begin(), trie.end());
++  for (int64_t i = 0; i < 128; ++i) plan.ascii_bytes.push_back(i);
++  for (const auto& [rule, state] : ScanableStates(grammar)) {
++    std::bitset<256> first_chars;
++    const auto& fsm = grammar->per_rule_fsms[rule]->GetFsm().GetFsm();
++    for (const auto& edge : fsm.GetEdges(state)) {
++      if (edge.IsCharRange())
++        for (int byte = edge.min; byte <= edge.max; ++byte) first_chars.set(byte);
++    }
++    std::vector<std::pair<int32_t, int32_t>> ranges;
++    int count = GetPossibleTokenIntervals(tokenizer.GetSortedDecodedVocab(), first_chars, ranges);
++    ByteIntervalPlan interval;
++    interval.rule_id = rule;
++    interval.state_id = state;
++    interval.possible_token_num = count;
++    interval.ranges.assign(ranges.begin(), ranges.end());
++    plan.intervals.push_back(std::move(interval));
++  }
++  auto ids = LookaheadIds(grammar);
++  if (!ids.empty()) {
++    auto domain = BuildSuffixDomain(tokenizer, max_observer_nodes);
++    int64_t total_nodes = 0;
++    for (int32_t id : ids) {
++      plan.observers.push_back(
++          BuildObserver(grammar, id, domain, max_observer_nodes, &total_nodes)
++      );
++    }
++  }
++  plan.ValidateAndIndex(grammar, tokenizer);
++  return plan;
++}
++
++void ByteCompilationPlan::ValidateAndIndex(const Grammar& grammar, const TokenizerInfo& tokenizer) {
++  ValidateOptimizedByteGrammar(grammar);
++  Require(format == "xgrammar-mixed-byte-plan-v1", "unsupported plan ABI");
++  Require(vocab_size == tokenizer.GetVocabSize(), "vocabulary width mismatch");
++  const auto& vocab = tokenizer.GetSortedDecodedVocab();
++  Require(sorted_token_ids.size() == vocab.size(), "reference index size mismatch");
++  Require(trie_subtree_nodes_range.size() == vocab.size(), "reference trie size mismatch");
++  const auto& trie = tokenizer.GetTrieSubtreeNodesRange();
++  for (size_t i = 0; i < vocab.size(); ++i) {
++    Require(sorted_token_ids[i] == vocab[i].first, "reference token index order mismatch");
++    Require(
++        trie_subtree_nodes_range[i] == trie[i] && trie[i] > static_cast<int64_t>(i) &&
++            trie[i] <= static_cast<int64_t>(vocab.size()),
++        "reference trie range mismatch"
++    );
++  }
++  Require(ascii_bytes.size() == 128, "mapped ASCII predicate must have 128 bytes");
++  ascii_mask.reset();
++  for (int64_t byte : ascii_bytes) {
++    Require(byte >= 0 && byte <= 255 && !ascii_mask[byte], "invalid or duplicate ASCII byte");
++    ascii_mask.set(byte);
++  }
++  auto expected_states = ScanableStates(grammar);
++  Require(intervals.size() == expected_states.size(), "interval state coverage mismatch");
++  interval_index.clear();
++  for (size_t index = 0; index < intervals.size(); ++index) {
++    const auto& interval = intervals[index];
++    Require(
++        interval.rule_id >= 0 && interval.rule_id < grammar->NumRules() && interval.state_id >= 0 &&
++            interval.state_id <= std::numeric_limits<int32_t>::max(),
++        "interval state out of range"
++    );
++    Require(
++        expected_states.count(
++            {static_cast<int32_t>(interval.rule_id), static_cast<int32_t>(interval.state_id)}
++        ) != 0,
++        "interval refers to an uncompiled state"
++    );
++    Require(
++        interval_index.emplace(StateKey(interval.rule_id, interval.state_id), index).second,
++        "duplicate interval state"
++    );
++    Require(!interval.ranges.empty(), "missing byte candidate intervals");
++    int64_t count = 0;
++    int64_t previous_end = 0;
++    for (const auto& range : interval.ranges) {
++      Require(
++          range.first >= previous_end && range.second >= range.first &&
++              range.second <= static_cast<int64_t>(vocab.size()),
++          "invalid candidate interval"
++      );
++      count += range.second - range.first;
++      previous_end = range.second;
++    }
++    Require(count == interval.possible_token_num, "possible token count mismatch");
++  }
++  auto ids = LookaheadIds(grammar);
++  Require(observers.size() == ids.size(), "lookahead observer coverage mismatch");
++  observer_index.clear();
++  int64_t total_nodes = 0;
++  for (size_t index = 0; index < observers.size(); ++index) {
++    const auto& observer = observers[index];
++    Require(
++        observer.lookahead_id >= 0 && observer.lookahead_id < grammar->NumGrammarExprs() &&
++            ids.count(static_cast<int32_t>(observer.lookahead_id)) != 0,
++        "unknown observer id"
++    );
++    Require(observer_index.emplace(observer.lookahead_id, index).second, "duplicate observer id");
++    Require(
++        !observer.nodes.empty() && observer.nodes[0].completed == observer.initial_completed,
++        "invalid observer initial state"
++    );
++    total_nodes += observer.nodes.size();
++    Require(total_nodes <= kMaxObserverNodes, "observer node limit exceeded");
++    std::vector<int32_t> parents(observer.nodes.size(), 0);
++    for (size_t node_id = 0; node_id < observer.nodes.size(); ++node_id) {
++      const auto& node = observer.nodes[node_id];
++      Require(!node.completed || node.edges.empty(), "observer continues after native completion");
++      std::bitset<256> labels;
++      for (const auto& [byte, child] : node.edges) {
++        Require(byte >= 0 && byte <= 255 && !labels[byte], "invalid or duplicate observer byte");
++        labels.set(byte);
++        Require(
++            child == -1 || (child > static_cast<int64_t>(node_id) &&
++                            child < static_cast<int64_t>(observer.nodes.size())),
++            "observer target must be a later node or failure"
++        );
++        if (child >= 0) Require(++parents[child] == 1, "observer node has multiple parents");
++      }
++    }
++    for (size_t i = 1; i < parents.size(); ++i)
++      Require(parents[i] == 1, "unreachable observer node");
++  }
++}
++
++const ByteIntervalPlan& ByteCompilationPlan::GetIntervals(int32_t rule_id, int32_t state_id) const {
++  auto found = interval_index.find(StateKey(rule_id, state_id));
++  Require(found != interval_index.end(), "missing candidate plan for current state");
++  return intervals[found->second];
++}
++
++std::pair<bool, bool> ByteCompilationPlan::Probe(
++    int32_t lookahead_id, const std::string& token, const std::vector<bool>& end_positions
++) const {
++  auto found = observer_index.find(lookahead_id);
++  Require(found != observer_index.end(), "missing native-helper observer");
++  const auto& observer = observers[found->second];
++  if (observer.initial_completed) return {true, true};
++  Require(end_positions.size() <= token.size() + 1, "lookahead suffix position is outside token");
++  for (int i = static_cast<int>(end_positions.size()) - 1; i >= 0; --i) {
++    if (!end_positions[i]) continue;
++    int64_t node = 0;
++    int last_accepted = i - 1;
++    for (int pos = i; pos < static_cast<int>(token.size()); ++pos) {
++      uint8_t byte = static_cast<uint8_t>(token[pos]);
++      const auto& edges = observer.nodes[node].edges;
++      auto edge = std::find_if(edges.begin(), edges.end(), [&](const auto& item) {
++        return item.first == byte;
++      });
++      Require(edge != edges.end(), "lookahead query is outside the exported suffix domain");
++      if (edge->second == -1) break;
++      node = edge->second;
++      last_accepted = pos;
++      if (observer.nodes[node].completed) return {true, true};
++    }
++    if (last_accepted == static_cast<int>(token.size()) - 1) return {true, false};
++  }
++  return {false, false};
++}
++
++std::string ByteCompilationPlan::SerializeJSON() const { return AutoSerializeJSON(*this); }
++
++std::shared_ptr<ByteCompilationPlan> ByteCompilationPlan::DeserializeJSON(const std::string& json) {
++  Require(json.size() <= kMaxPlanBytes, "serialized plan exceeds 64 MiB");
++  auto result = std::make_shared<ByteCompilationPlan>();
++  if (auto error = AutoDeserializeJSON(result.get(), json, false, "ByteCompilationPlan")) {
++    std::visit([](const auto& value) { throw value; }, *error);
++  }
++  return result;
++}
++}  // namespace xgrammar
+diff --git a/cpp/byte_compilation_plan.h b/cpp/byte_compilation_plan.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..62726b5786cc036291ceee8709185961e92be3bf
+--- /dev/null
++++ b/cpp/byte_compilation_plan.h
+@@ -0,0 +1,113 @@
++/*!
++ * Copyright (c) 2026 by Contributors
++ * \file byte_compilation_plan.h
++ * \brief Version-bound scheme-3 compiler sidecars; no inverse byte map is retained.
++ */
++#ifndef XGRAMMAR_BYTE_COMPILATION_PLAN_H_
++#define XGRAMMAR_BYTE_COMPILATION_PLAN_H_
++
++#include <bitset>
++#include <cstdint>
++#include <memory>
++#include <string>
++#include <unordered_map>
++#include <utility>
++#include <vector>
++
++#include "grammar_impl.h"
++#include "support/json_serializer.h"
++#include "xgrammar/tokenizer_info.h"
++
++namespace xgrammar {
++
++struct ByteIntervalPlan {
++  int64_t rule_id = -1;
++  int64_t state_id = -1;
++  int64_t possible_token_num = 0;
++  std::vector<std::pair<int64_t, int64_t>> ranges;
++};
++
++struct ByteObserverNode {
++  bool completed = false;
++  // target=-1 means native Advance returned false; a missing edge is a domain error.
++  std::vector<std::pair<int64_t, int64_t>> edges;
++};
++
++struct ByteLookaheadObserver {
++  int64_t lookahead_id = -1;
++  bool initial_completed = false;
++  std::vector<ByteObserverNode> nodes;
++};
++
++struct ByteCompilationPlan {
++  std::string format = "xgrammar-mixed-byte-plan-v1";
++  int64_t vocab_size = 0;
++  std::vector<int64_t> sorted_token_ids;
++  std::vector<int64_t> trie_subtree_nodes_range;
++  std::vector<int64_t> ascii_bytes;
++  std::vector<ByteIntervalPlan> intervals;
++  std::vector<ByteLookaheadObserver> observers;
++
++  // Derived lookup data are deliberately not part of the transport representation.
++  std::bitset<256> ascii_mask;
++  std::unordered_map<uint64_t, size_t> interval_index;
++  std::unordered_map<int64_t, size_t> observer_index;
++
++  void ValidateAndIndex(const Grammar& grammar, const TokenizerInfo& tokenizer);
++  const ByteIntervalPlan& GetIntervals(int32_t rule_id, int32_t state_id) const;
++  std::pair<bool, bool> Probe(
++      int32_t lookahead_id, const std::string& token, const std::vector<bool>& end_positions
++  ) const;
++  std::string SerializeJSON() const;
++  static std::shared_ptr<ByteCompilationPlan> DeserializeJSON(const std::string& json);
++};
++
++// Both stages reject unsupported semantic features before an optimized AST is sanitized.
++void ValidateOptimizedByteGrammar(const Grammar& grammar);
++ByteCompilationPlan BuildByteCompilationPlan(
++    const Grammar& grammar, const TokenizerInfo& tokenizer, int64_t max_observer_nodes
++);
++
++XGRAMMAR_MEMBER_TABLE(
++    ByteIntervalPlan,
++    "rule_id",
++    &ByteIntervalPlan::rule_id,
++    "state_id",
++    &ByteIntervalPlan::state_id,
++    "possible_token_num",
++    &ByteIntervalPlan::possible_token_num,
++    "ranges",
++    &ByteIntervalPlan::ranges
++);
++XGRAMMAR_MEMBER_TABLE(
++    ByteObserverNode, "completed", &ByteObserverNode::completed, "edges", &ByteObserverNode::edges
++);
++XGRAMMAR_MEMBER_TABLE(
++    ByteLookaheadObserver,
++    "lookahead_id",
++    &ByteLookaheadObserver::lookahead_id,
++    "initial_completed",
++    &ByteLookaheadObserver::initial_completed,
++    "nodes",
++    &ByteLookaheadObserver::nodes
++);
++XGRAMMAR_MEMBER_TABLE(
++    ByteCompilationPlan,
++    "format",
++    &ByteCompilationPlan::format,
++    "vocab_size",
++    &ByteCompilationPlan::vocab_size,
++    "sorted_token_ids",
++    &ByteCompilationPlan::sorted_token_ids,
++    "trie_subtree_nodes_range",
++    &ByteCompilationPlan::trie_subtree_nodes_range,
++    "ascii_bytes",
++    &ByteCompilationPlan::ascii_bytes,
++    "intervals",
++    &ByteCompilationPlan::intervals,
++    "observers",
++    &ByteCompilationPlan::observers
++);
++
++}  // namespace xgrammar
++#endif  // XGRAMMAR_BYTE_COMPILATION_PLAN_H_

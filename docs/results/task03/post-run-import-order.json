@@ -1,0 +1,5 @@
+{
+  "tested_sha256": "a0c9c25626e849b0716bae6f91796b9b1680b239b6d17758c1b8c9d0624206bf",
+  "final_sha256": "6ff32f470a841a2cb6689b8e65f53f59738f6c272ef4a2033659a597fbe7b64f",
+  "change": "Import ordering only, aligned to Ruff invocation from prototype project root. Main E2E report intentionally retains the original executed source digest. Supplement consumes final imports."
+}

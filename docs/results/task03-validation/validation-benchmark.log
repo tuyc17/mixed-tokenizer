@@ -1,0 +1,9 @@
+{"mode": "baseline", "fixture": "F05", "entry_cold": 442.979875, "constructor_after_entry": 477.31975, "compile_cold": 270.736917, "native_build": 19.400417, "entry_warm": 444.646542, "compile_warm": 229.219833}
+{"mode": "baseline", "fixture": "F07", "entry_cold": 459.642333, "constructor_after_entry": 520.271125, "compile_cold": 271.628709, "native_build": 20.015417, "entry_warm": 453.121542, "compile_warm": 234.641041}
+{"mode": "baseline", "fixture": "F11", "entry_cold": 417.8045, "constructor_after_entry": 436.949875, "compile_cold": 251.791875, "native_build": 22.949042, "entry_warm": 455.975125, "compile_warm": 228.165083}
+{"mode": "minimal", "fixture": "F05", "entry_cold": 373.605708, "constructor_after_entry": 98.18925, "compile_cold": 17.530292, "native_build": 17.441666, "entry_warm": 0.003708, "compile_warm": 0.003}
+{"mode": "minimal", "fixture": "F07", "entry_cold": 399.851833, "constructor_after_entry": 101.120083, "compile_cold": 18.842084, "native_build": 18.723959, "entry_warm": 0.0035, "compile_warm": 0.002833}
+{"mode": "minimal", "fixture": "F11", "entry_cold": 394.780584, "constructor_after_entry": 98.484792, "compile_cold": 21.955375, "native_build": 21.783167, "entry_warm": 0.003583, "compile_warm": 0.002875}
+{"mode": "debug", "fixture": "F05", "entry_cold": 854.796083, "constructor_after_entry": 94.819583, "compile_cold": 505.184583, "native_build": 17.268709, "entry_warm": 513.361083, "compile_warm": 509.396833}
+{"mode": "debug", "fixture": "F07", "entry_cold": 726.190791, "constructor_after_entry": 84.340334, "compile_cold": 451.027666, "native_build": 15.624375, "entry_warm": 454.251667, "compile_warm": 446.766958}
+{"mode": "debug", "fixture": "F11", "entry_cold": 737.526084, "constructor_after_entry": 83.792917, "compile_cold": 454.965917, "native_build": 17.734084, "entry_warm": 446.222334, "compile_warm": 447.521667}

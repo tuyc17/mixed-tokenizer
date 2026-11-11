@@ -1,0 +1,16 @@
+test_M03_outgoing_group_reordering_is_detected (test_task03_faults.T03FaultInjectionTests.test_M03_outgoing_group_reordering_is_detected) ... ok
+test_M05_removing_empty_interval_changes_actual_trace (test_task03_faults.T03FaultInjectionTests.test_M05_removing_empty_interval_changes_actual_trace) ... ok
+test_M05_wrong_possible_count_fails_import (test_task03_faults.T03FaultInjectionTests.test_M05_wrong_possible_count_fails_import) ... ok
+test_M06_raw_ascii_predicate_changes_actual_fast_path (test_task03_faults.T03FaultInjectionTests.test_M06_raw_ascii_predicate_changes_actual_fast_path) ... ok
+test_M07_bypassing_byte_compile_entry_breaks_cache (test_task03_faults.T03FaultInjectionTests.test_M07_bypassing_byte_compile_entry_breaks_cache) ... ok
+test_M08_dropped_initial_completion_fails_observer_contract (test_task03_faults.T03FaultInjectionTests.test_M08_dropped_initial_completion_fails_observer_contract) ... ok
+test_M09_advance_can_succeed_with_empty_active_set_at_completion (test_task03_faults.T03FaultInjectionTests.test_M09_advance_can_succeed_with_empty_active_set_at_completion) ... ok
+test_M10_missing_failed_query_is_detected_during_build (test_task03_faults.T03FaultInjectionTests.test_M10_missing_failed_query_is_detected_during_build) ... ok
+test_M12_actual_native_artifact_substitution_is_detected (test_task03_faults.T03FaultInjectionTests.test_M12_actual_native_artifact_substitution_is_detected) ... ok
+test_M12_identical_cache_copy_is_a_provenance_limit (test_task03_faults.T03FaultInjectionTests.test_M12_identical_cache_copy_is_a_provenance_limit) ... ok
+test_observer_resource_limit_rejects_without_corrupting_next_build (test_task03_faults.T03FaultInjectionTests.test_observer_resource_limit_rejects_without_corrupting_next_build) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.366s
+
+OK

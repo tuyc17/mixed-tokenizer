@@ -1,0 +1,31 @@
+{
+  "baseline_head": "848992429596768ab4921eaa0c0acf7b19c424db",
+  "branch": "demo/scheme3",
+  "note": "Uncommitted reviewed T03 snapshot before validation-optimization edits; not a commit",
+  "source_sha256": {
+    "mixed_tokenizer/__init__.py": "9ceb3f4e1574be7e67957e8e7ebb4b35a2bdb9b35e005204727a194ef6fa5614",
+    "mixed_tokenizer/__main__.py": "6d8b7d7846a845059d7a3107143f11131f63c5511d669b44085b15ec5e3d2279",
+    "mixed_tokenizer/bpe.py": "c1d639d00962333419185abc76bde1b92867a0368f8080607210ac54d0774641",
+    "mixed_tokenizer/build.py": "e2d2906ad5b197c2b0b210316015d51a24cbeac0b214b7ade8aa37dd8444169a",
+    "mixed_tokenizer/bytelevel.py": "1abb6492d69765a4c00a85ee716e63054decd985f7589d1d084cf61ecbb71cc0",
+    "mixed_tokenizer/cli.py": "47d7283f44fae222947fdd143d4b069d4b6fc38cb709c5edeaefec222986cc07",
+    "mixed_tokenizer/client.py": "67ab20f5f2c217e1ca5a1cf6977e26575a8be39a94c74f1e2fbc65c4b3052549",
+    "mixed_tokenizer/codec.py": "f2da5a6d92422c16e5b046e191cc64173576fc5331c50bc828664c8ee509ea73",
+    "mixed_tokenizer/deployment.py": "5012d5696e3563827e4d87416ba1fd67ccd7e83310b5bb5a292cacdd64d6d825",
+    "mixed_tokenizer/frontend.py": "4c1ee204e4b468362fb3810d8a3ed25e4bb6006405482796fc624f84e42314f1",
+    "mixed_tokenizer/grammar_build.py": "3e1173db1d6d9db370efa9dbb45a50ff4a4340c767433b24babfc83bd07825e5",
+    "mixed_tokenizer/grammar_gate.py": "52ffa45cd5d8f35cbd3663caebdc2e5e9ae45c32da7b9008756c90ba190cee26",
+    "mixed_tokenizer/grammar_ir.py": "d681e2a7b7c108593ce4816934a30cadd73648c4efc6232f9ae4b9b017c3c71c",
+    "mixed_tokenizer/grammar_runtime.py": "1ab5ad5ec9089a8febf8f7a5648103a02e76e2944897596f7e2bae66661aa2cc",
+    "mixed_tokenizer/permutation.py": "eae70146224cc507c7edc5e26f6820f794fe382dd5abc48980bea5747f1b62cc",
+    "mixed_tokenizer/reference.py": "e1ff11d088b5e6fa17729c06492f5879e217518c7a9c769083bb7c86f4c4a22b",
+    "mixed_tokenizer/runtime.py": "b328706f78f312a06f4c99f3262a6d372eeb51d0df06b7120fc757c7067f61ab",
+    "mixed_tokenizer/service.py": "e8d351d555c2599b3577d5f2c1b17fb94946d54c79eabdb9709adec5041ca269",
+    "mixed_tokenizer/service_guard.py": "8608315c1aee8e3bbc18d0ac9a7ac01d1f758614fe39ebfb0554b0352f8bee1b",
+    "mixed_tokenizer/tiny_model.py": "db9a20b4415d80ed924be4b96b55b5d986fec2f34758c79cb71de00cb141550a",
+    "mixed_tokenizer/transport.py": "1e22e15b4c272400b0bafeda08ce63cd19dac594fa24ed15074183f328990ef5",
+    "mixed_tokenizer/vllm_plugin.py": "948bc437f23046ea68e2630f03418a9721b8a89ce8a630a9c4dad580d8e63880",
+    "mixed_tokenizer/vllm_renderer.py": "e30965edec447ac04ed1cb0428601f573b88079d69a54db3259cfd633fddf46a",
+    "mixed_tokenizer/vllm_tokenizer.py": "a5ed3ee58a2adb4917670b30197a4d735b11fa2c0336c3a6c7c1ed5b5db4d483"
+  }
+}

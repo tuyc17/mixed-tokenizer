@@ -1,0 +1,9 @@
+{
+  "normal_build_rejected": true,
+  "normal_build_error": "schema contains features rejected by native vLLM XGrammar validation",
+  "output_directory_created": false,
+  "trusted_native_diagnostic_still_reproduces": true,
+  "source_admission_tests": 3,
+  "source_admission_pass": true,
+  "closed": true
+}

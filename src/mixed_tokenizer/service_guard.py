@@ -36,9 +36,27 @@ def validate_completion_request(body: object) -> None:
         "echo",
         "logprobs",
         "allowed_token_ids",
+        "structured_outputs",
     }
     if body.keys() - supported:
-        raise ValueError("request contains options outside the T02 capability set")
+        raise ValueError("request contains options outside the demo capability set")
+    structured = body.get("structured_outputs")
+    if structured is not None:
+        # T03 adds only an opaque prepared-artifact handle. Parsing a raw schema
+        # here would bypass the reviewed byte-IR path. The backend subsequently
+        # verifies the file digest/profile/capability and builds a fresh Matcher.
+        if not isinstance(structured, dict) or set(structured) != {
+            "serialized_grammar_handle"
+        }:
+            raise ValueError("mixed constraints require one prepared Grammar handle")
+        handle = structured["serialized_grammar_handle"]
+        if (
+            not isinstance(handle, str)
+            or len(handle) != 70
+            or not handle.startswith("mgram_")
+            or any(char not in "0123456789abcdef" for char in handle[6:])
+        ):
+            raise ValueError("invalid prepared Grammar handle")
     prompts = body.get("prompt")
     prompts = prompts if isinstance(prompts, list) else [prompts]
     if not prompts or any(

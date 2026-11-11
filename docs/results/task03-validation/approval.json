@@ -1,0 +1,10 @@
+{
+  "stage": "T03-V1",
+  "status": "USER_APPROVED",
+  "approval": "用户确认本项校验优化结果，要求先提交阶段commit并记录hash，再推进T03多线程编译适配。",
+  "planned_tag": "demo-t03-validation",
+  "review_manifest_sha256": "6fb0685f7e0a819d6490a1f953825939aaf532a0ab27162d73c9d0ca81469b27",
+  "commit_scope": "T03基础实现及其校验优化、测试、文档和审阅证据；不包含生成模型/私有映射制品",
+  "native_cross_rule_cache_authorized": false,
+  "T04_authorized": false
+}

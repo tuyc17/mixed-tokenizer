@@ -1,0 +1,118 @@
+{
+  "rules": [
+    [
+      "root",
+      4,
+      -1,
+      false,
+      -1,
+      -1,
+      "",
+      false,
+      null
+    ]
+  ],
+  "suffix_stop_infos": [],
+  "grammar_expr_data": [
+    0,
+    2,
+    97,
+    98,
+    5,
+    1,
+    0,
+    0,
+    1,
+    100,
+    5,
+    1,
+    2,
+    6,
+    2,
+    1,
+    3
+  ],
+  "grammar_expr_indptr": [
+    0,
+    4,
+    7,
+    10,
+    13
+  ],
+  "root_rule_id": 0,
+  "complete_fsm": {
+    "edges": {
+      "data_": [
+        [
+          97,
+          97,
+          2
+        ],
+        [
+          100,
+          100,
+          0
+        ],
+        [
+          98,
+          98,
+          0
+        ]
+      ],
+      "indptr_": [
+        0,
+        0,
+        2,
+        3
+      ]
+    },
+    "edge_aux_data": [],
+    "edge_num": 3
+  },
+  "per_rule_fsms": [
+    [
+      [
+        {
+          "edges": {
+            "data_": [
+              [
+                97,
+                97,
+                2
+              ],
+              [
+                100,
+                100,
+                0
+              ],
+              [
+                98,
+                98,
+                0
+              ]
+            ],
+            "indptr_": [
+              0,
+              0,
+              2,
+              3
+            ]
+          },
+          "edge_aux_data": [],
+          "edge_num": 3
+        },
+        1,
+        [
+          0
+        ],
+        false,
+        3
+      ],
+      3,
+      3
+    ]
+  ],
+  "allow_empty_rule_ids": [],
+  "optimized": true,
+  "__VERSION__": "v16"
+}

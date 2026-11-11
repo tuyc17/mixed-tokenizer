@@ -1,0 +1,22 @@
+{
+  "upstream": "https://github.com/vllm-project/vllm.git",
+  "upstream_commit": "5df63a7203cdb9328d824a27b682e77c7b9928be",
+  "reviewed_version": "v0.32.0",
+  "patch_file": "vllm-0.32.0-scheme3-grammar-handle.patch",
+  "patch_sha256": "c2e8856676887f9f0f045c399d70c9ddf8052e03e3325826122fab69a18bf1cc",
+  "patch_bytes": 11407,
+  "modified_files": [
+    "vllm/sampling_params.py",
+    "vllm/v1/structured_output/backend_types.py",
+    "vllm/v1/structured_output/request.py",
+    "vllm/v1/structured_output/backend_xgrammar.py"
+  ],
+  "modified_file_sha256": {
+    "vllm/sampling_params.py": "96734ca72aea04361525df8c00ab8fb9457d6f23808636a18d0d7dbed557627b",
+    "vllm/v1/structured_output/backend_types.py": "53be5c94cf8ae9504f5b5d8ab38864ee6c2f6bc0e63d01821ff700d08762ee91",
+    "vllm/v1/structured_output/request.py": "e80d296900675bae20e9e1bc35eb3480528f6ad223f7e62463e1259af717d81f",
+    "vllm/v1/structured_output/backend_xgrammar.py": "c702832ff1b6de3d8696e7552ab9dbfe1370e92cfe4a8e5e0bf6b7a7f6fe79c8"
+  },
+  "independent_cpu_patch": "vllm-0.32.0-cpu-slot-mapping.patch",
+  "checkpoint_created": false
+}

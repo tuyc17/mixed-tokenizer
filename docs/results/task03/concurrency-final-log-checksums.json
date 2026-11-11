@@ -1,0 +1,17 @@
+{
+  "created_utc": "2026-11-11T09:50:25.637318+00:00",
+  "report_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/concurrency-report.json",
+  "report_sha256": "3941d59066f45f9d7b623c3a9ea65a70ecb6fb30ede06c0c192471a00c37c7fb",
+  "final_closed_logs_sha256": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/concurrency-logs/P4.log": "69b8ce4dcb514dcf6238cf559a7e1d2c3b9683d51d1512086b9c44e9db73c336",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/concurrency-logs/P6.log": "dd1b369aebf179e15a62e66281c9c2980e29af97f1e6dcb218999cbeded7ecdf",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/concurrency-logs/driver.log": "41243f6b13b010c052caa8555f4a337fcfd41bb154afb0d42ca33682094d5157"
+  },
+  "changed_after_in_report_hash": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/concurrency-logs/driver.log": {
+      "recorded_before_final_stdout": "c04227180b8f71b970770b13007a2fb397b26549c42bd99db8bfa140b3aab477",
+      "final_closed_file": "41243f6b13b010c052caa8555f4a337fcfd41bb154afb0d42ca33682094d5157"
+    }
+  },
+  "explanation": "The driver log is tee stdout: the final status line is emitted after the report snapshots its logs. This separate manifest hashes all closed logs after process exit; the original evidence report is not rewritten."
+}

@@ -1,0 +1,99 @@
+{
+  "stage": "T03-V1",
+  "status": "PASS_AWAITING_USER_REVIEW",
+  "code_baseline": "reviewed uncommitted T03 snapshot; one production runtime module changed",
+  "unique_unit_test_methods": 119,
+  "regression_methods": 116,
+  "additional_equivalence_methods": 3,
+  "compiled_mode_pairs": 8,
+  "mode_full_mask_comparisons": 294,
+  "e2e_positive_requests": 51,
+  "e2e_negative_requests": 24,
+  "e2e_recovery_requests": 6,
+  "e2e_full_mask_comparisons": 2544,
+  "compile_warm": [
+    {
+      "mode": "baseline",
+      "fixture": "F05",
+      "samples": 15,
+      "mean_ms": 228.60745553333334,
+      "p50_ms": 229.219833,
+      "p95_ms": 254.7547624
+    },
+    {
+      "mode": "baseline",
+      "fixture": "F07",
+      "samples": 15,
+      "mean_ms": 231.7906416,
+      "p50_ms": 234.641041,
+      "p95_ms": 251.45614189999998
+    },
+    {
+      "mode": "baseline",
+      "fixture": "F11",
+      "samples": 15,
+      "mean_ms": 230.89977526666667,
+      "p50_ms": 228.165083,
+      "p95_ms": 288.38877139999994
+    },
+    {
+      "mode": "minimal",
+      "fixture": "F05",
+      "samples": 3000,
+      "mean_ms": 0.003000747,
+      "p50_ms": 0.003,
+      "p95_ms": 0.003333
+    },
+    {
+      "mode": "minimal",
+      "fixture": "F07",
+      "samples": 3000,
+      "mean_ms": 0.0030883346666666666,
+      "p50_ms": 0.002833,
+      "p95_ms": 0.004208
+    },
+    {
+      "mode": "minimal",
+      "fixture": "F11",
+      "samples": 3000,
+      "mean_ms": 0.002991521333333333,
+      "p50_ms": 0.002875,
+      "p95_ms": 0.003458
+    },
+    {
+      "mode": "debug",
+      "fixture": "F05",
+      "samples": 15,
+      "mean_ms": 497.37250286666665,
+      "p50_ms": 509.396833,
+      "p95_ms": 538.0108462000001
+    },
+    {
+      "mode": "debug",
+      "fixture": "F07",
+      "samples": 15,
+      "mean_ms": 469.5964416666667,
+      "p50_ms": 446.766958,
+      "p95_ms": 533.4579454
+    },
+    {
+      "mode": "debug",
+      "fixture": "F11",
+      "samples": 15,
+      "mean_ms": 477.7559306,
+      "p50_ms": 447.521667,
+      "p95_ms": 605.098883
+    }
+  ],
+  "important_boundaries": [
+    "trusted prepared artifacts and existing T03 FSM support only",
+    "default snapshots do not reread resident files; debug rereads",
+    "native required structure checks stay enabled",
+    "microbenchmark excludes lock contention, HTTP, model inference and cold loads",
+    "invalid plan: minimal HTTP500 versus baseline/debug HTTP400; recovery passed",
+    "no additional vLLM/XGrammar source modifications in this item",
+    "multi-threading/native cross-rule caching/T04 have not started"
+  ],
+  "commit_created": false,
+  "pushed": false
+}

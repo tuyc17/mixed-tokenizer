@@ -1,0 +1,15 @@
+{
+  "scope": "only these complete synthetic prompt strings in saved mixed server logs; not full process/memory certification",
+  "profiles": {
+    "P4": {
+      "distinct_long_prompt_probes": 14,
+      "plaintext_full_prompt_hits": 0,
+      "bytes": 27406
+    },
+    "P6": {
+      "distinct_long_prompt_probes": 14,
+      "plaintext_full_prompt_hits": 0,
+      "bytes": 27699
+    }
+  }
+}

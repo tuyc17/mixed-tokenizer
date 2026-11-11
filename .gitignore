@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 .test-deps/
 .venv/
+.venv-t03/
 *.egg-info/
 build/
 dist/

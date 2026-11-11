@@ -1,0 +1,73 @@
+{
+  "stage": "T03-V1",
+  "status": "AWAITING_USER_CODE_REVIEW",
+  "created_utc": "2026-11-11T11:24:56.083136+00:00",
+  "branch": "demo/scheme3",
+  "repository_head": "848992429596768ab4921eaa0c0acf7b19c424db",
+  "comparison_baseline": "uncommitted T03 runtime frozen in tests/baselines/task03_validation_runtime.py; repository HEAD is T02 handoff, not this comparison baseline",
+  "production_modules_changed_against_T03_snapshot": [
+    "src/mixed_tokenizer/grammar_runtime.py"
+  ],
+  "new_vendor_source_changes": [],
+  "source_sha256": {
+    "src/mixed_tokenizer/grammar_runtime.py": "2f1bd561b19b90078ff26e084c044d2706f716f017c8370807dc2e69c113a84d",
+    "tests/test_task03_build_runtime.py": "99f89a15f1619a92c4c83f7d7bf2d6789bdf149af6e127694948c8a2948aea0a",
+    "tests/test_task03_validation_cache.py": "a5f8b134a38b3d96680504f33b9813becb66834015abed8dfacf31aee374ed1e",
+    "tests/test_task03_validation_equivalence.py": "1c5919b430c8ef8988e91fa40680793cf15d48ee3f3678b313ab073be0cc8132",
+    "tests/baselines/task03_validation_runtime.py": "1ab5ad5ec9089a8febf8f7a5648103a02e76e2944897596f7e2bae66661aa2cc",
+    "scripts/benchmark_task03_validation.py": "42f61d44b0cce50dcbbf03477eaa3431ba4e6c70430f9311a99e60adea3322b0",
+    "scripts/run_task03_validation_e2e.py": "fd053a291147dde349aafc79b5ac5487ddfa6212f2ee809a2d4caa44bf317611"
+  },
+  "documentation_sha256": {
+    "README.md": "5ae6218e86e5c72d8645580e73ca133cbad61c3d8e9242258ede82c7510eb278",
+    "docs/CHECKPOINTS.md": "de63cfdb49d14273e29cd61794070862293d410a3f9db61f8e71d6d7b219f047",
+    "docs/reports/混淆字节约束解码_方案3_T03校验优化实现与验证增补.docx": "ece1fd0690bd2c227190413d5ef1279e66225ee7c5fce8f702ac41f73e0b8ca7",
+    "docs/task03_design.md": "b4d6c01b38765a2048e9f06a62854f730824b7d14e0d68f94f0d95ea89ab5661",
+    "docs/task03_acceptance.md": "601e9343fbb94ee465bf591bd9ee8e09de1b425230959e6b141932f94d890227",
+    "docs/task03_reproduction.md": "3284e7422579e3771a7a0975c9098de4c4bbee0d55d79872f4d80e37841b734c",
+    "docs/task03_review.md": "501e2c15aa0e6461544f2ce7d4d284e1740aae39db761939d1e4fc63cd97a539",
+    "docs/task03_validation_optimization.md": "a2a90f8f1bc12ecf1ca3e2725fee0b4a069fc2fe9267cfc018806398376cd8d3"
+  },
+  "existing_vendor_patch_sha256": {
+    "patches/vllm-0.32.0-scheme3-grammar-handle.patch": "c2e8856676887f9f0f045c399d70c9ddf8052e03e3325826122fab69a18bf1cc",
+    "patches/xgrammar-0.2.8-scheme3-byte-grammar.patch": "c85119a80fbbd61974b06f5927174ae93502c1452553ae76129a2723236e7a51"
+  },
+  "evidence_sha256": {
+    "docs/results/task03-validation/baseline-snapshot.json": "062562de053c891e579a2df14ee577bc8eec2d77cc30d30f39f572b723372be2",
+    "docs/results/task03-validation/document-qa.json": "f7e9bd3b2d60b74fe1424e733ef7b6a0a8e2d59d577b19d04ab872106da17e00",
+    "docs/results/task03-validation/e2e-logs/P4-baseline.log": "af7188e60dce10fc7a2d0f7cdff3710f0abc3ecab36466fb96f5e06805124bb6",
+    "docs/results/task03-validation/e2e-logs/P4-debug.log": "1e0e4eba083455f842e37e0643de61f19b067278262f8c43259294d2d7bdb4ea",
+    "docs/results/task03-validation/e2e-logs/P4-minimal.log": "b7f606d067ba0b5d4355054aa118596e9aba63cbeb526502a8a817bb1d33e719",
+    "docs/results/task03-validation/e2e-logs/P6-baseline.log": "6972aeeba7259804c7b4ef022a7ce7a70b76b08baeb636215b0b1121822a68e4",
+    "docs/results/task03-validation/e2e-logs/P6-debug.log": "9f5cf7551a6bf1c11538f2d4215849e391e913932e795015f21a1855dcc77682",
+    "docs/results/task03-validation/e2e-logs/P6-minimal.log": "3bc0a8fe37cabae8225d01b38e0a39bd7d7a80b717a27aa4c8c0c09644be1723",
+    "docs/results/task03-validation/equivalence.json": "af2f36cec90dd775e7bfc57d7f55d0ef698e3f87b4ea3ef3815e1e55a9fa60e6",
+    "docs/results/task03-validation/new-unit.log": "a17b9057499e3858a69d85a904d1c2b5a9327a0b2422cd5ac76f6715023f6582",
+    "docs/results/task03-validation/regression-unit.log": "8b64eae9bca8e733dcaecc1f8a9049dbfc88d93d5562f15c2c155674522a64ad",
+    "docs/results/task03-validation/runtime-change.patch": "e73990c3a52ebf267984514a11a054fccc08b3a21aa6ed90bba08bbd42a33228",
+    "docs/results/task03-validation/summary.json": "954267e2b5db3ea15b601073cb3debdfe5844874d7cf24154756b0a36f5d02c1",
+    "docs/results/task03-validation/validation-benchmark.json": "49894e0e134cee38f7bb2081491f3f1b446dab56004a872f5efae09beea488c3",
+    "docs/results/task03-validation/validation-benchmark.log": "3d3e27831cb5387328d217a35e9b5fee2a0e9439d610f413ea455ff0f29cd6f1",
+    "docs/results/task03-validation/validation-e2e.json": "309864f41131ad8fd7c354b11a49cb469ed26d46ab36b3b17d9cac8b3a3399a6",
+    "docs/results/task03-validation/validation-e2e.log": "ec29d339b28b800f334129fb84e2e893a58edea4310705a20327d3ed24f2f253"
+  },
+  "tests": {
+    "distinct_methods": 119,
+    "main_run_methods": 116,
+    "extra_equivalence_methods": 3,
+    "e2e_main_positive": 51,
+    "e2e_schema_complete": 39,
+    "e2e_valid_prefix_truncated": 12,
+    "e2e_negative": 24,
+    "e2e_recovery": 6,
+    "default_debug_compiled_pairs": 8,
+    "e2e_full_masks": 2544,
+    "mode_equivalence_full_masks": 294
+  },
+  "commit_created": false,
+  "pushed": false,
+  "multithreading_started": false,
+  "native_cross_rule_cache_started": false,
+  "T04_started": false,
+  "scheme31_artifacts_used": false
+}

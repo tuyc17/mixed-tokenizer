@@ -1,0 +1,54 @@
+START P4 baseline
+P4 baseline F05 first: SCHEMA_SUCCESS, ttft=1.083s
+P4 baseline F05 repeated: SCHEMA_SUCCESS, ttft=0.681s
+P4 baseline F07 first: SCHEMA_SUCCESS, ttft=0.648s
+P4 baseline F07 repeated: SCHEMA_SUCCESS, ttft=0.565s
+P4 baseline F11 first: VALID_PREFIX_TRUNCATED, ttft=0.604s
+P4 baseline F11 repeated: VALID_PREFIX_TRUNCATED, ttft=0.668s
+P4 baseline F12 first: SCHEMA_SUCCESS, ttft=0.663s
+P4 baseline F12 repeated: SCHEMA_SUCCESS, ttft=0.646s
+START P4 minimal
+P4 minimal F05 first: SCHEMA_SUCCESS, ttft=0.926s
+P4 minimal F05 repeated: SCHEMA_SUCCESS, ttft=0.006s
+P4 minimal F07 first: SCHEMA_SUCCESS, ttft=0.131s
+P4 minimal F07 repeated: SCHEMA_SUCCESS, ttft=0.006s
+P4 minimal F11 first: VALID_PREFIX_TRUNCATED, ttft=0.145s
+P4 minimal F11 repeated: VALID_PREFIX_TRUNCATED, ttft=0.007s
+P4 minimal F12 first: SCHEMA_SUCCESS, ttft=0.137s
+P4 minimal F12 repeated: SCHEMA_SUCCESS, ttft=0.005s
+START P4 debug
+P4 debug F05 first: SCHEMA_SUCCESS, ttft=2.205s
+P4 debug F05 repeated: SCHEMA_SUCCESS, ttft=1.209s
+P4 debug F07 first: SCHEMA_SUCCESS, ttft=1.125s
+P4 debug F07 repeated: SCHEMA_SUCCESS, ttft=1.217s
+P4 debug F11 first: VALID_PREFIX_TRUNCATED, ttft=1.457s
+P4 debug F11 repeated: VALID_PREFIX_TRUNCATED, ttft=1.194s
+P4 debug F12 first: SCHEMA_SUCCESS, ttft=1.237s
+P4 debug F12 repeated: SCHEMA_SUCCESS, ttft=1.220s
+START P6 baseline
+P6 baseline F05 first: SCHEMA_SUCCESS, ttft=1.500s
+P6 baseline F05 repeated: SCHEMA_SUCCESS, ttft=0.846s
+P6 baseline F07 first: SCHEMA_SUCCESS, ttft=0.827s
+P6 baseline F07 repeated: SCHEMA_SUCCESS, ttft=0.814s
+P6 baseline F11 first: VALID_PREFIX_TRUNCATED, ttft=0.827s
+P6 baseline F11 repeated: VALID_PREFIX_TRUNCATED, ttft=0.878s
+P6 baseline F12 first: SCHEMA_SUCCESS, ttft=0.856s
+P6 baseline F12 repeated: SCHEMA_SUCCESS, ttft=0.773s
+START P6 minimal
+P6 minimal F05 first: SCHEMA_SUCCESS, ttft=1.640s
+P6 minimal F05 repeated: SCHEMA_SUCCESS, ttft=0.020s
+P6 minimal F07 first: SCHEMA_SUCCESS, ttft=0.255s
+P6 minimal F07 repeated: SCHEMA_SUCCESS, ttft=0.058s
+P6 minimal F11 first: VALID_PREFIX_TRUNCATED, ttft=0.417s
+P6 minimal F11 repeated: VALID_PREFIX_TRUNCATED, ttft=0.010s
+P6 minimal F12 first: SCHEMA_SUCCESS, ttft=0.169s
+P6 minimal F12 repeated: SCHEMA_SUCCESS, ttft=0.008s
+START P6 debug
+P6 debug F05 first: SCHEMA_SUCCESS, ttft=2.555s
+P6 debug F05 repeated: SCHEMA_SUCCESS, ttft=1.495s
+P6 debug F07 first: SCHEMA_SUCCESS, ttft=1.446s
+P6 debug F07 repeated: SCHEMA_SUCCESS, ttft=1.484s
+P6 debug F11 first: VALID_PREFIX_TRUNCATED, ttft=1.517s
+P6 debug F11 repeated: VALID_PREFIX_TRUNCATED, ttft=1.366s
+P6 debug F12 first: SCHEMA_SUCCESS, ttft=1.443s
+P6 debug F12 repeated: SCHEMA_SUCCESS, ttft=1.269s

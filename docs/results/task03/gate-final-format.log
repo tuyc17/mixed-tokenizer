@@ -1,0 +1,11 @@
+test_f12_unicode_literal_cycle_is_allowed (test_task03_gate.SemanticGateTest.test_f12_unicode_literal_cycle_is_allowed) ... ok
+test_f13_and_structural_variants_are_rejected (test_task03_gate.SemanticGateTest.test_f13_and_structural_variants_are_rejected) ... ok
+test_f14_and_structural_variants_are_rejected (test_task03_gate.SemanticGateTest.test_f14_and_structural_variants_are_rejected) ... ok
+test_input_is_unchanged (test_task03_gate.SemanticGateTest.test_input_is_unchanged) ... ok
+test_regular_constraints_without_known_conflicts_are_allowed (test_task03_gate.SemanticGateTest.test_regular_constraints_without_known_conflicts_are_allowed) ... ok
+test_unoptimized_and_wrong_versions_are_rejected (test_task03_gate.SemanticGateTest.test_unoptimized_and_wrong_versions_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.034s
+
+OK

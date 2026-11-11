@@ -1,0 +1,14 @@
+test_cached_result_does_not_hide_disk_corruption_or_profile_rotation (test_task03_build_runtime.PreparedRuntimeTests.test_cached_result_does_not_hide_disk_corruption_or_profile_rotation) ... ok
+test_diagnostic_profile_version_and_source_ast_rejected (test_task03_build_runtime.PreparedRuntimeTests.test_diagnostic_profile_version_and_source_ast_rejected) ... ok
+test_full_hf_padding_preserved_but_not_promoted_to_tokens (test_task03_build_runtime.PreparedRuntimeTests.test_full_hf_padding_preserved_but_not_promoted_to_tokens) ... ok
+test_native_rebuild_reuse_and_per_request_matcher_isolation (test_task03_build_runtime.PreparedRuntimeTests.test_native_rebuild_reuse_and_per_request_matcher_isolation) ... ok
+test_json_nesting_and_explicit_regex_nul_are_rejected (test_task03_build_runtime.SourceAdmissionTests.test_json_nesting_and_explicit_regex_nul_are_rejected) ... /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/.venv-t03/lib/python3.12/site-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+ok
+test_native_unsupported_schema_features_remain_rejected (test_task03_build_runtime.SourceAdmissionTests.test_native_unsupported_schema_features_remain_rejected) ... ok
+test_valid_agent_source_and_keyword_names_are_allowed (test_task03_build_runtime.SourceAdmissionTests.test_valid_agent_source_and_keyword_names_are_allowed) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 23.073s
+
+OK

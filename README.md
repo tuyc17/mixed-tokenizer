@@ -1,6 +1,10 @@
 # 混淆 tokenizer 与 vLLM 集中式 Demo
 
-本仓库交付已确认的 **T01 离线 tokenizer 混淆**和 **T02 无约束文本真实 vLLM 推理及输出还原**。T02 在 macOS arm64 CPU 上完成 66 项分段回归、12 组真实服务端到端验证。**910B、27B 正式权重、Grammar、MTP 尚未验证；T03 未开始。**
+本仓库已确认并提交 **T01 离线 tokenizer 混淆**和 **T02 无约束文本真实 vLLM 推理及输出还原**。T02 在 macOS arm64 CPU 上完成 66 项分段回归、12 组真实服务端到端验证。
+
+当前工作区另含 **T03 方案3 Grammar 序列化转译与 vLLM 集成实现**，独立于方案3.1演进。用户已确认校验优化检查点，按 `demo-t03-validation` 固化基础实现和本项增补；后续多线程与跨规则缓存分别审阅。T03 的环境、两个业务补丁、离线制品、标准 API 和测试命令见 [T03 复现指南](docs/task03_reproduction.md)，实现原理见 [T03 设计增补](docs/task03_design.md)。**下文第 2–8 节仍用于固定 T02 复现，不会自动开启约束解码。910B、27B 正式权重及 MTP 尚未验证。**
+
+T03 现按三个独立审阅项补充：制品校验优化 → 单 Grammar 多线程 → 原生跨规则缓存。本次仅交付第一项，设计、证明、测试规格和实测结果见 [校验优化增补](docs/task03_validation_optimization.md)。默认只在首次导入时校验制品及绑定，随后复用服务实例内的不可变快照；启动前设置 `MIXED_GRAMMAR_DEBUG_VALIDATION=1` 可启用逐请求读盘及深层诊断检查。此开关不是请求参数，运行中不能切换。默认模式下，改写或删除磁盘文件不会更新已加载快照；新约束使用新内容摘要句柄，profile 更新需要重启服务。多线程、原生跨规则缓存仍未开启。
 
 | 检查点 | commit | tag |
 |---|---|---|
@@ -131,7 +135,7 @@ artifacts/task02-service/
     deployment.json               # profile、文件 SHA
 ```
 
-服务目录不含原词表、模板、双射。`bos/eos/pad` 保持原数值与配置角色；不能把全部 special token 当作 EOS，也不能手改制品后跳过摘要校验。业务插件不修改 scheduler、sampler、模型 forward 或 XGrammar；另附一个原生 CPU 平台补丁。
+服务目录不含原词表、模板、双射。`bos/eos/pad` 保持原数值与配置角色；不能把全部 special token 当作 EOS，也不能手改制品后跳过摘要校验。本节 T02 业务插件不修改 scheduler、sampler、模型 forward 或 XGrammar；另附一个原生 CPU 平台补丁。T03 则另需应用前述指南中的 vLLM 与 XGrammar 两个业务补丁。
 
 ## 5. 启动 CPU 服务并运行可信客户端
 
@@ -311,7 +315,7 @@ PY
 | 可信 chat（thinking 关闭）、SSE、batch、低并发 | CPU 已验证 |
 | 数字 stop、EOS、special/non-special added 过滤 | CPU 已验证 |
 | 文本 stop、服务端 chat、echo、logprobs 文本、裸 ID、embedding、多模态输入 | Demo 拒绝，未完成适配 |
-| Grammar/schema/XGrammar/bitmap | T03 未实现，不能通过参数开启 |
+| Grammar/schema/XGrammar/bitmap | 本节 T02 流程不能开启；当前 T03 实现和验证范围见专用指南 |
 | thinking 分段约束、工具文本解析 | 尚未适配 |
 | MTP/其他投机、27B 正式权重、混合注意力/视觉、910B、设备异步调度 | 尚未验证，CPU 原生关闭异步调度 |
 | 边云拆分、长上下文、TTFT/吞吐目标 | 本次集中式功能结果不构成性能结论 |

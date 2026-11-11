@@ -1,0 +1,23 @@
+{
+  "created_utc": "2026-11-11T09:50:25.633738+00:00",
+  "report_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-report.json",
+  "report_sha256": "2202602676d0b7d94cc2ce94eba95f0585cad46384898913703350cc9d0c8b62",
+  "final_closed_logs_sha256": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-logs/P4.log": "4e77380ea70c70da0cae26263033ccef1a87e4b489ef8d84f03fabdcd1f6257b",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-logs/P6.log": "470e5f366bbb63010789f17d94f74191186ea5dea4ad1407d5d0eda44500662b",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-logs/attempt-01-padding-guard-driver.log": "03cbecd860643ed42335e231aad9749e4443566b96a1431db3f6e0e3a0a2f3ae",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-logs/attempt-02-local-port-permission-driver.log": "728ead9b1c03a1aeb599faa91761187d7ff68018fa5a9a5071c6714ee70ce842",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-logs/attempt-03-empty-reasoner-P4.log": "0d0f5712fa55b20563a3985fb71403004840285748df58521ddd1f138e147174",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-logs/attempt-03-empty-reasoner-driver.log": "e44e53e9f0f7a61eed0b348e1371e47cd852db1d33bd8cd66593aca15b327b07",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-logs/attempt-03-empty-reasoner-native.log": "9f0b246d074f810393860e4a52fa9f8198fdf756b244c869c03f37d0ab3f4537",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-logs/driver.log": "91d1668f8baf71ebe8cd1bbb36919099755e03dd886320644424c9dcc295519c",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-logs/native.log": "f180dd4a21843d588469ede8c6a69b46cc475850524cf5666cb02346fe950228"
+  },
+  "changed_after_in_report_hash": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-logs/driver.log": {
+      "recorded_before_final_stdout": "6ad0dc455ac31e5f9f0b064dd01ad3ddcd172068091036704bdda084b7245db5",
+      "final_closed_file": "91d1668f8baf71ebe8cd1bbb36919099755e03dd886320644424c9dcc295519c"
+    }
+  },
+  "explanation": "The driver log is tee stdout: the final status line is emitted after the report snapshots its logs. This separate manifest hashes all closed logs after process exit; the original evidence report is not rewritten."
+}

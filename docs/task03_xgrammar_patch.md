@@ -1,0 +1,89 @@
+# T03 XGrammar 最小补丁与构建记录
+
+此补丁仅服务本项目方案 3：原生语义前端 → 序列化优化 Grammar 字节转译 → 反序列化 → 原生缓存重建。它不依赖方案 3.1，不修改在线 Matcher 的逐 token 校验算法。
+
+| 项目 | 固定值 |
+|---|---|
+| 上游 | `https://github.com/mlc-ai/xgrammar.git` |
+| 源码提交 | `97787376faee5ed8466cfad57c99855e4ce2f6aa` |
+| 评审基线 | XGrammar v0.2.8，序列化版本 `v16` |
+| 补丁 | `patches/xgrammar-0.2.8-scheme3-byte-grammar.patch` |
+| SHA-256 | `c85119a80fbbd61974b06f5927174ae93502c1452553ae76129a2723236e7a51` |
+| 补丁大小 | 40,105 bytes |
+| 编译选项 | `max_threads=1`，`cache_enabled=False` |
+
+补丁和机器可读清单 `patches/xgrammar-0.2.8-scheme3-byte-grammar.manifest.json` 配套交付。已对干净基线执行 `git apply --check` 和实际 apply，并逐字节确认生成的六个文件与验证 checkout 相同。没有进行阶段 commit；由用户审查通过后统一提交。
+
+## 修改范围与接口
+
+| 文件 | 实现与目的 |
+|---|---|
+| `cpp/byte_compilation_plan.{h,cc}`（新增） | 导出原词表 ID 顺序、原 trie 区间、各编译状态的原 candidate intervals、ASCII 谓词与有限 lookahead 查询 observer；导入时验证布局与边界。observer 由原生 helper 的实际行为生成，保留原生缺陷，不用修正语义替代原生结果。 |
+| `cpp/grammar_compiler.cc` | 专用入口直接接收已优化 Grammar；使用保序区间计划、映射后的 ASCII 谓词和 observer，随后实际重建原生 token 分类缓存。诊断接口额外记录原索引与分支选择。 |
+| `include/xgrammar/compiler.h` | 声明三个新增接口，普通编译 API 保持兼容。 |
+| `cpp/tvm_ffi/tvm_ffi.cc` | 注册三个 FFI 接口。 |
+| `python/xgrammar/compiler.py` | 暴露 Python 接口并检查参数。 |
+
+```python
+# 可信原生语义前端：不会生成最终 token mask/cache。
+package_json = compiler.prepare_byte_grammar(grammar, max_observer_nodes=2_000_000)
+# JSON 对象：grammar_json 与 plan_json 均为 JSON 字符串。
+
+# 接收方：grammar 已完成字节转译并清除源 AST，plan 已同步映射。
+compiled = mixed_compiler.compile_optimized_byte_grammar(grammar, plan_json)
+
+# 仅测试：实际编译，同时返回 compiled_grammar_json 和 trace。
+native_evidence = compiler.inspect_compilation(native_grammar)
+mixed_evidence = mixed_compiler.inspect_compilation(mixed_grammar, mixed_plan_json)
+```
+
+`plan_json` 不是原参考 CompiledGrammar，也不包含原最终分类缓存。重新构建缓存仍执行原生算法。`trace` 包括 candidate intervals、possible_token_num、初始/最终 rejected_filled、快速接受索引、回退索引、trie 跳过访问和 lookahead 结果；正常编译不收集这些诊断记录。
+
+导入限制包括：固定 plan 格式、词表宽度与完整 ID 顺序、原 trie 范围、各编译状态完整区间覆盖、128 个唯一 ASCII 映射字节、observer 节点/边与覆盖范围。plan JSON 最大 64 MiB，observer 最多 1,000 万节点；默认导出预算 200 万节点，token suffix 分析最多接受 4,096 字节长的单 token。超限明确拒绝。规则预算、capture、lazy、temperature、TagDispatch、Token/ExcludeToken 等不在该入口支持范围。
+
+## 干净环境构建
+
+在项目 `prototype` 根目录执行。`task_python` 指向专门用于 T03 的 Python 环境，不能指向 T02 环境。构建要求本机 C++ 工具链、CMake/Ninja；Linux/910B 环境应复用该环境已匹配的 Torch/运行时依赖。
+
+```bash
+task_python="$PWD/.venv-t03/bin/python"
+task_vendor="$PWD/artifacts/t03/vendor/xgrammar"
+task_patch="$PWD/patches/xgrammar-0.2.8-scheme3-byte-grammar.patch"
+
+# 首次准备新的独立 checkout；已有已应用补丁的 checkout 不要重复 apply。
+git clone https://github.com/mlc-ai/xgrammar.git "$task_vendor"
+git -C "$task_vendor" checkout --detach 97787376faee5ed8466cfad57c99855e4ce2f6aa
+git -C "$task_vendor" submodule update --init --recursive
+git -C "$task_vendor" apply --check "$task_patch"
+git -C "$task_vendor" apply "$task_patch"
+
+uv pip install --python "$task_python" scikit-build-core setuptools-scm apache-tvm-ffi
+# 普通安装避免依赖 editable 的 .pth；只替换本次环境中的 XGrammar。
+CMAKE_BUILD_PARALLEL_LEVEL=2 uv pip install \
+  --python "$task_python" --no-deps --no-build-isolation \
+  --config-settings cmake.define.XGRAMMAR_ENABLE_CPPTRACE=OFF "$task_vendor"
+
+"$task_python" -c 'import xgrammar as xg; assert hasattr(xg.GrammarCompiler, "compile_optimized_byte_grammar"); print(xg.__file__)'
+PYTHONPATH="$PWD/src:$PWD/tests" "$task_python" -m unittest test_task03_gate -v
+```
+
+构建本次使用独立 `.venv-t03`，首次编译约 48 秒，最后一次增量编译约 23 秒，仅为本机记录，不是设备性能承诺。editable 安装生成的包版本显示 `0.2.9.dev0+g97787376f.d20261111`，这是 `setuptools-scm` 对固定源码提交自动计算的版本号；不能据此宣称使用了另一版源码。部署核对应使用固定源码 SHA、补丁 SHA 和序列化版本。
+
+本机采用 editable 安装时，macOS 曾将 `_editable_skbc_xgrammar.pth` 标成 hidden，导致 Python 跳过该文件。可只对本次环境该文件执行 `chflags nohidden`，或在明确使用源码 Python 包时指定：
+
+```bash
+export PYTHONPATH="$PWD/src:$PWD/tests:$task_vendor/python"
+export DYLD_LIBRARY_PATH="$task_vendor/build/install/platlib/xgrammar${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}"
+"$task_python" artifacts/t03/probe_xgrammar_core.py
+```
+
+此 macOS 处理不是 Linux 部署要求。以上 `artifacts` 下最小 probe 属于本地验证证据，正式可移植门禁回归位于 `tests/test_task03_gate.py`。
+
+## 语义门禁
+
+`src/mixed_tokenizer/grammar_gate.py` 提供 `semantic_gate(original_optimized: dict) -> None`。输入必须是已验证、尚未清除 AST 且尚未混淆的原生优化 Grammar。正常制品生成必须调用；受控诊断路径不调用。失败抛出含 `F13` 或 `F14` 的 `ValueError`。
+
+- F13：遍历实际 lookahead 的 AST/规则引用闭包，保守拒绝含非 ASCII 字符类端点的约束；Unicode 字面量不因此被拒绝，F12 正常通过。
+- F14：把原 FSM 与识别 `CR CR LF` 子串的四状态自动机组合，通过规则关系固定点识别该子串能否出现在 root 语言中。epsilon、可空规则、规则拆分及有限/无限重复都参与分析；非空分隔字节会打断子串。普通 CR、LF、CRLF 保持允许。
+
+该门禁按缺陷族保守拒绝，可能拒绝某些特定词表并未触发缺陷的 schema；它不等于所有原生语义问题的完备检测。分析预算超过 2,000 万次边访问也拒绝，不能因超限放行。JSON Schema 前端的其他已发现原生限制由前端门禁另行处理。

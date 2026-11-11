@@ -1,0 +1,235 @@
+diff --git a/vllm/sampling_params.py b/vllm/sampling_params.py
+index 8331a1707b7db57bc8a70c59de4cc190ae222aca..64aa39b9eb25d53e34b45d6c7ae4ff0d4b227d85 100644
+--- a/vllm/sampling_params.py
++++ b/vllm/sampling_params.py
+@@ -103,6 +103,9 @@ class StructuredOutputsParams:
+     choice: list[str] | None = None
+     grammar: str | None = None
+     json_object: bool | None = None
++    # Opt-in scheme-3 input: an immutable, prepared mixed Grammar handle.
++    # The engine must not reinterpret this as source EBNF or JSON Schema.
++    serialized_grammar_handle: str | None = None
+     # These are other options that can be set.
+     disable_any_whitespace: bool = False
+     disable_additional_properties: bool = False
+@@ -124,8 +127,19 @@ class StructuredOutputsParams:
+                 self.grammar is not None,
+                 self.json_object is not None,
+                 self.structural_tag is not None,
++                self.serialized_grammar_handle is not None,
+             ]
+         )
++        if self.serialized_grammar_handle is not None:
++            if count != 1 or not isinstance(self.serialized_grammar_handle, str):
++                raise VLLMValidationError(
++                    "serialized_grammar_handle must be the only constraint "
++                    "and must be a nonempty string"
++                )
++            if not self.serialized_grammar_handle:
++                raise VLLMValidationError(
++                    "serialized_grammar_handle must be a nonempty string"
++                )
+         if count > 1:
+             raise VLLMValidationError(
+                 "You can only use one kind of structured outputs constraint "
+@@ -148,6 +162,7 @@ class StructuredOutputsParams:
+                 "grammar",
+                 "json_object",
+                 "structural_tag",
++                "serialized_grammar_handle",
+             )
+         )
+ 
+@@ -161,6 +176,7 @@ class StructuredOutputsParams:
+                 "choice",
+                 "grammar",
+                 "json_object",
++                "serialized_grammar_handle",
+             )
+         )
+ 
+@@ -905,6 +921,14 @@ class SamplingParams(
+         structured_outputs_config: StructuredOutputsConfig | None,
+         tokenizer: TokenizerLike | None,
+     ) -> None:
++        if (
++            speculative_config is not None
++            and self.structured_outputs is not None
++            and self.structured_outputs.serialized_grammar_handle is not None
++        ):
++            raise VLLMValidationError(
++                "Serialized mixed grammars do not yet support speculative decoding"
++            )
+         self._validate_logprobs(model_config)
+         self._validate_logit_bias(model_config)
+         self._validate_trace_replay(model_config, speculative_config)
+@@ -1221,7 +1245,13 @@ class SamplingParams(
+         structured_outputs_config: StructuredOutputsConfig | None,
+         tokenizer: TokenizerLike | None,
+     ) -> None:
+-        if structured_outputs_config is None or self.structured_outputs is None:
++        if self.structured_outputs is None:
++            return
++        if structured_outputs_config is None:
++            if self.structured_outputs.serialized_grammar_handle is not None:
++                raise VLLMValidationError(
++                    "Serialized mixed grammars require an explicit xgrammar backend"
++                )
+             return
+ 
+         if model_config.is_diffusion:
+@@ -1242,6 +1272,59 @@ class SamplingParams(
+             )
+ 
+         backend = structured_outputs_config.backend
++        handle = self.structured_outputs.serialized_grammar_handle
++        is_mixed_tokenizer = getattr(tokenizer, "mixed", None) is not None
++        if handle is not None or is_mixed_tokenizer:
++            # Validate before native source parsing or the auto-fallback chain.
++            # The source schema and private byte map stay at the trusted frontend.
++            if backend != "xgrammar" or handle is None or not is_mixed_tokenizer:
++                raise VLLMValidationError(
++                    "Mixed tokenizers require a serialized grammar handle "
++                    "and the explicit xgrammar backend"
++                )
++            if structured_outputs_config.reasoning_parser:
++                raise VLLMValidationError(
++                    "Serialized mixed grammars do not yet support reasoning parsers"
++                )
++            if (
++                self.ignore_eos
++                or self.min_tokens != 0
++                or self.stop
++                or self.stop_token_ids
++                or self.allowed_token_ids is not None
++                or self.bad_words
++                or self.logit_bias
++                or self.extra_args
++                or self.logprobs is not None
++                or self.prompt_logprobs is not None
++                or self.logprob_token_ids is not None
++                or self.prompt_logprob_token_ids is not None
++                or self.thinking_token_budget is not None
++                or self.structured_outputs.disable_any_whitespace
++                or self.structured_outputs.disable_additional_properties
++                or self.structured_outputs.whitespace_pattern is not None
++            ):
++                raise VLLMValidationError(
++                    "Sampling or grammar options are outside the mixed Grammar "
++                    "capability set"
++                )
++            if self.structured_outputs._backend not in (None, "xgrammar"):
++                raise VLLMValidationError(
++                    "Serialized mixed grammars cannot change the request backend"
++                )
++            try:
++                from mixed_tokenizer.grammar_runtime import validate_mixed_handle
++
++                validate_mixed_handle(tokenizer, handle)
++            except (ImportError, OSError, ValueError, RuntimeError) as err:
++                # Do not echo an untrusted payload, source text, or private path.
++                raise VLLMValidationError(
++                    "Invalid or unavailable serialized mixed grammar"
++                ) from err
++            self.structured_outputs._backend = "xgrammar"
++            self.structured_outputs._backend_was_auto = False
++            self.structured_outputs.__post_init__()
++            return
+         if _backend := self.structured_outputs._backend:
+             # Request-level backend selection is not supported.
+             # The values may differ if `params` is reused and was set
+diff --git a/vllm/v1/structured_output/backend_types.py b/vllm/v1/structured_output/backend_types.py
+index b3695efd009c0f99a9d26df848563fa4801f95e2..3624c2dce6138021cb1f1b8161ce70a882a2c49e 100644
+--- a/vllm/v1/structured_output/backend_types.py
++++ b/vllm/v1/structured_output/backend_types.py
+@@ -23,6 +23,7 @@ class StructuredOutputOptions(enum.Enum):
+     GRAMMAR = enum.auto()
+     CHOICE = enum.auto()
+     STRUCTURAL_TAG = enum.auto()
++    SERIALIZED_GRAMMAR = enum.auto()
+ 
+ 
+ StructuredOutputKey = tuple[StructuredOutputOptions, str]
+diff --git a/vllm/v1/structured_output/backend_xgrammar.py b/vllm/v1/structured_output/backend_xgrammar.py
+index 0199c5f75d6f26a864cd16654cd3a9f0a5bbee5e..faf64b76276f3734b02fe35769e27ae453c41f10 100644
+--- a/vllm/v1/structured_output/backend_xgrammar.py
++++ b/vllm/v1/structured_output/backend_xgrammar.py
+@@ -2,6 +2,7 @@
+ # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+ 
+ import json
++import os
+ from dataclasses import dataclass, field
+ from typing import TYPE_CHECKING, Any
+ 
+@@ -43,6 +44,20 @@ class XgrammarBackend(StructuredOutputBackend):
+             model_config is not None and model_config.hf_config.model_type == "plamo3"
+         )
+ 
++        self._mixed_byte_mode = getattr(self.tokenizer, "mixed", None) is not None
++        if self._mixed_byte_mode:
++            if self.vllm_config.speculative_config is not None:
++                raise ValueError("Mixed Grammar speculative decoding is unsupported")
++            if self.vllm_config.structured_outputs_config.reasoning_parser:
++                raise ValueError("Mixed Grammar reasoning parsers are unsupported")
++            from mixed_tokenizer.grammar_runtime import MixedGrammarCompiler
++
++            # This compiler imports the frozen mixed TokenizerInfo and accepts
++            # only registered handles. It never loads source schema or a byte map.
++            self.compiler = MixedGrammarCompiler(self.tokenizer, self.vocab_size)
++            self.num_speculative_tokens = 0
++            return
++
+         if is_mistral_tokenizer(self.tokenizer):
+             # NOTE: ideally, xgrammar should handle this accordingly.
+             # refer to https://github.com/mlc-ai/xgrammar/blob/d77c0a0173ef14779c918e3be7966ba852f7910f/python/xgrammar/tokenizer_info.py#L98
+@@ -70,10 +85,13 @@ class XgrammarBackend(StructuredOutputBackend):
+                 self.tokenizer,
+                 vocab_size=self.vocab_size,
+             )
++        # The differential harness opts into the approved single-thread,
++        # cache-disabled reference. Native deployments keep their defaults.
++        reference_mode = os.environ.get("MIXED_GRAMMAR_REFERENCE") == "1"
+         self.compiler = xgr.GrammarCompiler(
+             tokenizer_info,
+-            max_threads=8,
+-            cache_enabled=True,
++            max_threads=1 if reference_mode else 8,
++            cache_enabled=not reference_mode,
+             cache_limit_bytes=vllm.envs.VLLM_XGRAMMAR_CACHE_MB * 1024 * 1024,
+         )
+ 
+@@ -108,7 +126,16 @@ class XgrammarBackend(StructuredOutputBackend):
+         # and will be available in next release.
+         # So, remove this comment once xgrammar updates to v0.2.9
+         separators = (",", ":") if self.disable_any_whitespace else None
+-        if request_type == StructuredOutputOptions.JSON:
++        if self._mixed_byte_mode:
++            if request_type != StructuredOutputOptions.SERIALIZED_GRAMMAR:
++                raise ValueError("Mixed Grammar backend accepts prepared handles only")
++            expected_stops = set(self.tokenizer.mixed.control_ids["generation_eos"])
++            if set(stop_token_ids or ()) != expected_stops:
++                raise ValueError("Mixed Grammar engine stop-token binding mismatch")
++            ctx = self.compiler.compile_handle(grammar_spec)
++        elif request_type == StructuredOutputOptions.SERIALIZED_GRAMMAR:
++            raise ValueError("Serialized mixed Grammar requires a mixed tokenizer")
++        elif request_type == StructuredOutputOptions.JSON:
+             ctx = self.compiler.compile_json_schema(
+                 grammar_spec,
+                 any_whitespace=not self.disable_any_whitespace,
+diff --git a/vllm/v1/structured_output/request.py b/vllm/v1/structured_output/request.py
+index cd044f54669fe5ce2fe94ed4bb4a0abdcc464462..60e8669d0160735187ab5ad939cc43d4c866d389 100644
+--- a/vllm/v1/structured_output/request.py
++++ b/vllm/v1/structured_output/request.py
+@@ -72,6 +72,11 @@ class StructuredOutputRequest:
+ 
+ 
+ def get_structured_output_key(params: StructuredOutputsParams) -> StructuredOutputKey:
++    if params.serialized_grammar_handle is not None:
++        return (
++            StructuredOutputOptions.SERIALIZED_GRAMMAR,
++            params.serialized_grammar_handle,
++        )
+     if params.json is not None:
+         if not isinstance(params.json, str):
+             json_str = json.dumps(params.json)

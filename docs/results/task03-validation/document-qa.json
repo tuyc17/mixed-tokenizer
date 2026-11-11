@@ -1,0 +1,43 @@
+{
+  "docx": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/output/混淆字节约束解码_方案3_T03校验优化实现与验证增补.docx",
+  "docx_sha256": "ece1fd0690bd2c227190413d5ef1279e66225ee7c5fce8f702ac41f73e0b8ca7",
+  "page_count": 7,
+  "viewed_final_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "final_render": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_validation_optimization/render-final-2",
+  "marker_invocations": 1,
+  "known_layout_defects": [],
+  "reference_unchanged": true,
+  "reference_sha256": "4cfb0445442b131693732db404ab825aaf2710db28917a3c9b7531527a8453f9",
+  "package_changed_parts": {
+    "docProps/core.xml": "c2ad9ec7d03369956bf09f0b70933de4539a5c6fcd0dcdf9f03dcf5420fe2497",
+    "word/document.xml": "45591b84659705bee98ad00d37a020b6885046e9af566372a0beade0dde475cb",
+    "word/header1.xml": "9944d24f05d35cf33029139fb1d844cc0d077c863d0e5c0e27ba965bb640ace2",
+    "word/footer1.xml": "e8feea0bd27fb7d3805762b41a551f6950798e36e4c8763309048ac0bab1f54c"
+  },
+  "package_preserve_only_parts_unchanged": true,
+  "page_geometry_preserved": true,
+  "prior_iteration_issue": "Removed blank page caused by overflowing page-break-only paragraph; final breaks attached to headings.",
+  "content_checks": [
+    "116+3=119 distinct tests; 11 cache tests already in116",
+    "51 positive=39completed+12truncated;24negative;6recovery;6warmup",
+    "2544 E2E full masks separate from294 direct compilation masks",
+    "default/debug plan-invalid response500/400 stated",
+    "PID guard source-reviewed; no claim of real fork test",
+    "default warm mean/P50/P95 and Debug overhead explicitly reported"
+  ],
+  "evidence_sha256": {
+    "validation-benchmark.json": "49894e0e134cee38f7bb2081491f3f1b446dab56004a872f5efae09beea488c3",
+    "validation-e2e.json": "309864f41131ad8fd7c354b11a49cb469ed26d46ab36b3b17d9cac8b3a3399a6",
+    "equivalence.json": "af2f36cec90dd775e7bfc57d7f55d0ef698e3f87b4ea3ef3815e1e55a9fa60e6",
+    "regression-unit.log": "8b64eae9bca8e733dcaecc1f8a9049dbfc88d93d5562f15c2c155674522a64ad",
+    "new-unit.log": "a17b9057499e3858a69d85a904d1c2b5a9327a0b2422cd5ac76f6715023f6582"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "upstream": "https://github.com/mlc-ai/xgrammar.git",
+  "upstream_commit": "97787376faee5ed8466cfad57c99855e4ce2f6aa",
+  "reviewed_version": "v0.2.8",
+  "serializer": "v16",
+  "patch_file": "xgrammar-0.2.8-scheme3-byte-grammar.patch",
+  "patch_sha256": "c85119a80fbbd61974b06f5927174ae93502c1452553ae76129a2723236e7a51",
+  "patch_bytes": 40105,
+  "modified_files": [
+    "cpp/grammar_compiler.cc",
+    "cpp/tvm_ffi/tvm_ffi.cc",
+    "include/xgrammar/compiler.h",
+    "python/xgrammar/compiler.py",
+    "cpp/byte_compilation_plan.cc",
+    "cpp/byte_compilation_plan.h"
+  ]
+}

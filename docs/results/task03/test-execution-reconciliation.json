@@ -1,0 +1,36 @@
+{
+  "format": "t03-test-execution-reconciliation-v1",
+  "pre_formal_parallel_runner": {
+    "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/run_task03_consistency.before_parallel.py",
+    "sha256": "6f79d87cbb7471b0a9b79ba0465d3c88bf6d11436e09b5a50c83b66835b95fec"
+  },
+  "final_runner": {
+    "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/run_task03_consistency.py",
+    "sha256": "e3215efb89b0c6ee4d35637d4236a59e992f3950e193fe5381f44e62a05b489c"
+  },
+  "full_result": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/consistency-full-complete.json",
+  "formal_parallel_preflight_result": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/consistency-formal-parallel-quick.json",
+  "additional_fault_suite_log": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/fault-injection.log",
+  "changes_after_original_full_start": [
+    "added --workers partition using identical fixed inputs/seeds and independent compiler instances",
+    "atomic report writes and test-source sha256 manifest",
+    "legal intermediate state may also be completed; real 22-case all-ID supplement merged into final result",
+    "generated finite exhaustion retains unique-prefix count; 78 real reset/fill calls supplement 21 finite cases, without increased state coverage",
+    "added actual fault/limit tests including native artifact substitution and its cache-provenance limit"
+  ],
+  "unchanged_full_comparison_contract": [
+    "same approved F01-F15/P0-P10 source catalog and SHA256 seeds",
+    "native max_threads=1/cache_enabled=False",
+    "actual native A cache versus independently rebuilt mixed B cache/trace",
+    "same 248320-bit masks compared word-for-word",
+    "same 100 traces by 100 macro steps per 143 fixed pairs",
+    "same long-cycle counts including4096 and canonical/single-byte ID paths"
+  ],
+  "limitations": [
+    "F15 is XGrammar pattern+length semantic limitation; vLLM native feature predicate already rejects that combination",
+    "21 finite generated source/profile cases have fewer than16 unique histories; reset rechecks add API calls, not states",
+    "bit-identical cache copying cannot establish build provenance from the final artifact alone",
+    "M09 covers successful completion with empty active set; non-completed empty-active-state witness not claimed",
+    "not a claim that all S3 runtime/fault/performance requirements passed"
+  ]
+}

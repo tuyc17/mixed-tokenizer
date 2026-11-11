@@ -1,0 +1,46 @@
+[
+  {
+    "rule_id": 0,
+    "state_id": 1,
+    "possible_token_num": 3,
+    "ranges": [
+      [
+        0,
+        2
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "fill_reject_initial": true,
+    "fill_reject_final": true,
+    "fast_accepted_indices": [],
+    "fallback_indices": [
+      0,
+      1,
+      3
+    ],
+    "trie_skip_visits": [],
+    "lookahead_probes": []
+  },
+  {
+    "rule_id": 0,
+    "state_id": 2,
+    "possible_token_num": 1,
+    "ranges": [
+      [
+        2,
+        3
+      ]
+    ],
+    "fill_reject_initial": true,
+    "fill_reject_final": true,
+    "fast_accepted_indices": [],
+    "fallback_indices": [
+      2
+    ],
+    "trie_skip_visits": [],
+    "lookahead_probes": []
+  }
+]
