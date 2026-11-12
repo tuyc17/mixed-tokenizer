@@ -1,0 +1,14 @@
+[
+  {
+    "path": "cumulative",
+    "git_apply_check": true,
+    "git_apply": true,
+    "six_files_identical": true
+  },
+  {
+    "path": "incremental",
+    "git_apply_check": true,
+    "git_apply": true,
+    "six_files_identical": true
+  }
+]

@@ -1,0 +1,496 @@
+{
+  "status": "PASS",
+  "native_compilation_mocked": false,
+  "model_or_API_mocked": false,
+  "thread_counts": [
+    1,
+    8
+  ],
+  "cache_enabled": false,
+  "validation_mode": "minimal",
+  "source_and_library_sha256": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/run_task03_thread_e2e.py": "1e23a4716c15292e1a11ab3a4a42b3d5cd61e5668cd08264bcc54f16ef6a5b40",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/run_task03_validation_e2e.py": "fd053a291147dde349aafc79b5ac5487ddfa6212f2ee809a2d4caa44bf317611",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/grammar_runtime.py": "fa95d5bcc550c3f59421b52b068716b32119950d124ebbe44829044b57bc8500",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_compiler.cc": "274cdccfb5755356b74e252504e5cca00058dcfd57a6f11303f62510fd2a4fbb",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib": "17f08c26b1014b593780f1788dd3aea8bdf3461218430b8c671d53e161a37329"
+  },
+  "runs": [
+    {
+      "threads": 1,
+      "report": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/multithreading/e2e/threads-1/report.json",
+      "report_sha256": "2481479c08f3918198d99dfea6c092b7f6cb81f72312e17aef03ad6dec470fdf",
+      "services": [
+        {
+          "profile": "P4",
+          "log": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/multithreading/e2e/threads-1/logs/P4-minimal.log",
+          "log_sha256": "b1e545fbe28e53ca4ed13239a0b92c3f5425a07ecb5f7736320e96088940c68b",
+          "actual_compiler_configurations": [
+            [
+              "1",
+              "0a690c67-7fc8-4de4-968f-5942b95677ae"
+            ]
+          ],
+          "actual_library_load_records": [
+            "dyld[55708]: <97E5810B-979A-3949-AD9F-4E380420F635> /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+            "dyld[55712]: <97E5810B-979A-3949-AD9F-4E380420F635> /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+            "dyld[55716]: <97E5810B-979A-3949-AD9F-4E380420F635> /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib"
+          ],
+          "actual_library_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+          "actual_library_sha256": "17f08c26b1014b593780f1788dd3aea8bdf3461218430b8c671d53e161a37329"
+        },
+        {
+          "profile": "P6",
+          "log": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/multithreading/e2e/threads-1/logs/P6-minimal.log",
+          "log_sha256": "ff29c61501ab3ad0d07498536449a1aef18949b0472ee52490ee9d8e670568ac",
+          "actual_compiler_configurations": [
+            [
+              "1",
+              "29d6714e-a410-4c36-9a6b-723fb1b4ec2f"
+            ]
+          ],
+          "actual_library_load_records": [
+            "dyld[55779]: <97E5810B-979A-3949-AD9F-4E380420F635> /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+            "dyld[55790]: <97E5810B-979A-3949-AD9F-4E380420F635> /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+            "dyld[55794]: <97E5810B-979A-3949-AD9F-4E380420F635> /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib"
+          ],
+          "actual_library_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+          "actual_library_sha256": "17f08c26b1014b593780f1788dd3aea8bdf3461218430b8c671d53e161a37329"
+        }
+      ],
+      "engine": {
+        "vllm": {
+          "commit": "5df63a7203cdb9328d824a27b682e77c7b9928be",
+          "checkout": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/vllm",
+          "source_sha256": {
+            "vllm/sampling_params.py": "96734ca72aea04361525df8c00ab8fb9457d6f23808636a18d0d7dbed557627b",
+            "vllm/utils/cpu_triton_utils.py": "c4acb37217c2a111eb892c9f82040052d2dac0c6416cb5e362f9879689302627",
+            "vllm/v1/structured_output/backend_types.py": "53be5c94cf8ae9504f5b5d8ab38864ee6c2f6bc0e63d01821ff700d08762ee91",
+            "vllm/v1/structured_output/backend_xgrammar.py": "c702832ff1b6de3d8696e7552ab9dbfe1370e92cfe4a8e5e0bf6b7a7f6fe79c8",
+            "vllm/v1/structured_output/request.py": "e80d296900675bae20e9e1bc35eb3480528f6ad223f7e62463e1259af717d81f"
+          }
+        },
+        "xgrammar": {
+          "commit": "97787376faee5ed8466cfad57c99855e4ce2f6aa",
+          "checkout": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar",
+          "source_sha256": {
+            "cpp/byte_compilation_plan.cc": "0324d0e5abd9cb9730d41e639e11c37447865db30856e72defdb9a511e9ad591",
+            "cpp/byte_compilation_plan.h": "bbee10d9f7a697697a440c2edc886aa6b851e1d2fc8fe86cf802b5cc95218905",
+            "cpp/grammar_compiler.cc": "274cdccfb5755356b74e252504e5cca00058dcfd57a6f11303f62510fd2a4fbb",
+            "cpp/tvm_ffi/tvm_ffi.cc": "c0f61f27ebe5359c85f2432a1a2f77ecfd2a23cf6d15d542e0883e8b3f582c80",
+            "include/xgrammar/compiler.h": "c8109daac6638c526a020e974143acd320ed91718045c635a260ca7c459c160d",
+            "python/xgrammar/compiler.py": "8df8c177aa5f7fa9e4d1d79477a147097d9e047018abfc353115be8b1ee66b34"
+          }
+        },
+        "versions": {
+          "vllm": "0.32.0+cpu",
+          "xgrammar": "0.2.9.dev0+g97787376f.d20261111",
+          "torch": "2.13.0",
+          "transformers": "5.19.0",
+          "tokenizers": "0.23.2"
+        }
+      },
+      "model": {
+        "added_token_count": 33,
+        "control_ids": {
+          "generation_bos": [
+            248044
+          ],
+          "generation_eos": [
+            248046,
+            248044
+          ],
+          "generation_pad": [
+            248044
+          ],
+          "model_eos": [
+            248044
+          ],
+          "tokenizer_eos": [
+            248046
+          ]
+        },
+        "dtype": "float32",
+        "files_sha256": {
+          "config.json": "bc773d938399b439fdb27851ed47390b54db01b6881480b17dcd6a57f344169c",
+          "generation_config.json": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e",
+          "model.safetensors": "160210b9333bd9c516c3d3828fcdb20f95889cf5b583260d53b722072f12a50c",
+          "tokenizer.json": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+          "tokenizer_config.json": "b11349aafa7cdc6a320767cf7ceb29ed82f7eda5d65e8e0819e76f0ce947bf27"
+        },
+        "format": "qwen-full-vocab-random-attention-v1",
+        "model_vocab_size": 248320,
+        "not_validated_by_build": [
+          "vLLM loading or inference",
+          "model quality",
+          "27B trained weights",
+          "hybrid linear-attention layers",
+          "vision",
+          "MTP",
+          "910B3"
+        ],
+        "ordinary_token_count": 248044,
+        "parameter_count": 15903904,
+        "purpose": "random full-vocabulary Qwen full-attention subpath test only",
+        "safetensors_version": "0.8.0",
+        "seed": 20261111,
+        "source_model": "Qwen/Qwen3.8-27B",
+        "source_revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+        "tensor_bytes": 63615616,
+        "tensor_shapes": {
+          "lm_head.weight": [
+            248320,
+            32
+          ],
+          "model.embed_tokens.weight": [
+            248320,
+            32
+          ],
+          "model.layers.0.input_layernorm.weight": [
+            32
+          ],
+          "model.layers.0.mlp.down_proj.weight": [
+            32,
+            64
+          ],
+          "model.layers.0.mlp.gate_proj.weight": [
+            64,
+            32
+          ],
+          "model.layers.0.mlp.up_proj.weight": [
+            64,
+            32
+          ],
+          "model.layers.0.post_attention_layernorm.weight": [
+            32
+          ],
+          "model.layers.0.self_attn.k_norm.weight": [
+            32
+          ],
+          "model.layers.0.self_attn.k_proj.weight": [
+            32,
+            32
+          ],
+          "model.layers.0.self_attn.o_proj.weight": [
+            32,
+            32
+          ],
+          "model.layers.0.self_attn.q_norm.weight": [
+            32
+          ],
+          "model.layers.0.self_attn.q_proj.weight": [
+            64,
+            32
+          ],
+          "model.layers.0.self_attn.v_proj.weight": [
+            32,
+            32
+          ],
+          "model.norm.weight": [
+            32
+          ]
+        },
+        "torch_version": "2.13.0",
+        "vllm_commit": "5df63a7203cdb9328d824a27b682e77c7b9928be",
+        "weights_file_bytes": 63617096,
+        "weights_sha256": "160210b9333bd9c516c3d3828fcdb20f95889cf5b583260d53b722072f12a50c"
+      },
+      "positive_requests": 17,
+      "negative_requests": 8,
+      "recovery_requests": 2,
+      "full_mask_comparisons": 848
+    },
+    {
+      "threads": 8,
+      "report": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/multithreading/e2e/threads-8/report.json",
+      "report_sha256": "3191d295bd967f6aebda6d65e29683e6a5511377c7d41d6592aa62620ec9b9e0",
+      "services": [
+        {
+          "profile": "P4",
+          "log": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/multithreading/e2e/threads-8/logs/P4-minimal.log",
+          "log_sha256": "265a77083dac87174964883327c6c914c93daea2b63bded9f3f6adc6c7bc6fcc",
+          "actual_compiler_configurations": [
+            [
+              "8",
+              "0a690c67-7fc8-4de4-968f-5942b95677ae"
+            ]
+          ],
+          "actual_library_load_records": [
+            "dyld[55808]: <97E5810B-979A-3949-AD9F-4E380420F635> /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+            "dyld[55815]: <97E5810B-979A-3949-AD9F-4E380420F635> /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+            "dyld[55821]: <97E5810B-979A-3949-AD9F-4E380420F635> /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib"
+          ],
+          "actual_library_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+          "actual_library_sha256": "17f08c26b1014b593780f1788dd3aea8bdf3461218430b8c671d53e161a37329"
+        },
+        {
+          "profile": "P6",
+          "log": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/multithreading/e2e/threads-8/logs/P6-minimal.log",
+          "log_sha256": "dc971eabc0b1a69735d6113e9ba5d2e9bc632b53c26fc28b7012e2b409c03c98",
+          "actual_compiler_configurations": [
+            [
+              "8",
+              "29d6714e-a410-4c36-9a6b-723fb1b4ec2f"
+            ]
+          ],
+          "actual_library_load_records": [
+            "dyld[55867]: <97E5810B-979A-3949-AD9F-4E380420F635> /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+            "dyld[55871]: <97E5810B-979A-3949-AD9F-4E380420F635> /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+            "dyld[55876]: <97E5810B-979A-3949-AD9F-4E380420F635> /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib"
+          ],
+          "actual_library_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+          "actual_library_sha256": "17f08c26b1014b593780f1788dd3aea8bdf3461218430b8c671d53e161a37329"
+        }
+      ],
+      "engine": {
+        "vllm": {
+          "commit": "5df63a7203cdb9328d824a27b682e77c7b9928be",
+          "checkout": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/vllm",
+          "source_sha256": {
+            "vllm/sampling_params.py": "96734ca72aea04361525df8c00ab8fb9457d6f23808636a18d0d7dbed557627b",
+            "vllm/utils/cpu_triton_utils.py": "c4acb37217c2a111eb892c9f82040052d2dac0c6416cb5e362f9879689302627",
+            "vllm/v1/structured_output/backend_types.py": "53be5c94cf8ae9504f5b5d8ab38864ee6c2f6bc0e63d01821ff700d08762ee91",
+            "vllm/v1/structured_output/backend_xgrammar.py": "c702832ff1b6de3d8696e7552ab9dbfe1370e92cfe4a8e5e0bf6b7a7f6fe79c8",
+            "vllm/v1/structured_output/request.py": "e80d296900675bae20e9e1bc35eb3480528f6ad223f7e62463e1259af717d81f"
+          }
+        },
+        "xgrammar": {
+          "commit": "97787376faee5ed8466cfad57c99855e4ce2f6aa",
+          "checkout": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar",
+          "source_sha256": {
+            "cpp/byte_compilation_plan.cc": "0324d0e5abd9cb9730d41e639e11c37447865db30856e72defdb9a511e9ad591",
+            "cpp/byte_compilation_plan.h": "bbee10d9f7a697697a440c2edc886aa6b851e1d2fc8fe86cf802b5cc95218905",
+            "cpp/grammar_compiler.cc": "274cdccfb5755356b74e252504e5cca00058dcfd57a6f11303f62510fd2a4fbb",
+            "cpp/tvm_ffi/tvm_ffi.cc": "c0f61f27ebe5359c85f2432a1a2f77ecfd2a23cf6d15d542e0883e8b3f582c80",
+            "include/xgrammar/compiler.h": "c8109daac6638c526a020e974143acd320ed91718045c635a260ca7c459c160d",
+            "python/xgrammar/compiler.py": "8df8c177aa5f7fa9e4d1d79477a147097d9e047018abfc353115be8b1ee66b34"
+          }
+        },
+        "versions": {
+          "vllm": "0.32.0+cpu",
+          "xgrammar": "0.2.9.dev0+g97787376f.d20261111",
+          "torch": "2.13.0",
+          "transformers": "5.19.0",
+          "tokenizers": "0.23.2"
+        }
+      },
+      "model": {
+        "added_token_count": 33,
+        "control_ids": {
+          "generation_bos": [
+            248044
+          ],
+          "generation_eos": [
+            248046,
+            248044
+          ],
+          "generation_pad": [
+            248044
+          ],
+          "model_eos": [
+            248044
+          ],
+          "tokenizer_eos": [
+            248046
+          ]
+        },
+        "dtype": "float32",
+        "files_sha256": {
+          "config.json": "bc773d938399b439fdb27851ed47390b54db01b6881480b17dcd6a57f344169c",
+          "generation_config.json": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e",
+          "model.safetensors": "160210b9333bd9c516c3d3828fcdb20f95889cf5b583260d53b722072f12a50c",
+          "tokenizer.json": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+          "tokenizer_config.json": "b11349aafa7cdc6a320767cf7ceb29ed82f7eda5d65e8e0819e76f0ce947bf27"
+        },
+        "format": "qwen-full-vocab-random-attention-v1",
+        "model_vocab_size": 248320,
+        "not_validated_by_build": [
+          "vLLM loading or inference",
+          "model quality",
+          "27B trained weights",
+          "hybrid linear-attention layers",
+          "vision",
+          "MTP",
+          "910B3"
+        ],
+        "ordinary_token_count": 248044,
+        "parameter_count": 15903904,
+        "purpose": "random full-vocabulary Qwen full-attention subpath test only",
+        "safetensors_version": "0.8.0",
+        "seed": 20261111,
+        "source_model": "Qwen/Qwen3.8-27B",
+        "source_revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+        "tensor_bytes": 63615616,
+        "tensor_shapes": {
+          "lm_head.weight": [
+            248320,
+            32
+          ],
+          "model.embed_tokens.weight": [
+            248320,
+            32
+          ],
+          "model.layers.0.input_layernorm.weight": [
+            32
+          ],
+          "model.layers.0.mlp.down_proj.weight": [
+            32,
+            64
+          ],
+          "model.layers.0.mlp.gate_proj.weight": [
+            64,
+            32
+          ],
+          "model.layers.0.mlp.up_proj.weight": [
+            64,
+            32
+          ],
+          "model.layers.0.post_attention_layernorm.weight": [
+            32
+          ],
+          "model.layers.0.self_attn.k_norm.weight": [
+            32
+          ],
+          "model.layers.0.self_attn.k_proj.weight": [
+            32,
+            32
+          ],
+          "model.layers.0.self_attn.o_proj.weight": [
+            32,
+            32
+          ],
+          "model.layers.0.self_attn.q_norm.weight": [
+            32
+          ],
+          "model.layers.0.self_attn.q_proj.weight": [
+            64,
+            32
+          ],
+          "model.layers.0.self_attn.v_proj.weight": [
+            32,
+            32
+          ],
+          "model.norm.weight": [
+            32
+          ]
+        },
+        "torch_version": "2.13.0",
+        "vllm_commit": "5df63a7203cdb9328d824a27b682e77c7b9928be",
+        "weights_file_bytes": 63617096,
+        "weights_sha256": "160210b9333bd9c516c3d3828fcdb20f95889cf5b583260d53b722072f12a50c"
+      },
+      "positive_requests": 17,
+      "negative_requests": 8,
+      "recovery_requests": 2,
+      "full_mask_comparisons": 848
+    }
+  ],
+  "cross_thread_comparisons": [
+    {
+      "profile": "P4",
+      "fixture": "F05",
+      "grammar_request": "first",
+      "complete_token_ids_restored_text_finish_and_outcome_equal": true
+    },
+    {
+      "profile": "P4",
+      "fixture": "F05",
+      "grammar_request": "repeated",
+      "complete_token_ids_restored_text_finish_and_outcome_equal": true
+    },
+    {
+      "profile": "P4",
+      "fixture": "F07",
+      "grammar_request": "first",
+      "complete_token_ids_restored_text_finish_and_outcome_equal": true
+    },
+    {
+      "profile": "P4",
+      "fixture": "F07",
+      "grammar_request": "repeated",
+      "complete_token_ids_restored_text_finish_and_outcome_equal": true
+    },
+    {
+      "profile": "P4",
+      "fixture": "F11",
+      "grammar_request": "first",
+      "complete_token_ids_restored_text_finish_and_outcome_equal": true
+    },
+    {
+      "profile": "P4",
+      "fixture": "F11",
+      "grammar_request": "repeated",
+      "complete_token_ids_restored_text_finish_and_outcome_equal": true
+    },
+    {
+      "profile": "P4",
+      "fixture": "F12",
+      "grammar_request": "first",
+      "complete_token_ids_restored_text_finish_and_outcome_equal": true
+    },
+    {
+      "profile": "P4",
+      "fixture": "F12",
+      "grammar_request": "repeated",
+      "complete_token_ids_restored_text_finish_and_outcome_equal": true
+    },
+    {
+      "profile": "P4",
+      "fixture": "F07",
+      "grammar_request": "repeated_nonstream",
+      "complete_token_ids_restored_text_finish_and_outcome_equal": true
+    },
+    {
+      "profile": "P6",
+      "fixture": "F05",
+      "grammar_request": "first",
+      "complete_token_ids_restored_text_finish_and_outcome_equal": true
+    },
+    {
+      "profile": "P6",
+      "fixture": "F05",
+      "grammar_request": "repeated",
+      "complete_token_ids_restored_text_finish_and_outcome_equal": true
+    },
+    {
+      "profile": "P6",
+      "fixture": "F07",
+      "grammar_request": "first",
+      "complete_token_ids_restored_text_finish_and_outcome_equal": true
+    },
+    {
+      "profile": "P6",
+      "fixture": "F07",
+      "grammar_request": "repeated",
+      "complete_token_ids_restored_text_finish_and_outcome_equal": true
+    },
+    {
+      "profile": "P6",
+      "fixture": "F11",
+      "grammar_request": "first",
+      "complete_token_ids_restored_text_finish_and_outcome_equal": true
+    },
+    {
+      "profile": "P6",
+      "fixture": "F11",
+      "grammar_request": "repeated",
+      "complete_token_ids_restored_text_finish_and_outcome_equal": true
+    },
+    {
+      "profile": "P6",
+      "fixture": "F12",
+      "grammar_request": "first",
+      "complete_token_ids_restored_text_finish_and_outcome_equal": true
+    },
+    {
+      "profile": "P6",
+      "fixture": "F12",
+      "grammar_request": "repeated",
+      "complete_token_ids_restored_text_finish_and_outcome_equal": true
+    }
+  ],
+  "positive_requests": 34,
+  "negative_requests": 16,
+  "recovery_requests": 4,
+  "full_mask_comparisons": 1696
+}

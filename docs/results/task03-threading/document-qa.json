@@ -1,0 +1,81 @@
+{
+  "docx": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/output/混淆字节约束解码_方案3_T03多线程编译实现与验证增补.docx",
+  "docx_sha256": "c567bffd93a718190608302eae6402da516fa74bc8f578f42277cdaf43d76963",
+  "repo_copy": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/reports/混淆字节约束解码_方案3_T03多线程编译实现与验证增补.docx",
+  "repo_copy_identical": true,
+  "page_count": 9,
+  "viewed_final_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "final_render": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_multithreading/render-approved",
+  "page_pngs": [
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_multithreading/render-approved/page-1.png",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_multithreading/render-approved/page-2.png",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_multithreading/render-approved/page-3.png",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_multithreading/render-approved/page-4.png",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_multithreading/render-approved/page-5.png",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_multithreading/render-approved/page-6.png",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_multithreading/render-approved/page-7.png",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_multithreading/render-approved/page-8.png",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_multithreading/render-approved/page-9.png"
+  ],
+  "marker_invocations": 1,
+  "known_layout_defects": [],
+  "reference_unchanged": true,
+  "reference_sha256": "ece1fd0690bd2c227190413d5ef1279e66225ee7c5fce8f702ac41f73e0b8ca7",
+  "package_changed_parts": [
+    "docProps/core.xml",
+    "word/document.xml",
+    "word/header1.xml",
+    "word/footer1.xml"
+  ],
+  "package_preserve_only_parts_unchanged": true,
+  "page_geometry_preserved": true,
+  "render_environment": {
+    "fontconfig_file": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_multithreading/fonts.conf",
+    "python": "bundled primary runtime",
+    "renderer": "bundled documents render_docx.py"
+  },
+  "prior_iteration_issues": [
+    "Initial renderer could not display CJK; configured existing project Noto font directory without changing DOCX fonts.",
+    "Moved serial preparation timing to runtime page, avoiding sparse overflow page; final has8 pages."
+  ],
+  "content_checks": [
+    "128 unique methods =127 regression +1 new defect method; native4 not double-counted",
+    "34 positive=26 schema success+8 valid prefix truncated;16negative;4recovery;4warmup separate",
+    "1176 compile full masks separate from1696 actual E2E masks",
+    "p95 warm is5 batch means, not individual call tail",
+    "4thread slightly faster than8 but5trials not enough to claim optimum",
+    "artifactcanonical1 independent of actualruntimeN,old artifacts preserved",
+    "nativecacheFalse,per-instancecompilelock,T04notstarted"
+  ],
+  "revision_date": "2026-11-12",
+  "revision_status": "APPROVED_PENDING_COMMIT",
+  "marker_invocations_this_edit": 1,
+  "prior_docx_sha256": "062f493bf1100391516ece37faefe78c8f076e5a0458c17b1151ccd89ab570aa",
+  "revision_content_checks": [
+    "Native multithreading already exists; C++ delta only 3 custom gates and trace publish lock",
+    "header/Python API changes comment-only; Plan indexing/privateMatcher previously existed",
+    "4 cases x2 profiles x2 thread counts=16;400x12 andValidateAndIndex500x4",
+    "4 HTTP recovery requests same-service previous compiled handles may hit cache;no repair or newGrammarcoldcompile claim",
+    "Native worker failure and healthy cold rebuild are separate unit evidence",
+    "User approved V2;stage commit hash deferred toCHECKPOINTS"
+  ],
+  "bundled_soffice": "/Users/chuwenjie/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/override/soffice",
+  "used_user_desktop_libreoffice": false,
+  "root_additional_visual_review": {
+    "pages": [
+      2,
+      8
+    ],
+    "result": "PASS"
+  }
+}

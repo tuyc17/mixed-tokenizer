@@ -1,0 +1,112 @@
+diff --git a/cpp/grammar_compiler.cc b/cpp/grammar_compiler.cc
+--- a/cpp/grammar_compiler.cc
++++ b/cpp/grammar_compiler.cc
+@@ -1221,12 +1221,16 @@
+         traces ? &trace : nullptr
+     );
+     auto cur_adaptive_token_mask_cache = grammar_matcher.GetAdaptiveTokenMask(is_root_rule);
+-    if (traces) traces->push_back(std::move(trace));
+     if (max_threads_ > 1) {
+       std::lock_guard<std::mutex> lock(adaptive_token_mask_cache_mutex.value());
+       compiled_grammar_impl->adaptive_token_mask_cache[state] = cur_adaptive_token_mask_cache;
++      // Each worker owns its trace while computing. Publish it under the same
++      // lock as the cache entry: sorting after Join cannot repair a concurrent
++      // vector::push_back race. Production builds pass traces=nullptr.
++      if (traces) traces->push_back(std::move(trace));
+     } else {
+       compiled_grammar_impl->adaptive_token_mask_cache[state] = cur_adaptive_token_mask_cache;
++      if (traces) traces->push_back(std::move(trace));
+     }
+   };
+ 
+@@ -1271,8 +1275,10 @@
+ std::string GrammarCompilerSub::PrepareByteGrammar(
+     const Grammar& grammar, int64_t max_observer_nodes
+ ) {
+-  XGRAMMAR_CHECK(max_threads_ == 1 && !rule_level_cache_.has_value())
+-      << "mixed byte compilation requires max_threads=1 and cache_enabled=False";
++  XGRAMMAR_CHECK(max_threads_ >= 1 && max_threads_ <= 8 && !rule_level_cache_.has_value())
++      << "mixed byte compilation requires max_threads in [1, 8] and cache_enabled=False";
++  // Thread count is a resource setting for later per-state cache construction.
++  // Preparation stays sequential and exports exactly the same immutable plan.
+   Grammar optimized = GrammarOptimizer::Apply(grammar);
+   auto plan = BuildByteCompilationPlan(optimized, tokenizer_info_, max_observer_nodes);
+   picojson::object result;
+@@ -1284,9 +1290,11 @@
+ CompiledGrammar GrammarCompilerSub::CompileOptimizedByteGrammar(
+     const Grammar& grammar, const std::string& plan_json
+ ) {
+-  XGRAMMAR_CHECK(max_threads_ == 1 && !rule_level_cache_.has_value())
+-      << "mixed byte compilation requires max_threads=1 and cache_enabled=False";
++  XGRAMMAR_CHECK(max_threads_ >= 1 && max_threads_ <= 8 && !rule_level_cache_.has_value())
++      << "mixed byte compilation requires max_threads in [1, 8] and cache_enabled=False";
+   auto plan = ByteCompilationPlan::DeserializeJSON(plan_json);
++  // Complete all derived indexes before workers receive the const shared plan.
++  // Worker matchers and scratch vectors remain private to each state task.
+   plan->ValidateAndIndex(grammar, tokenizer_info_);
+   return MultiThreadCompileGrammar(grammar, std::move(plan));
+ }
+@@ -1294,8 +1302,8 @@
+ std::string GrammarCompilerSub::InspectCompilation(
+     const Grammar& grammar, const std::string& plan_json
+ ) {
+-  XGRAMMAR_CHECK(max_threads_ == 1 && !rule_level_cache_.has_value())
+-      << "compiler diagnostics require max_threads=1 and cache_enabled=False";
++  XGRAMMAR_CHECK(max_threads_ >= 1 && max_threads_ <= 8 && !rule_level_cache_.has_value())
++      << "compiler diagnostics require max_threads in [1, 8] and cache_enabled=False";
+   std::shared_ptr<ByteCompilationPlan> plan;
+   if (!plan_json.empty()) {
+     plan = ByteCompilationPlan::DeserializeJSON(plan_json);
+diff --git a/include/xgrammar/compiler.h b/include/xgrammar/compiler.h
+--- a/include/xgrammar/compiler.h
++++ b/include/xgrammar/compiler.h
+@@ -109,13 +109,14 @@
+   CompiledGrammar CompileRegex(const std::string& regex);
+ 
+   /*! \brief Trusted scheme-3 export: optimized Grammar and native observations.
+-   * No token mask/cache is transported. Requires cache disabled and one thread.
++   * No token mask/cache is transported. Requires cache disabled and max_threads in [1, 8].
++   * Export stays sequential; max_threads controls only later per-state cache construction.
+    */
+   std::string PrepareByteGrammar(const Grammar& grammar, int64_t max_observer_nodes = 2000000);
+ 
+   /*! \brief Rebuild caches directly from a validated byte-translated optimized Grammar.
+    * The plan has reference indices/intervals and mapped helper observers, no inverse map.
+-   * Ordinary compile APIs are unchanged.
++   * Requires cache disabled and max_threads in [1, 8]. Ordinary compile APIs are unchanged.
+    */
+   CompiledGrammar CompileOptimizedByteGrammar(const Grammar& grammar, const std::string& plan_json);
+ 
+diff --git a/python/xgrammar/compiler.py b/python/xgrammar/compiler.py
+--- a/python/xgrammar/compiler.py
++++ b/python/xgrammar/compiler.py
+@@ -376,7 +376,8 @@
+ 
+         This trusted preprocessing creates no final mask cache. The caller translates
+         byte fields and binds the result to an immutable model/profile. Cache must be
+-        disabled, and max_threads must be one for this version-bound prototype ABI.
++        disabled, and max_threads must be in [1, 8]. Preparation itself stays
++        sequential; the thread setting does not change its serialized output.
+         """
+         if not isinstance(grammar, Grammar):
+             raise TypeError("prepare_byte_grammar requires a Grammar object")
+@@ -389,6 +390,9 @@
+ 
+         Sidecars supply reference intervals, the permuted ASCII predicate and finite
+         native lookahead observations; they are not precomputed final token masks.
++        With cache disabled and max_threads in [1, 8], state tasks may run in
++        parallel over the same immutable inputs. The returned cache is complete;
++        worker exceptions are propagated before a result can be returned.
+         """
+         if not isinstance(grammar, Grammar) or not isinstance(plan_json, str):
+             raise TypeError("expected a Grammar and byte-plan JSON string")
+@@ -401,6 +405,9 @@
+ 
+         None selects native optimization and cache construction. A plan selects the
+         optimized byte entry. Production compile calls collect no diagnostic trace.
++        This diagnostic entry requires cache disabled and max_threads in [1, 8].
++        Traces are published safely and sorted by rule/state after all workers join,
++        so thread completion order is not part of the comparison contract.
+         """
+         if not isinstance(grammar, Grammar) or (
+             plan_json is not None and not isinstance(plan_json, str)

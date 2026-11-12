@@ -12,6 +12,7 @@ signature; artifact publication remains a trusted deployment operation.
 from __future__ import annotations
 
 import hmac
+import logging
 import os
 import stat
 import threading
@@ -90,8 +91,11 @@ _PLAN_KEYS = {
 _MAX_OBSERVER_NODES = 10_000_000
 _MAX_CONTEXTS = 8
 _DEBUG_ENV = "MIXED_GRAMMAR_DEBUG_VALIDATION"
+_THREADS_ENV = "MIXED_GRAMMAR_MAX_THREADS"
+_THREAD_COUNTS = {str(count): count for count in range(1, 9)}
 _REGISTRY_ATTRIBUTE = "_mixed_grammar_registry"
 _REGISTRY_CREATION_LOCK = threading.Lock()
+logger = logging.getLogger("vllm.mixed_grammar")
 
 
 def _reset_registry_creation_lock() -> None:
@@ -278,7 +282,7 @@ def _load_profile(tokenizer: Any, *, debug_validation: bool = True) -> _Profile:
         or options["cache_enabled"] is not False
     ):
         raise ValueError(
-            "mixed grammar requires one compiler thread and native cache disabled"
+            "artifact requires canonical single-thread preparation and native cache disabled"
         )
     if options != COMPILE_OPTIONS:
         raise ValueError("unsupported compile options")
@@ -539,6 +543,20 @@ def _debug_validation_enabled() -> bool:
     return value == "1"
 
 
+def _compiler_max_threads() -> int:
+    """Read a bounded resource setting, independent of artifact identity.
+
+    Eight matches the native compiler default. A fixed service may select a
+    smaller budget, including one for a reference run. No request field can
+    override the budget, and native cross-rule caching remains disabled.
+    """
+    value = os.environ.get(_THREADS_ENV, "8")
+    try:
+        return _THREAD_COUNTS[value]
+    except KeyError:
+        raise ValueError(f"{_THREADS_ENV} must be an integer from 1 through 8") from None
+
+
 @dataclass(frozen=True)
 class _GrammarSnapshot:
     """Immutable input bytes; never publish mutable JSON dictionaries."""
@@ -562,6 +580,7 @@ class _ArtifactRegistry:
     def __init__(self, tokenizer: Any) -> None:
         self._process_id = os.getpid()
         self.debug_validation = _debug_validation_enabled()
+        self.max_threads = _compiler_max_threads()
         self._mixed = _mixed_tokenizer(tokenizer)
         self._deployment_directory = str(
             getattr(tokenizer, "deployment_directory", None)
@@ -604,6 +623,8 @@ class _ArtifactRegistry:
             raise ValueError("active grammar directory changed; create a new service")
         if _debug_validation_enabled() != self.debug_validation:
             raise ValueError("validation mode changed; create a new service")
+        if _compiler_max_threads() != self.max_threads:
+            raise ValueError("compiler thread budget changed; create a new service")
 
     def snapshot(self, tokenizer: Any, handle: str) -> _GrammarSnapshot:
         _handle_checksum(handle)
@@ -685,8 +706,9 @@ class MixedGrammarCompiler:
     """Reuse immutable compiled inputs; request-local Matcher stays in vLLM.
 
     A default cache hit performs only constant-size identity/handle checks and
-    an LRU lookup. The lock still serializes builds: multi-schema parallelism
-    and native compiler threading are outside this optimization.
+    an LRU lookup. The lock still serializes builds for different schemas.
+    Within one build the native compiler can distribute
+    independent state-cache calculations over its fixed worker budget.
     """
 
     def __init__(self, tokenizer: Any, vocab_size: int) -> None:
@@ -695,6 +717,7 @@ class MixedGrammarCompiler:
         self._tokenizer = tokenizer
         self._registry = _artifact_registry(tokenizer)
         self._profile = self._registry.profile
+        self._max_threads = self._registry.max_threads
         require_int(vocab_size, "engine vocabulary width", 1 << 24)
         if vocab_size != self._profile.vocab_size:
             raise ValueError("engine vocabulary width differs from grammar profile")
@@ -706,9 +729,26 @@ class MixedGrammarCompiler:
         self._tokenizer_info = xgr.TokenizerInfo.deserialize_json(
             self._profile.tokenizer_info_json
         )
-        self._compiler = xgr.GrammarCompiler(self._tokenizer_info, **COMPILE_OPTIONS)
+        # Serialized COMPILE_OPTIONS describe canonical preparation. Reusing
+        # its max_threads here would silently disable this runtime resource
+        # setting; changing the artifact itself would invalidate old handles.
+        self._compiler = xgr.GrammarCompiler(
+            self._tokenizer_info, max_threads=self._max_threads, cache_enabled=False
+        )
         self._contexts: OrderedDict[str, _CompiledContext] = OrderedDict()
         self._lock = threading.Lock()
+        # Startup evidence contains only configuration/identity, never schema
+        # or token bytes. It verifies the actual engine setting in E2E runs.
+        logger.info(
+            "Initialized mixed Grammar compiler max_threads=%d cache_enabled=False profile=%s",
+            self._max_threads,
+            self._profile.profile_id,
+        )
+
+    @property
+    def max_threads(self) -> int:
+        """The immutable worker budget used by this native compiler instance."""
+        return self._max_threads
 
     def compile_handle(self, handle: str) -> xgrammar.CompiledGrammar:
         _handle_checksum(handle)

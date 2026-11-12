@@ -1,0 +1,15 @@
+test_four_compilation_hooks_and_thresholds (test_task03_threading.ThreadingEquivalenceTests.test_four_compilation_hooks_and_thresholds) ... /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/matcher.py:262: DeprecationWarning: max_rollback_tokens is deprecated. You don't need to set it and it's always unlimited (-1).
+  warnings.warn(
+ok
+test_full_target_vocabulary_cache_and_matcher_lifecycle (test_task03_threading.ThreadingEquivalenceTests.test_full_target_vocabulary_cache_and_matcher_lifecycle) ... ok
+test_generated_general_fsm_languages (test_task03_threading.ThreadingEquivalenceTests.test_generated_general_fsm_languages) ... ok
+test_known_native_defects_remain_diagnostic_at_every_thread_count (test_task03_threading.ThreadingEquivalenceTests.test_known_native_defects_remain_diagnostic_at_every_thread_count) ... [21:34:16] /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/json_schema_converter.cc:1161: Warning: pattern combined with minLength/maxLength is not supported; ignoring minLength/maxLength
+/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/.venv-t03/lib/python3.12/site-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+ok
+test_runtime_resource_configuration_preserves_canonical_artifacts (test_task03_threading.ThreadingEquivalenceTests.test_runtime_resource_configuration_preserves_canonical_artifacts) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 20.409s
+
+OK

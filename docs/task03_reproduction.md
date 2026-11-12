@@ -6,6 +6,8 @@
 
 T03 校验优化增补默认使用已加载制品的不可变快照。`MIXED_GRAMMAR_DEBUG_VALIDATION=1` 用于 Demo 排错，恢复每次重新读盘和额外深层检查；未设置或为 `0` 时关闭。开关和制品目录在 tokenizer 首次加载时冻结，运行中不能更改。默认已加载文件的磁盘修改不会替换内存快照；更新 Grammar 使用新内容摘要句柄，更新 profile 需启动新服务。详细测试和性能复现见 [校验优化增补](task03_validation_optimization.md)。
 
+当前多线程增补使用 `MIXED_GRAMMAR_MAX_THREADS=8`（默认值），可在启动前设置为 1–8；值在首次加载 registry 时冻结。旧 profile 与句柄中的 `max_threads=1` 是准备参考合同，不需要重新导出；在线编译器采用服务资源参数。修改线程数需重启新服务，不能通过请求覆盖。原生 `cache_enabled=False` 不变。单 Grammar 多线程、旧制品对照、worker 异常恢复及性能复现见 [多线程编译增补](task03_multithreading.md)。
+
 ## 1. 固定源码与独立环境
 
 | 依赖 | 固定依据 |
@@ -41,6 +43,15 @@ git -C "$XGRAMMAR_SRC" apply --check "$DEMO_ROOT/patches/xgrammar-0.2.8-scheme3-
 git -C "$XGRAMMAR_SRC" apply "$DEMO_ROOT/patches/xgrammar-0.2.8-scheme3-byte-grammar.patch"
 ```
 
+已应用 V1 XGrammar 补丁的环境，不要重复应用以上累计补丁。使用本轮三文件增量，然后按下文重新构建库：
+
+```sh
+git -C "$XGRAMMAR_SRC" apply --check "$DEMO_ROOT/patches/xgrammar-0.2.8-scheme3-threads.patch"
+git -C "$XGRAMMAR_SRC" apply "$DEMO_ROOT/patches/xgrammar-0.2.8-scheme3-threads.patch"
+```
+
+增量 SHA256 为 `2daa694a7e6a4728d365ca298efbf54c4d26633fe96cdbf9c03224f70465712f`；只适用于已确认 V1 补丁。累计和增量二选一，不是依次应用。
+
 CPU 历史补丁保持独立，仅完整复现本机 CPU E2E 时应用：
 
 ```sh
@@ -48,7 +59,7 @@ git -C "$VLLM_SRC" apply --check "$DEMO_ROOT/patches/vllm-0.32.0-cpu-slot-mappin
 git -C "$VLLM_SRC" apply "$DEMO_ROOT/patches/vllm-0.32.0-cpu-slot-mapping.patch"
 ```
 
-XGrammar 补丁 SHA 为 `c85119a80fbbd61974b06f5927174ae93502c1452553ae76129a2723236e7a51`，清单位于同目录 `.manifest.json`。补丁作用和六个文件见 [补丁说明](task03_xgrammar_patch.md)。校验补丁后安装：
+XGrammar 补丁 SHA 为 `b849c2dadffb654eaaf581df9ac8e484f236fc8b63dd73d39d25b7856811ca71`，清单位于同目录 `.manifest.json`。补丁作用和六个文件见 [补丁说明](task03_xgrammar_patch.md)。校验补丁后安装：
 
 ```sh
 uv pip install --python "$T03_PY" \

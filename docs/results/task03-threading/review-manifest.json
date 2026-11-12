@@ -1,0 +1,106 @@
+{
+  "phase": "T03-V2",
+  "status": "APPROVED_PENDING_COMMIT",
+  "branch": "demo/scheme3",
+  "approved_baseline_commit": "05cb99a44d89eebbd1a18a6e9b5007cb2cc78ea5",
+  "approved_baseline_tag": "demo-t03-validation",
+  "current_changes_committed": false,
+  "pushed": false,
+  "native_cross_rule_cache_enabled": false,
+  "t04_started": false,
+  "unit_tests": {
+    "unique_methods_passed": 128,
+    "full_discovery_methods": 127,
+    "full_discovery_seconds": 158.188,
+    "final_thread_matrix_methods": 5,
+    "final_thread_matrix_seconds": 20.409,
+    "methods_overlapping_full_discovery": 4,
+    "notes": "Full discovery loaded the prior four-method matrix. The final five-method matrix adds known-native-defect regression and rechecks all four existing methods, including repeated diagnostics and reliable report status; count unique methods only."
+  },
+  "e2e": {
+    "positive_requests": 34,
+    "negative_requests": 16,
+    "recovery_requests": 4,
+    "full_mask_comparisons": 1696
+  },
+  "e2e_outcomes": {
+    "schema_success": 26,
+    "valid_prefix_truncated": 8,
+    "cross_thread_complete_output_pairs": 17
+  },
+  "benchmark": {
+    "trials": 5,
+    "cold_configurations": 24,
+    "warm_configurations": 16,
+    "warm_calls": 80000,
+    "warm_metric": "Five batches of 1000 calls; p95 refers to batch-average latency, not individual calls.",
+    "target_hardware_performance_claim": false
+  },
+  "source_sha256": {
+    "src/mixed_tokenizer/grammar_ir.py": "b9872f73d26b7c41035d04e697d5020da2379c82178618e72908daff81a1e209",
+    "src/mixed_tokenizer/grammar_runtime.py": "fa95d5bcc550c3f59421b52b068716b32119950d124ebbe44829044b57bc8500",
+    "tests/test_task03_thread_native.py": "5bb46b0c5603146b073899cf49e95d5be155319692576729189ae6139216553f",
+    "tests/test_task03_threading.py": "9c8a5cd3b0601716ed9911f5e2674c52c2b7229c6ec4e5860587eadbf8381522",
+    "scripts/benchmark_task03_threads.py": "db0242d48b4a558397f1eb37e73927af744a5a068981c526fc448839a8174be8",
+    "scripts/run_task03_thread_e2e.py": "1e23a4716c15292e1a11ab3a4a42b3d5cd61e5668cd08264bcc54f16ef6a5b40"
+  },
+  "patch_sha256": {
+    "patches/xgrammar-0.2.8-scheme3-byte-grammar.patch": "b849c2dadffb654eaaf581df9ac8e484f236fc8b63dd73d39d25b7856811ca71",
+    "patches/xgrammar-0.2.8-scheme3-byte-grammar.manifest.json": "1fa56edf918512ede14d5d54fd4717c20dff215cd16c724db20f187ccb130a2e",
+    "patches/xgrammar-0.2.8-scheme3-threads.patch": "2daa694a7e6a4728d365ca298efbf54c4d26633fe96cdbf9c03224f70465712f",
+    "patches/xgrammar-0.2.8-scheme3-threads.manifest.json": "5baafcc1263b36c99b8987ca2b136e5e0d36cab8dd2428b2b2a80650adc11fb3"
+  },
+  "evidence_sha256": {
+    "benchmark-console.log": "74cd151f776edc1849314a5ac605e92d6903ffed1c2824afb3b6aa335dbf3b89",
+    "benchmark.json": "12a492b57d876979e014ce48a78012356296d076f766277838395278fa7bb80f",
+    "coding_agent_16_files_16_checks.source.json": "e22ed291e4be8f2e074f0a67a5e2e55d5ba0aa2f933d68405f40119023138ee9",
+    "document-qa.json": "6c64aef310f95ea1cbaa4aea1a4e6add87fc20e758c36286ea09babace27badb",
+    "e2e/console.log": "8323394cbabc97ac7a311c2a8caf6d0bb63e761c9a7216290eed0ad49c5e2148",
+    "e2e/history-loader-parser-rejected/summary.json": "936435545ad060ce5154f34ea65370e0aa72585fa50331f6453ffaf52229d526",
+    "e2e/history-loader-parser-rejected/threads-1-engine-report.json": "69537153086619d239849e75afa58a18f007e3264f2f6312507692d0e3021f79",
+    "e2e/summary.json": "5a15aab5459126a1d7cdb1f25c5617a1a9159f8c04377eda2f336bf1d01bd03b",
+    "e2e/threads-1/driver.log": "9d076d3e152c84a9b6826af3c314a4e53b14aac9bcb729bf622ac06ccc477355",
+    "e2e/threads-1/logs/P4-minimal.log": "b1e545fbe28e53ca4ed13239a0b92c3f5425a07ecb5f7736320e96088940c68b",
+    "e2e/threads-1/logs/P6-minimal.log": "ff29c61501ab3ad0d07498536449a1aef18949b0472ee52490ee9d8e670568ac",
+    "e2e/threads-1/report.json": "2481479c08f3918198d99dfea6c092b7f6cb81f72312e17aef03ad6dec470fdf",
+    "e2e/threads-8/driver.log": "584e724b697babdde30e72575b05d40df4aba2d286346a5513fd61520d67eb11",
+    "e2e/threads-8/logs/P4-minimal.log": "265a77083dac87174964883327c6c914c93daea2b63bded9f3f6adc6c7bc6fcc",
+    "e2e/threads-8/logs/P6-minimal.log": "dc971eabc0b1a69735d6113e9ba5d2e9bc632b53c26fc28b7012e2b409c03c98",
+    "e2e/threads-8/report.json": "3191d295bd967f6aebda6d65e29683e6a5511377c7d41d6592aa62620ec9b9e0",
+    "legacy-equivalence.json": "af2f36cec90dd775e7bfc57d7f55d0ef698e3f87b4ea3ef3815e1e55a9fa60e6",
+    "native-build.json": "d44a8d61d5a66f1ea79e4524e6637343c73b743d48c4094247b76d48b7c0f448",
+    "native-entry-tests.log": "1bdb8d22b3d462900d5f67343756ebe6283bd56d898dae358e71fd7e2fb7634a",
+    "patch-verification/git-apply.json": "911bf703f5c6c58d166863ddd496e5e423d8c74b370f96eadd05278f213edb9a",
+    "patch-verification/result.json": "77e49d02b3def1607ac81c56490ad2243be3a1a63e3407aa460f801cf5256edd",
+    "quality-checks.json": "7230ff74178c55da52b0043fef548568c5638cb545d559ed6deec3e8ede310fa",
+    "regression-unit.log": "6bf32ab3c9a4a3e17c57e99e3e763169743973bc451c099096e168f3d38e2a42",
+    "small_loop_F05.source.json": "c6f97d99de51dfed449675c2e2faa36dd5d56820ab7c500e8949b8e320391046",
+    "unit-console.log": "d60af471565faa77f807b5a5bcd217ce0dd7ee6fc582c76240853cad06d2afee",
+    "unit-report.json": "3e0793cb25b72e308acb007070d02d923d1ce099cce4264730cec4d6fe2e6e7c"
+  },
+  "archived_history_note": "history-loader-parser-rejected is an evidence-parser false rejection; its child engine tests passed. The final corrected wrapper completed both thread counts and is separately archived.",
+  "code_review": "Independent read-only review completed; false PASS risk in unit report and actual-library evidence were corrected. Runtime/core logic had no blocking findings.",
+  "updated_utc": "2026-11-11T13:47:31.956293+00:00",
+  "design_report": {
+    "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/output/混淆字节约束解码_方案3_T03多线程编译实现与验证增补.docx",
+    "sha256": "c567bffd93a718190608302eae6402da516fa74bc8f578f42277cdaf43d76963",
+    "pages": 9,
+    "visual_qa": "All nine pages reviewed; root additionally reviewed revised pages 2 and 8."
+  },
+  "documentation_sha256": {
+    "README.md": "dce13a927ce47c24763ffb29dab4396ea5d4b3bc57f248a314105b6fbc6dc4a8",
+    "docs/CHECKPOINTS.md": "ac2609fa17353dc9f07569f60687774dd592d49a3b3c57f0599a588bc6f14481",
+    "docs/task03_multithreading.md": "bfa8412216c61576d0e373e18e95adf2340f467fb62191514f873ce177eee5e1",
+    "docs/task03_design.md": "089defadf124569634170675d2d249c28de394a6bbefdb63e5047a8a7c9a7248",
+    "docs/task03_acceptance.md": "edf282caa2f2fb563bd0ad44b335a63700c27327a4f6f50633dd3c6842285837",
+    "docs/task03_reproduction.md": "1a910fc693ef7d6bdd53d063ebcfe1a587bc769988960beafe3c7b3ec0b6c3b6",
+    "docs/task03_review.md": "c24128e604941ec3727106d97f98356d34ba945996d032e6c53a4719d979355e",
+    "docs/task03_validation_optimization.md": "d1e3d14a70ec493096b27fa90159f1d980851352314eda7ff97b7e1039510235",
+    "docs/task03_xgrammar_patch.md": "b4465a57bfd754ef4901a26d8c3e72b15111e94c4ff5120aaa179294497b3e55",
+    "docs/reports/混淆字节约束解码_方案3_T03多线程编译实现与验证增补.docx": "c567bffd93a718190608302eae6402da516fa74bc8f578f42277cdaf43d76963"
+  },
+  "approval_date": "2026-11-12",
+  "approval": "User approved V2 and requested report clarifications, local stage commit, then V3; no T04.",
+  "planned_tag": "demo-t03-threading",
+  "e2e_recovery_scope": "Four requests after rejected interval plan reused previously compiled valid handles and may hit complete-context cache; same-service availability/isolation, not fresh-Grammar cold-compile recovery. Separate native unit tests inject actual worker exceptions and recompile healthy plans."
+}

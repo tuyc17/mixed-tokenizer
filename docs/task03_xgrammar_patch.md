@@ -8,18 +8,22 @@
 | 源码提交 | `97787376faee5ed8466cfad57c99855e4ce2f6aa` |
 | 评审基线 | XGrammar v0.2.8，序列化版本 `v16` |
 | 补丁 | `patches/xgrammar-0.2.8-scheme3-byte-grammar.patch` |
-| SHA-256 | `c85119a80fbbd61974b06f5927174ae93502c1452553ae76129a2723236e7a51` |
-| 补丁大小 | 40,105 bytes |
-| 编译选项 | `max_threads=1`，`cache_enabled=False` |
+| SHA-256 | `b849c2dadffb654eaaf581df9ac8e484f236fc8b63dd73d39d25b7856811ca71` |
+| 补丁大小 | 41,240 bytes |
+| 编译选项 | 专用入口支持 `max_threads=1..8`，`cache_enabled=False`；制品准备参考选项仍为 `1/False` |
 
-补丁和机器可读清单 `patches/xgrammar-0.2.8-scheme3-byte-grammar.manifest.json` 配套交付。已对干净基线执行 `git apply --check` 和实际 apply，并逐字节确认生成的六个文件与验证 checkout 相同。没有进行阶段 commit；由用户审查通过后统一提交。
+补丁和机器可读清单 `patches/xgrammar-0.2.8-scheme3-byte-grammar.manifest.json` 配套交付。已对干净基线执行 `git apply --check` 和实际 apply，并逐字节确认生成的六个文件与验证 checkout 相同。校验优化检查点已确认并提交；本多线程补丁增量已于2026-11-12获用户确认，补充澄清后阶段提交，hash见CHECKPOINTS.md。当前补丁的精确校验信息以配套 manifest 为准。
+
+## 本轮升级方式
+
+新部署从干净固定源码应用累计补丁 `xgrammar-0.2.8-scheme3-byte-grammar.patch`。已部署 V1 的环境只应用增量 `xgrammar-0.2.8-scheme3-threads.patch`，不要再次应用累计补丁。增量为 3 个文件、6,251 bytes，SHA256 `2daa694a7e6a4728d365ca298efbf54c4d26633fe96cdbf9c03224f70465712f`；前置 V1 累计补丁 SHA 为 `c85119a80fbbd61974b06f5927174ae93502c1452553ae76129a2723236e7a51`。两条路径均已实际 apply 并核对最终文件一致。应用后重新构建 XGrammar，原 profile/handle 不重建。
 
 ## 修改范围与接口
 
 | 文件 | 实现与目的 |
 |---|---|
 | `cpp/byte_compilation_plan.{h,cc}`（新增） | 导出原词表 ID 顺序、原 trie 区间、各编译状态的原 candidate intervals、ASCII 谓词与有限 lookahead 查询 observer；导入时验证布局与边界。observer 由原生 helper 的实际行为生成，保留原生缺陷，不用修正语义替代原生结果。 |
-| `cpp/grammar_compiler.cc` | 专用入口直接接收已优化 Grammar；使用保序区间计划、映射后的 ASCII 谓词和 observer，随后实际重建原生 token 分类缓存。诊断接口额外记录原索引与分支选择。 |
+| `cpp/grammar_compiler.cc` | 专用入口直接接收已优化 Grammar；使用保序区间计划、映射后的 ASCII 谓词和 observer，随后实际重建原生 token 分类缓存。诊断接口额外记录原索引与分支选择。多线程增补保留每状态私有计算，并在原 map 合并锁内发布 trace，避免共享 vector 数据竞争。 |
 | `include/xgrammar/compiler.h` | 声明三个新增接口，普通编译 API 保持兼容。 |
 | `cpp/tvm_ffi/tvm_ffi.cc` | 注册三个 FFI 接口。 |
 | `python/xgrammar/compiler.py` | 暴露 Python 接口并检查参数。 |
@@ -36,6 +40,8 @@ compiled = mixed_compiler.compile_optimized_byte_grammar(grammar, plan_json)
 native_evidence = compiler.inspect_compilation(native_grammar)
 mixed_evidence = mixed_compiler.inspect_compilation(mixed_grammar, mixed_plan_json)
 ```
+
+三个专用入口允许线程数 1–8，仍拒绝 `cache_enabled=True`；普通原生编译 API 不增加这个范围限制。`prepare_byte_grammar` 本身仍串行；线程池用于后续每状态的缓存计算。`ValidateAndIndex` 在投递任务前完成，计划只读共享；`Join()` 成功后才返回完整产物。诊断 trace 排序稳定输出，但排序不是线程安全措施。
 
 `plan_json` 不是原参考 CompiledGrammar，也不包含原最终分类缓存。重新构建缓存仍执行原生算法。`trace` 包括 candidate intervals、possible_token_num、初始/最终 rejected_filled、快速接受索引、回退索引、trie 跳过访问和 lookahead 结果；正常编译不收集这些诊断记录。
 
@@ -67,7 +73,7 @@ CMAKE_BUILD_PARALLEL_LEVEL=2 uv pip install \
 PYTHONPATH="$PWD/src:$PWD/tests" "$task_python" -m unittest test_task03_gate -v
 ```
 
-构建本次使用独立 `.venv-t03`，首次编译约 48 秒，最后一次增量编译约 23 秒，仅为本机记录，不是设备性能承诺。editable 安装生成的包版本显示 `0.2.9.dev0+g97787376f.d20261111`，这是 `setuptools-scm` 对固定源码提交自动计算的版本号；不能据此宣称使用了另一版源码。部署核对应使用固定源码 SHA、补丁 SHA 和序列化版本。
+原 T03 构建使用独立 `.venv-t03`，历史首次编译约 48 秒、该轮最后一次增量编译约 23 秒；这些是历史构建记录，不是本轮多线程性能或设备性能承诺。editable 安装生成的包版本显示 `0.2.9.dev0+g97787376f.d20261111`，这是 `setuptools-scm` 对固定源码提交自动计算的版本号；不能据此宣称使用了另一版源码。部署核对应使用固定源码 SHA、补丁 SHA 和序列化版本。
 
 本机采用 editable 安装时，macOS 曾将 `_editable_skbc_xgrammar.pth` 标成 hidden，导致 Python 跳过该文件。可只对本次环境该文件执行 `chflags nohidden`，或在明确使用源码 Python 包时指定：
 
@@ -87,3 +93,7 @@ export DYLD_LIBRARY_PATH="$task_vendor/build/install/platlib/xgrammar${DYLD_LIBR
 - F14：把原 FSM 与识别 `CR CR LF` 子串的四状态自动机组合，通过规则关系固定点识别该子串能否出现在 root 语言中。epsilon、可空规则、规则拆分及有限/无限重复都参与分析；非空分隔字节会打断子串。普通 CR、LF、CRLF 保持允许。
 
 该门禁按缺陷族保守拒绝，可能拒绝某些特定词表并未触发缺陷的 schema；它不等于所有原生语义问题的完备检测。分析预算超过 2,000 万次边访问也拒绝，不能因超限放行。JSON Schema 前端的其他已发现原生限制由前端门禁另行处理。
+
+## 多线程增量验证
+
+独立原生门禁与 worker 异常恢复测试为 `tests/test_task03_thread_native.py`。该测试实际调用重建 C++ 库，覆盖全部线程数 1–8、三个专用入口、非法线程数、原生 cache 拒绝、普通原生 9 线程仍可使用，以及真实 worker 缺失 observer 查询后同编译器恢复。详见 [多线程编译增补](task03_multithreading.md) 的 S1/S2/S3、实测和复现。四处字节编译适配、ThreadPool 和在线 Matcher 不因本项改变。

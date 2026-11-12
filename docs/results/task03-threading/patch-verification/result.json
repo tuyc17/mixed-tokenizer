@@ -1,0 +1,52 @@
+{
+  "checkpoint": "05cb99a44d89eebbd1a18a6e9b5007cb2cc78ea5",
+  "incremental": {
+    "upstream": "https://github.com/mlc-ai/xgrammar.git",
+    "upstream_commit": "97787376faee5ed8466cfad57c99855e4ce2f6aa",
+    "reviewed_version": "v0.2.8",
+    "serializer": "v16",
+    "checkpoint_commit": "05cb99a44d89eebbd1a18a6e9b5007cb2cc78ea5",
+    "prerequisite_patch_sha256": "c85119a80fbbd61974b06f5927174ae93502c1452553ae76129a2723236e7a51",
+    "patch_file": "xgrammar-0.2.8-scheme3-threads.patch",
+    "patch_sha256": "2daa694a7e6a4728d365ca298efbf54c4d26633fe96cdbf9c03224f70465712f",
+    "patch_bytes": 6251,
+    "modified_files": [
+      "cpp/grammar_compiler.cc",
+      "include/xgrammar/compiler.h",
+      "python/xgrammar/compiler.py"
+    ],
+    "equivalent_cumulative_patch_sha256": "b849c2dadffb654eaaf581df9ac8e484f236fc8b63dd73d39d25b7856811ca71",
+    "final_source_sha256": {
+      "cpp/grammar_compiler.cc": "274cdccfb5755356b74e252504e5cca00058dcfd57a6f11303f62510fd2a4fbb",
+      "cpp/tvm_ffi/tvm_ffi.cc": "c0f61f27ebe5359c85f2432a1a2f77ecfd2a23cf6d15d542e0883e8b3f582c80",
+      "include/xgrammar/compiler.h": "c8109daac6638c526a020e974143acd320ed91718045c635a260ca7c459c160d",
+      "python/xgrammar/compiler.py": "8df8c177aa5f7fa9e4d1d79477a147097d9e047018abfc353115be8b1ee66b34",
+      "cpp/byte_compilation_plan.cc": "0324d0e5abd9cb9730d41e639e11c37447865db30856e72defdb9a511e9ad591",
+      "cpp/byte_compilation_plan.h": "bbee10d9f7a697697a440c2edc886aa6b851e1d2fc8fe86cf802b5cc95218905"
+    },
+    "application": "Apply only over the approved T03-V1 byte-grammar patch; new installs use the cumulative byte-grammar patch instead."
+  },
+  "cumulative": {
+    "upstream": "https://github.com/mlc-ai/xgrammar.git",
+    "upstream_commit": "97787376faee5ed8466cfad57c99855e4ce2f6aa",
+    "reviewed_version": "v0.2.8",
+    "serializer": "v16",
+    "patch_file": "xgrammar-0.2.8-scheme3-byte-grammar.patch",
+    "patch_sha256": "b849c2dadffb654eaaf581df9ac8e484f236fc8b63dd73d39d25b7856811ca71",
+    "patch_bytes": 41240,
+    "modified_files": [
+      "cpp/grammar_compiler.cc",
+      "cpp/tvm_ffi/tvm_ffi.cc",
+      "include/xgrammar/compiler.h",
+      "python/xgrammar/compiler.py",
+      "cpp/byte_compilation_plan.cc",
+      "cpp/byte_compilation_plan.h"
+    ]
+  },
+  "both_patch_paths_verified": true,
+  "patch_logs": [
+    "patching file 'cpp/grammar_compiler.cc'\npatching file 'cpp/tvm_ffi/tvm_ffi.cc'\npatching file 'include/xgrammar/compiler.h'\npatching file 'python/xgrammar/compiler.py'\npatching file 'cpp/byte_compilation_plan.cc'\npatching file 'cpp/byte_compilation_plan.h'\n",
+    "patching file 'cpp/grammar_compiler.cc'\npatching file 'include/xgrammar/compiler.h'\npatching file 'python/xgrammar/compiler.py'\n",
+    "patching file 'cpp/grammar_compiler.cc'\npatching file 'cpp/tvm_ffi/tvm_ffi.cc'\npatching file 'include/xgrammar/compiler.h'\npatching file 'python/xgrammar/compiler.py'\npatching file 'cpp/byte_compilation_plan.cc'\npatching file 'cpp/byte_compilation_plan.h'\n"
+  ]
+}

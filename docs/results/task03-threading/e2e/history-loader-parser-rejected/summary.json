@@ -1,0 +1,21 @@
+{
+  "status": "FAIL",
+  "native_compilation_mocked": false,
+  "model_or_API_mocked": false,
+  "thread_counts": [
+    1,
+    8
+  ],
+  "cache_enabled": false,
+  "validation_mode": "minimal",
+  "source_and_library_sha256": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/run_task03_thread_e2e.py": "0fa0f78b5503e2778d68c20167d17e444ba7bc099fca3473bed61ff91188fce4",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/run_task03_validation_e2e.py": "fd053a291147dde349aafc79b5ac5487ddfa6212f2ee809a2d4caa44bf317611",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/grammar_runtime.py": "fa95d5bcc550c3f59421b52b068716b32119950d124ebbe44829044b57bc8500",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_compiler.cc": "274cdccfb5755356b74e252504e5cca00058dcfd57a6f11303f62510fd2a4fbb",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib": "17f08c26b1014b593780f1788dd3aea8bdf3461218430b8c671d53e161a37329"
+  },
+  "runs": [],
+  "cross_thread_comparisons": [],
+  "error": "AssertionError: ('P4', 1, 'unexpected actual service XGrammar library', ['dyld[55284]: <97E5810B-979A-3949-AD9F-4E380420F635> /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib', 'dyld[55284]: libtvm_ffi_testing.dylib has weak-def (or flat lookup) symbol used by libxgrammar_bindings.dylib, so cannot be delayed', 'dyld[55291]: <97E5810B-979A-3949-AD9F-4E380420F635> /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib', 'dyld[55291]: libtvm_ffi_testing.dylib has weak-def (or flat lookup) symbol used by libxgrammar_bindings.dylib, so cannot be delayed', 'dyld[55329]: <97E5810B-979A-3949-AD9F-4E380420F635> /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib', 'dyld[55329]: libtvm_ffi_testing.dylib has weak-def (or flat lookup) symbol used by libxgrammar_bindings.dylib, so cannot be delayed'])"
+}

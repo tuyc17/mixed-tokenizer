@@ -1,6 +1,6 @@
 # T03 代码和验证审阅摘要
 
-当前方案3已打通集中式 Grammar 序列化转译、原生缓存重建及真实 vLLM 小模型推理。固定 FSM 编译组合与真实推理历史的完整 token 位图均未发现混淆引入的差异。**本轮等待用户检查，不创建 T03 commit，不推送，不启动 T04。** 结果不等于任意 schema 或整个 S3 的所有运行时及性能要求均已通过。
+当前方案3已打通集中式 Grammar 序列化转译、原生缓存重建及真实 vLLM 小模型推理。固定 FSM 编译组合与真实推理历史的完整 token 位图均未发现混淆引入的差异。以下主要证据保留原 T03 轮次口径。制品校验优化已确认并提交 `05cb99a44d89eebbd1a18a6e9b5007cb2cc78ea5`；**用户于2026-11-12确认V2，本版补充澄清后进行阶段提交，hash以CHECKPOINTS.md为准；原生跨规则缓存不属于V2实现，T04不在本次范围。** 结果不等于任意 schema 或整个 S3 的所有运行时及性能要求均已通过。
 
 ## 主要证据
 
@@ -46,7 +46,8 @@ M12 能检出把真实 A CompiledGrammar 直接当 B，或把 A 的数值 Gramma
 | MTP 与其他投机 | 句柄请求明确拒绝；回滚单元检查不等于投机集成已通过 | 按 T05 设计、T06 实现 |
 | thinking 和 reasoner | 非空 reasoner 配置拒绝；当前正文从第一枚新 token 起约束 | Agent 常用，后续优先做按 ID 的区间控制 |
 | 多模态与工具解析 | 当前混淆服务仅文本 completions；原生多模态控制输入、聊天工具文本解析尚未贯通 | 按真实业务需求优先，需逐控制路径适配 |
-| 原生跨规则热缓存和多线程编译 | 原生 cache 关闭、max_threads 固定为 1；外部八项完整编译上下文 LRU 已实现 | 已排入 T03 后续增补；本项通过并提交后，先多线程，再跨规则缓存，每项独立检查 |
+| 单 Grammar 多线程编译 | 当前增补开放 1–8，默认 8；每实例 Python 编译锁保留，旧制品不变 | V2已确认，提交记录见CHECKPOINTS；证据见多线程增补 |
+| 原生跨规则热缓存 | `cache_enabled=False` 仍固定；外部八项完整编译上下文 LRU 与其不同 | 多线程增补确认并提交后才启动，单独论证和检查 |
 | JSON 空白和排序等编译选项 | 固定紧凑 JSON、strict、any_order=False；请求不能覆盖固定选项 | 按实际 Agent schema 扩展 |
 | 非 FSM 和其他后端 | 非尾递归、递归 repeat、TagDispatch、Token/EOS 边、预算、capture、lazy 等拒绝；仅 XGrammar 固定版本 | 单独工程扩展，不宣称不可行 |
 | 原生后端不支持的 schema | 保留 vLLM 原有拒绝规则，例如 uniqueItems、multipleOf、若干属性名组合和多分支 allOf | 与上游能力分开管理，不归咎于字节置换 |
@@ -54,10 +55,31 @@ M12 能检出把真实 A CompiledGrammar 直接当 B，或把 A 的数值 Gramma
 | 制品生命周期和安全增强 | 单服务冻结 profile；本地句柄目录，没有网络分发、签名认证或在线换表 | 边云设计阶段安排 |
 | 全部 S3 故障和资源验收 | 未宣称完成全部八类接口/异步故障、32 轮生命周期压力、所有资源内/边界/外与硬超时检查 | 后续集中式验收补齐 |
 
-原 T03 每请求有较重的 profile/制品校验开销；后续第一项增补将默认命中路径改为不可变快照复用，额外诊断默认关闭。新增实现、测试与性能结果单独记录于 [校验优化增补](task03_validation_optimization.md)，原报告数字仍是原轮次的历史结果。多线程与原生跨规则缓存尚未因此开启。
+原 T03 每请求有较重的 profile/制品校验开销；后续第一项增补将默认命中路径改为不可变快照复用，额外诊断默认关闭。新增实现、测试与性能结果单独记录于 [校验优化增补](task03_validation_optimization.md)，原报告数字仍是原轮次的历史结果。该历史校验优化结果不包含多线程；多线程增量见 [多线程编译增补](task03_multithreading.md)，原生跨规则缓存仍关闭。
 
 实测序列化尺寸见 `artifact-measurements.json`：Grammar 本体为 KB 级，当前完整 schema 封装约 3.25–3.27 MB，因为包含重复词表布局计划；不能只拿 Grammar 本体估算网络传输。本轮未开始边云拆分或判定平均 TTFT、吞吐门槛达标。
 
 ## 检查点
 
-基线为 `848992429596768ab4921eaa0c0acf7b19c424db`，分支为 `demo/scheme3`。T03 修改只在本分支及其独立 vendor/环境中演进；没有读取或复用方案3.1产物。校验优化、多线程和跨规则缓存按用户后续要求逐项检查，确认通过后分别登记阶段 commit，实际 hash 以 `CHECKPOINTS.md` 为准；本轮待审状态不预填 commit/tag。
+基线为 `848992429596768ab4921eaa0c0acf7b19c424db`，分支为 `demo/scheme3`。T03 修改只在本分支及其独立 vendor/环境中演进；没有读取或复用方案3.1产物。校验优化、多线程和跨规则缓存按用户后续要求逐项检查，确认通过后分别登记阶段 commit，实际 hash 以 `CHECKPOINTS.md` 为准；V2已批准待阶段提交，本文件不预填commit/tag。
+
+## 多线程增补代码检查重点
+
+1. `grammar_runtime.py` 的 `_compiler_max_threads`、registry 绑定及 compiler 构造：制品的 canonical `1` 与实际资源 N 分离；运行中不能换线程数。
+2. XGrammar 的三个专用入口只放宽至 1–8，仍拒绝原生 cache；普通 API 不增加本项上限。
+3. `MultiThreadCompileGrammar` 每状态计算独立，Plan 先完成索引再共享只读；map 和 trace 在同一互斥锁内发布；Join 之前不返回。
+4. 测试以规范化缓存和相同 ID 历史完整位图为准；一般 FSM、四适配、已知缺陷门禁、worker 抛错后恢复均有单独记录。
+
+当前独立代码审查未发现新增正确性问题；该结论结合本轮执行证据提交检查，不等于形式化证明整个 C++ 程序无数据竞争。尚未执行 ThreadSanitizer，不应将其写为通过。
+
+## 多线程实测摘要
+
+128 个不同单元方法通过；完整目标词表 32 对编译、1,176 次全位图与 752 次 accept 对照零差异。真实线程1/8小模型 API 共34条主正向（26完成、8合法前缀截断）、16负例、4恢复、1,696次完整位图对照，17组跨线程输出身份一致。大 Coding Agent 混淆冷编译1→8：P4为26.023→22.746ms，P6为30.124→26.762ms；小图无稳定收益。热命中每批1000次的批均值中位数约2.53–2.99微秒。详细口径、限制、代码逻辑、证明、复现和报告见 [多线程增补](task03_multithreading.md)。V2已批准，补充澄清后阶段提交；原生跨规则缓存和T04不在V2交付范围。
+
+## V2 批准后的补丁与恢复边界澄清
+
+XGrammar原生多线程已存在。本轮C++只放宽三个自定义入口原有的单线程硬门禁，并把新增trace的push_back纳入原cache map互斥锁。header和Python接口仅更新注释/docstring；Plan提前索引、每状态私有Matcher、原map锁、ThreadPool和Join均为已有机制，不列作新实现。
+
+16条HTTP负例为4类×P4/P6×线程1/8：wrong_profile、wrong_serializer、invalid_handle（`../grammar.json`）各返回400×4；native_plan_missing_interval在原生入口ValidateAndIndex失败，返回500×4，未进入worker。
+
+4条HTTP恢复为错误后不重启服务，请求此前已编译的合法句柄，可能热命中。它们证明同服务可用性和异常隔离，没有修复错误制品，也没有证明新Grammar冷编译恢复。真实worker异常后同compiler使用健康plan冷编译由原生单元测试另行验证，不能与这4条HTTP请求混计。

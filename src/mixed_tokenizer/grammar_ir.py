@@ -17,6 +17,11 @@ XGRAMMAR_COMMIT = "97787376faee5ed8466cfad57c99855e4ce2f6aa"
 SERIALIZER_VERSION = "v16"
 PROFILE_FORMAT = "xgr-mixed-profile-v1"
 GRAMMAR_FORMAT = "xgr-mixed-optimized-v1"
+# These are the canonical preparation/reference options carried by existing
+# artifacts. Runtime thread count is a separate resource setting: it changes
+# task scheduling, not the byte graph, vocabulary layout, or compilation plan.
+# Keep the serialized value stable so approved single-thread artifacts remain
+# usable without regeneration. Native rule-level caching is still unsupported.
 COMPILE_OPTIONS = {"max_threads": 1, "cache_enabled": False}
 GRAMMAR_FIELDS = {
     "rules",

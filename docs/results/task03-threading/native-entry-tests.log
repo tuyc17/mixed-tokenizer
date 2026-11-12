@@ -1,0 +1,9 @@
+test_every_supported_thread_count_preserves_prepare_compile_and_trace (test_task03_thread_native.NativeThreadEntryTests.test_every_supported_thread_count_preserves_prepare_compile_and_trace) ... ok
+test_invalid_thread_counts_fail_at_all_scheme3_entries (test_task03_thread_native.NativeThreadEntryTests.test_invalid_thread_counts_fail_at_all_scheme3_entries) ... ok
+test_rule_cache_remains_rejected_even_with_valid_thread_counts (test_task03_thread_native.NativeThreadEntryTests.test_rule_cache_remains_rejected_even_with_valid_thread_counts) ... ok
+test_worker_observer_exception_joins_and_compiler_recovers (test_task03_thread_native.NativeThreadEntryTests.test_worker_observer_exception_joins_and_compiler_recovers) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.011s
+
+OK

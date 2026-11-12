@@ -1,0 +1,25 @@
+{
+  "python": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/.venv-t03/bin/python",
+  "xgrammar_python": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/__init__.py",
+  "serialization_version": "v16",
+  "loaded_native_libraries": [
+    {
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+      "sha256": "17f08c26b1014b593780f1788dd3aea8bdf3461218430b8c671d53e161a37329"
+    }
+  ],
+  "native_entry_test_exit_code": 0,
+  "build_working_directory": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar",
+  "build_command": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/.venv-t03/lib/python3.12/site-packages/cmake/data/bin/cmake --build build --target install --parallel 2",
+  "native_rule_cache_enabled": false,
+  "supported_max_threads": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ]
+}

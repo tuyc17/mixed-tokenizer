@@ -1,5 +1,5 @@
 diff --git a/cpp/grammar_compiler.cc b/cpp/grammar_compiler.cc
-index dcd6264de16d9379aa6c693c93d23519016d6011..82f9aebf8e7228984449e24f809ef988d1d01262 100644
+index dcd6264..ba806e6 100644
 --- a/cpp/grammar_compiler.cc
 +++ b/cpp/grammar_compiler.cc
 @@ -18,6 +18,7 @@
@@ -213,7 +213,7 @@ index dcd6264de16d9379aa6c693c93d23519016d6011..82f9aebf8e7228984449e24f809ef988
    compiled_grammar_impl->tokenizer_info = tokenizer_info_;
    CheckTokenIdsInVocab(compiled_grammar_impl->grammar, tokenizer_info_.GetVocabSize());
    if (tokenizer_info_.GetVocabSize() == 0) {
-@@ -1123,14 +1208,20 @@ CompiledGrammar GrammarCompilerSub::MultiThreadCompileGrammar(Grammar grammar_un
+@@ -1123,19 +1208,29 @@ CompiledGrammar GrammarCompilerSub::MultiThreadCompileGrammar(Grammar grammar_un
    }
  
    auto add_adaptive_token_mask = [&](const ParserState& state, bool is_root_rule) {
@@ -231,19 +231,30 @@ index dcd6264de16d9379aa6c693c93d23519016d6011..82f9aebf8e7228984449e24f809ef988
 +        traces ? &trace : nullptr
      );
      auto cur_adaptive_token_mask_cache = grammar_matcher.GetAdaptiveTokenMask(is_root_rule);
-+    if (traces) traces->push_back(std::move(trace));
      if (max_threads_ > 1) {
        std::lock_guard<std::mutex> lock(adaptive_token_mask_cache_mutex.value());
        compiled_grammar_impl->adaptive_token_mask_cache[state] = cur_adaptive_token_mask_cache;
-@@ -1177,6 +1268,50 @@ CompiledGrammar GrammarCompilerSub::MultiThreadCompileGrammar(Grammar grammar_un
++      // Each worker owns its trace while computing. Publish it under the same
++      // lock as the cache entry: sorting after Join cannot repair a concurrent
++      // vector::push_back race. Production builds pass traces=nullptr.
++      if (traces) traces->push_back(std::move(trace));
+     } else {
+       compiled_grammar_impl->adaptive_token_mask_cache[state] = cur_adaptive_token_mask_cache;
++      if (traces) traces->push_back(std::move(trace));
+     }
+   };
+ 
+@@ -1177,6 +1272,54 @@ CompiledGrammar GrammarCompilerSub::MultiThreadCompileGrammar(Grammar grammar_un
    return CompiledGrammar(compiled_grammar_impl);
  }
  
 +std::string GrammarCompilerSub::PrepareByteGrammar(
 +    const Grammar& grammar, int64_t max_observer_nodes
 +) {
-+  XGRAMMAR_CHECK(max_threads_ == 1 && !rule_level_cache_.has_value())
-+      << "mixed byte compilation requires max_threads=1 and cache_enabled=False";
++  XGRAMMAR_CHECK(max_threads_ >= 1 && max_threads_ <= 8 && !rule_level_cache_.has_value())
++      << "mixed byte compilation requires max_threads in [1, 8] and cache_enabled=False";
++  // Thread count is a resource setting for later per-state cache construction.
++  // Preparation stays sequential and exports exactly the same immutable plan.
 +  Grammar optimized = GrammarOptimizer::Apply(grammar);
 +  auto plan = BuildByteCompilationPlan(optimized, tokenizer_info_, max_observer_nodes);
 +  picojson::object result;
@@ -255,9 +266,11 @@ index dcd6264de16d9379aa6c693c93d23519016d6011..82f9aebf8e7228984449e24f809ef988
 +CompiledGrammar GrammarCompilerSub::CompileOptimizedByteGrammar(
 +    const Grammar& grammar, const std::string& plan_json
 +) {
-+  XGRAMMAR_CHECK(max_threads_ == 1 && !rule_level_cache_.has_value())
-+      << "mixed byte compilation requires max_threads=1 and cache_enabled=False";
++  XGRAMMAR_CHECK(max_threads_ >= 1 && max_threads_ <= 8 && !rule_level_cache_.has_value())
++      << "mixed byte compilation requires max_threads in [1, 8] and cache_enabled=False";
 +  auto plan = ByteCompilationPlan::DeserializeJSON(plan_json);
++  // Complete all derived indexes before workers receive the const shared plan.
++  // Worker matchers and scratch vectors remain private to each state task.
 +  plan->ValidateAndIndex(grammar, tokenizer_info_);
 +  return MultiThreadCompileGrammar(grammar, std::move(plan));
 +}
@@ -265,8 +278,8 @@ index dcd6264de16d9379aa6c693c93d23519016d6011..82f9aebf8e7228984449e24f809ef988
 +std::string GrammarCompilerSub::InspectCompilation(
 +    const Grammar& grammar, const std::string& plan_json
 +) {
-+  XGRAMMAR_CHECK(max_threads_ == 1 && !rule_level_cache_.has_value())
-+      << "compiler diagnostics require max_threads=1 and cache_enabled=False";
++  XGRAMMAR_CHECK(max_threads_ >= 1 && max_threads_ <= 8 && !rule_level_cache_.has_value())
++      << "compiler diagnostics require max_threads in [1, 8] and cache_enabled=False";
 +  std::shared_ptr<ByteCompilationPlan> plan;
 +  if (!plan_json.empty()) {
 +    plan = ByteCompilationPlan::DeserializeJSON(plan_json);
@@ -286,7 +299,7 @@ index dcd6264de16d9379aa6c693c93d23519016d6011..82f9aebf8e7228984449e24f809ef988
  CompiledGrammar GrammarCompilerSub::CompileBuiltinJSONGrammar() {
    return MultiThreadCompileGrammar(Grammar::BuiltinJSONGrammar());
  }
-@@ -1471,6 +1606,23 @@ class GrammarCompiler::Impl {
+@@ -1471,6 +1614,23 @@ class GrammarCompiler::Impl {
  
    CompiledGrammar CompileGrammar(const std::string& ebnf_str, std::string root_rule_name);
  
@@ -310,7 +323,7 @@ index dcd6264de16d9379aa6c693c93d23519016d6011..82f9aebf8e7228984449e24f809ef988
    void ClearCache();
  
    int64_t GetCacheSizeBytes() const;
-@@ -1716,6 +1868,24 @@ CompiledGrammar GrammarCompiler::CompileGrammar(
+@@ -1716,6 +1876,24 @@ CompiledGrammar GrammarCompiler::CompileGrammar(
    return pimpl_->CompileGrammar(ebnf_str, root_rule_name);
  }
  
@@ -336,7 +349,7 @@ index dcd6264de16d9379aa6c693c93d23519016d6011..82f9aebf8e7228984449e24f809ef988
  
  int64_t GrammarCompiler::GetCacheSizeBytes() const { return pimpl_->GetCacheSizeBytes(); }
 diff --git a/cpp/tvm_ffi/tvm_ffi.cc b/cpp/tvm_ffi/tvm_ffi.cc
-index 3025b72911ff9534c6996365008bd932ca48dd59..46d9a9fadda4543d26274ef3d0541b4510182e96 100644
+index 3025b72..46d9a9f 100644
 --- a/cpp/tvm_ffi/tvm_ffi.cc
 +++ b/cpp/tvm_ffi/tvm_ffi.cc
 @@ -586,9 +586,43 @@ TVM_FFI_STATIC_INIT_BLOCK() {
@@ -387,21 +400,22 @@ index 3025b72911ff9534c6996365008bd932ca48dd59..46d9a9fadda4543d26274ef3d0541b45
        )
        .def("clear_cache", [](GrammarCompilerObj* o) { o->value.ClearCache(); })
 diff --git a/include/xgrammar/compiler.h b/include/xgrammar/compiler.h
-index 2609e4b4d016fa2e0f171628e9feb569f4d7aa81..645f5081ff2ec114768564341610e93632fb0355 100644
+index 2609e4b..43fdc89 100644
 --- a/include/xgrammar/compiler.h
 +++ b/include/xgrammar/compiler.h
-@@ -108,6 +108,20 @@ class GrammarCompiler {
+@@ -108,6 +108,21 @@ class GrammarCompiler {
    /*! \brief Get the compiled grammar for a regex. */
    CompiledGrammar CompileRegex(const std::string& regex);
  
 +  /*! \brief Trusted scheme-3 export: optimized Grammar and native observations.
-+   * No token mask/cache is transported. Requires cache disabled and one thread.
++   * No token mask/cache is transported. Requires cache disabled and max_threads in [1, 8].
++   * Export stays sequential; max_threads controls only later per-state cache construction.
 +   */
 +  std::string PrepareByteGrammar(const Grammar& grammar, int64_t max_observer_nodes = 2000000);
 +
 +  /*! \brief Rebuild caches directly from a validated byte-translated optimized Grammar.
 +   * The plan has reference indices/intervals and mapped helper observers, no inverse map.
-+   * Ordinary compile APIs are unchanged.
++   * Requires cache disabled and max_threads in [1, 8]. Ordinary compile APIs are unchanged.
 +   */
 +  CompiledGrammar CompileOptimizedByteGrammar(const Grammar& grammar, const std::string& plan_json);
 +
@@ -412,10 +426,10 @@ index 2609e4b4d016fa2e0f171628e9feb569f4d7aa81..645f5081ff2ec114768564341610e936
    void ClearCache();
  
 diff --git a/python/xgrammar/compiler.py b/python/xgrammar/compiler.py
-index b696f337874c8e5398ca2b422102def8c5885daf..b2901863753494de5963ce1353509f35366e5120 100644
+index b696f33..b4c8d2f 100644
 --- a/python/xgrammar/compiler.py
 +++ b/python/xgrammar/compiler.py
-@@ -371,6 +371,45 @@ class GrammarCompiler(XGRObject):
+@@ -371,6 +371,52 @@ class GrammarCompiler(XGRObject):
          else:
              raise ValueError("Invalid grammar type. Please pass a string or a Grammar object.")
  
@@ -424,7 +438,8 @@ index b696f337874c8e5398ca2b422102def8c5885daf..b2901863753494de5963ce1353509f35
 +
 +        This trusted preprocessing creates no final mask cache. The caller translates
 +        byte fields and binds the result to an immutable model/profile. Cache must be
-+        disabled, and max_threads must be one for this version-bound prototype ABI.
++        disabled, and max_threads must be in [1, 8]. Preparation itself stays
++        sequential; the thread setting does not change its serialized output.
 +        """
 +        if not isinstance(grammar, Grammar):
 +            raise TypeError("prepare_byte_grammar requires a Grammar object")
@@ -437,6 +452,9 @@ index b696f337874c8e5398ca2b422102def8c5885daf..b2901863753494de5963ce1353509f35
 +
 +        Sidecars supply reference intervals, the permuted ASCII predicate and finite
 +        native lookahead observations; they are not precomputed final token masks.
++        With cache disabled and max_threads in [1, 8], state tasks may run in
++        parallel over the same immutable inputs. The returned cache is complete;
++        worker exceptions are propagated before a result can be returned.
 +        """
 +        if not isinstance(grammar, Grammar) or not isinstance(plan_json, str):
 +            raise TypeError("expected a Grammar and byte-plan JSON string")
@@ -449,6 +467,9 @@ index b696f337874c8e5398ca2b422102def8c5885daf..b2901863753494de5963ce1353509f35
 +
 +        None selects native optimization and cache construction. A plan selects the
 +        optimized byte entry. Production compile calls collect no diagnostic trace.
++        This diagnostic entry requires cache disabled and max_threads in [1, 8].
++        Traces are published safely and sorted by rule/state after all workers join,
++        so thread completion order is not part of the comparison contract.
 +        """
 +        if not isinstance(grammar, Grammar) or (
 +            plan_json is not None and not isinstance(plan_json, str)
@@ -463,7 +484,7 @@ index b696f337874c8e5398ca2b422102def8c5885daf..b2901863753494de5963ce1353509f35
          self._handle.clear_cache()
 diff --git a/cpp/byte_compilation_plan.cc b/cpp/byte_compilation_plan.cc
 new file mode 100644
-index 0000000000000000000000000000000000000000..c3d25b37cf357d4453f7e9e18a3736d6b3be418d
+index 0000000..c3d25b3
 --- /dev/null
 +++ b/cpp/byte_compilation_plan.cc
 @@ -0,0 +1,357 @@
@@ -826,7 +847,7 @@ index 0000000000000000000000000000000000000000..c3d25b37cf357d4453f7e9e18a3736d6
 +}  // namespace xgrammar
 diff --git a/cpp/byte_compilation_plan.h b/cpp/byte_compilation_plan.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..62726b5786cc036291ceee8709185961e92be3bf
+index 0000000..62726b5
 --- /dev/null
 +++ b/cpp/byte_compilation_plan.h
 @@ -0,0 +1,113 @@

@@ -1,0 +1,4 @@
+{
+  "kind": "ebnf",
+  "source": "root ::= (\"ab\" | \"ac\")* \"d\"\n"
+}

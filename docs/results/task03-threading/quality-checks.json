@@ -1,0 +1,18 @@
+{
+  "ruff_exit_code": 0,
+  "source_docs_git_diff_check_exit_code": 0,
+  "ruff_files": [
+    "src/mixed_tokenizer/grammar_ir.py",
+    "src/mixed_tokenizer/grammar_runtime.py",
+    "tests/test_task03_thread_native.py",
+    "tests/test_task03_threading.py",
+    "scripts/benchmark_task03_threads.py",
+    "scripts/run_task03_thread_e2e.py"
+  ],
+  "patch_context_whitespace_excluded_from_source_diff_check": true,
+  "patch_applicability_verified_separately": "patch-verification/git-apply.json",
+  "new_vllm_source_changes": false,
+  "native_cross_rule_cache_enabled": false,
+  "review_then_commit": true,
+  "t04_started": false
+}

@@ -4,7 +4,11 @@
 
 当前工作区另含 **T03 方案3 Grammar 序列化转译与 vLLM 集成实现**，独立于方案3.1演进。用户已确认校验优化检查点，按 `demo-t03-validation` 固化基础实现和本项增补；后续多线程与跨规则缓存分别审阅。T03 的环境、两个业务补丁、离线制品、标准 API 和测试命令见 [T03 复现指南](docs/task03_reproduction.md)，实现原理见 [T03 设计增补](docs/task03_design.md)。**下文第 2–8 节仍用于固定 T02 复现，不会自动开启约束解码。910B、27B 正式权重及 MTP 尚未验证。**
 
-T03 现按三个独立审阅项补充：制品校验优化 → 单 Grammar 多线程 → 原生跨规则缓存。本次仅交付第一项，设计、证明、测试规格和实测结果见 [校验优化增补](docs/task03_validation_optimization.md)。默认只在首次导入时校验制品及绑定，随后复用服务实例内的不可变快照；启动前设置 `MIXED_GRAMMAR_DEBUG_VALIDATION=1` 可启用逐请求读盘及深层诊断检查。此开关不是请求参数，运行中不能切换。默认模式下，改写或删除磁盘文件不会更新已加载快照；新约束使用新内容摘要句柄，profile 更新需要重启服务。多线程、原生跨规则缓存仍未开启。
+T03 按三个独立审阅项补充：制品校验优化 → 单 Grammar 多线程 → 原生跨规则缓存。第一项已批准并提交：`05cb99a44d89eebbd1a18a6e9b5007cb2cc78ea5`，tag 为 `demo-t03-validation`，未推送。2026-11-12 用户确认第二项，并要求补充增量补丁和负例/恢复验证边界后提交；设计、证明、测试规格和实测结果见 [多线程增补](docs/task03_multithreading.md)，检查点 tag 为 `demo-t03-threading`，实际提交 hash 见 [检查点记录](docs/CHECKPOINTS.md)。原生跨规则缓存在该检查点提交后推进；T04 尚未启动。
+
+校验行为延续 [校验优化增补](docs/task03_validation_optimization.md)：默认只在首次导入时校验制品及绑定，随后复用服务实例内的不可变快照；启动前设置 `MIXED_GRAMMAR_DEBUG_VALIDATION=1` 可启用逐请求读盘及深层诊断检查。此开关不是请求参数，运行中不能切换。默认模式下，改写或删除磁盘文件不会更新已加载快照；新约束使用新内容摘要句柄，profile 更新需要重启服务。
+
+本轮新增启动配置 `MIXED_GRAMMAR_MAX_THREADS=1..8`，默认 `8`，控制单个 Grammar 编译中状态缓存计算的工作线程上限；同一个编译器实例仍串行处理不同 schema。原有制品中的 `compile_options.max_threads=1` 保留为离线准备/参考配置，旧制品无需重建；实际在线线程数由上述环境变量设置并在实例创建后冻结。原生 `cache_enabled=False` 不变。新环境应用累计 XGrammar 补丁；已应用 T03-V1 补丁的环境仅应用 [本轮增量补丁](patches/xgrammar-0.2.8-scheme3-threads.patch)，然后重建 XGrammar，勿重复应用累计补丁。具体命令见 [T03 复现指南](docs/task03_reproduction.md)。
 
 | 检查点 | commit | tag |
 |---|---|---|

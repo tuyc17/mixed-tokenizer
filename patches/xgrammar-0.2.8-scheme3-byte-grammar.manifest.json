@@ -4,8 +4,8 @@
   "reviewed_version": "v0.2.8",
   "serializer": "v16",
   "patch_file": "xgrammar-0.2.8-scheme3-byte-grammar.patch",
-  "patch_sha256": "c85119a80fbbd61974b06f5927174ae93502c1452553ae76129a2723236e7a51",
-  "patch_bytes": 40105,
+  "patch_sha256": "b849c2dadffb654eaaf581df9ac8e484f236fc8b63dd73d39d25b7856811ca71",
+  "patch_bytes": 41240,
   "modified_files": [
     "cpp/grammar_compiler.cc",
     "cpp/tvm_ffi/tvm_ffi.cc",
