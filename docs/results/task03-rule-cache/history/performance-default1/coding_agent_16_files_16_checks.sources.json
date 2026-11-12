@@ -1,0 +1,411 @@
+{
+  "kind": "json_schema",
+  "A": {
+    "type": "object",
+    "properties": {
+      "files": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 16,
+        "items": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/.-]+$"
+            },
+            "action": {
+              "type": "string",
+              "enum": [
+                "edit",
+                "create",
+                "delete",
+                "review"
+              ]
+            },
+            "checks": {
+              "type": "object",
+              "properties": {
+                "syntax": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "imports": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "typing": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "unit_tests": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "integration_tests": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "lint": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "formatting": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "security": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "dependencies": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "compatibility": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "documentation": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "performance": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "coverage": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "api_contract": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "resource_limits": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "error_handling": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                }
+              },
+              "required": [
+                "syntax",
+                "imports",
+                "typing",
+                "unit_tests",
+                "integration_tests",
+                "lint",
+                "formatting",
+                "security",
+                "dependencies",
+                "compatibility",
+                "documentation",
+                "performance",
+                "coverage",
+                "api_contract",
+                "resource_limits",
+                "error_handling"
+              ],
+              "additionalProperties": false
+            },
+            "note": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9 .,;:_/-]*$"
+            }
+          },
+          "required": [
+            "path",
+            "action",
+            "checks",
+            "note"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "decision": {
+        "type": "string",
+        "enum": [
+          "ready",
+          "changes_required",
+          "blocked"
+        ]
+      }
+    },
+    "required": [
+      "files",
+      "decision"
+    ],
+    "additionalProperties": false
+  },
+  "B": {
+    "type": "object",
+    "properties": {
+      "files": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 16,
+        "items": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/.-]+$"
+            },
+            "action": {
+              "type": "string",
+              "enum": [
+                "edit",
+                "create",
+                "delete",
+                "review"
+              ]
+            },
+            "checks": {
+              "type": "object",
+              "properties": {
+                "syntax": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "imports": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "typing": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "unit_tests": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "integration_tests": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "lint": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "formatting": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "security": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "dependencies": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "compatibility": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "documentation": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "performance": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "coverage": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "api_contract": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "resource_limits": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                },
+                "error_handling": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "skip"
+                  ]
+                }
+              },
+              "required": [
+                "syntax",
+                "imports",
+                "typing",
+                "unit_tests",
+                "integration_tests",
+                "lint",
+                "formatting",
+                "security",
+                "dependencies",
+                "compatibility",
+                "documentation",
+                "performance",
+                "coverage",
+                "api_contract",
+                "resource_limits",
+                "error_handling"
+              ],
+              "additionalProperties": false
+            },
+            "note": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9 .,;:_/-]*$"
+            }
+          },
+          "required": [
+            "path",
+            "action",
+            "checks",
+            "note"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "decision": {
+        "type": "string",
+        "enum": [
+          "ready_for_review",
+          "changes_required",
+          "blocked"
+        ]
+      }
+    },
+    "required": [
+      "files",
+      "decision"
+    ],
+    "additionalProperties": false
+  }
+}

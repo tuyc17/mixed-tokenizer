@@ -1,0 +1,53 @@
+{
+  "stage": "T03-V3",
+  "cumulative_stage": "T03",
+  "status": "USER_APPROVED",
+  "approval_date": "2026-11-12",
+  "approval": "用户确认前面T03方案，要求commit并记录本次边云缓存讨论；明确暂不推送远端。",
+  "planned_tags": [
+    "demo-t03-rule-cache",
+    "demo-t03-grammar"
+  ],
+  "approved_baseline_commit": "6d50d84993358b716e098b352509a751ddd3e545",
+  "review_manifest_sha256": "b1a6c4dd504b5a3cb0a7de4927a2970fa9b55c3cd9ee428a56f77155fe58a5fe",
+  "approved_code_and_patch_digests_unchanged": true,
+  "reviewed_evidence_digests_unchanged": true,
+  "reviewed_report_unchanged": true,
+  "commit_scope": "已审阅V3实现、累计及增量补丁、单元/小模型E2E/性能证据、同步文档；另记录边云讨论和累计模块清单。",
+  "documentation_only_changes_since_review": {
+    "README.md": {
+      "reviewed_sha256": "6ec2cc26006541aa71032a4022ff5e7f6352df5dd2fd1be9c48df829b7ca341e",
+      "current_sha256": "336fb9bac6739d9dbf2b58f16d9845a675d8f4bee597e55b3a56bafd49784506"
+    },
+    "docs/CHECKPOINTS.md": {
+      "reviewed_sha256": "002e6010bf83f2c522bb901da785ea34ba6de280165958748c6e187eafa1f1d1",
+      "current_sha256": "c7af2a8915972c4a72a546b484195ec6aeb1f0eb125f3734d9d919fb0d7030d2"
+    },
+    "docs/task03_rule_cache.md": {
+      "reviewed_sha256": "6c5e6edd69d040fcd2d6cc9cb5abdf4e0426dc631b2815c005f0cb96a0d44feb",
+      "current_sha256": "be752db9a0d589dde366d64a28e2399fc7b4930c3f02bca560862d3009f132c9"
+    },
+    "docs/task03_design.md": {
+      "reviewed_sha256": "9898ef83103a2a13f3fec19d3e948d14744031af4f22b50ff3aa3277eed46766",
+      "current_sha256": "9fdd723b76f7a13990c78745357b4ce936a3366eab9c4f1381ed54edce86e26e"
+    },
+    "docs/task03_review.md": {
+      "reviewed_sha256": "7ffca25c8250b605746ea1336ac932dcba52cb347f1ccf72c43c0987b5333d65",
+      "current_sha256": "9e00f13d2cf6f2671241f1bb3edd611ab89fb125df72c9091123c7de0e3aec0d"
+    },
+    "docs/task03_xgrammar_patch.md": {
+      "reviewed_sha256": "23301fa02a0b909c936ffd97e328e97b27b0bf22912fe61c81772ead7f3d706c",
+      "current_sha256": "05a4a0a698bf4be0255f5fa53beba17f54f56135cd98772d6fa5a31c45393161"
+    }
+  },
+  "additional_documentation_sha256": {
+    "docs/future_edge_cloud_cache.md": "e47de5b520d3d19e111ee1d22c14931b88b64993a67a8a1d9fa1fe2040d28f42",
+    "docs/SYSTEM_MODULE_MAP.md": "b586f398c07220d2361e1db617f395b71ed4fe1847063d6c1df6485cea18d43e"
+  },
+  "verification": "Approved source/patch/evidence hashes matched; final 143-test results reused because no executable code changed after review; documentation links checked.",
+  "push_authorized": false,
+  "T04_started": false,
+  "edge_cloud_implementation_started": false,
+  "historical_report_policy": "review-manifest and Word report preserve delivery-time REVIEW_PENDING wording; this approval and subsequent stage ledger provide current approval/commit state.",
+  "recorded_utc": "2026-11-12T07:11:01.761380+00:00"
+}

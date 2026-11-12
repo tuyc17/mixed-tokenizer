@@ -2,13 +2,17 @@
 
 本仓库已确认并提交 **T01 离线 tokenizer 混淆**和 **T02 无约束文本真实 vLLM 推理及输出还原**。T02 在 macOS arm64 CPU 上完成 66 项分段回归、12 组真实服务端到端验证。
 
-当前工作区另含 **T03 方案3 Grammar 序列化转译与 vLLM 集成实现**，独立于方案3.1演进。用户已确认校验优化检查点，按 `demo-t03-validation` 固化基础实现和本项增补；后续多线程与跨规则缓存分别审阅。T03 的环境、两个业务补丁、离线制品、标准 API 和测试命令见 [T03 复现指南](docs/task03_reproduction.md)，实现原理见 [T03 设计增补](docs/task03_design.md)。**下文第 2–8 节仍用于固定 T02 复现，不会自动开启约束解码。910B、27B 正式权重及 MTP 尚未验证。**
+当前仓库包含 **T03 方案3 Grammar 序列化转译与 vLLM 集成实现**，独立于方案3.1演进。用户已确认校验优化检查点，按 `demo-t03-validation` 固化基础实现和本项增补；多线程与跨规则缓存均已分别审阅确认。T03 的环境、两个业务补丁、离线制品、标准 API 和测试命令见 [T03 复现指南](docs/task03_reproduction.md)，实现原理见 [T03 设计增补](docs/task03_design.md)。**下文第 2–8 节仍用于固定 T02 复现，不会自动开启约束解码。910B、27B 正式权重及 MTP 尚未验证。**
 
-T03 按三个独立审阅项补充：制品校验优化 → 单 Grammar 多线程 → 原生跨规则缓存。第一项已批准并提交：`05cb99a44d89eebbd1a18a6e9b5007cb2cc78ea5`，tag 为 `demo-t03-validation`，未推送。2026-11-12 用户确认第二项，并要求补充增量补丁和负例/恢复验证边界后提交；设计、证明、测试规格和实测结果见 [多线程增补](docs/task03_multithreading.md)，检查点 tag 为 `demo-t03-threading`，实际提交 hash 见 [检查点记录](docs/CHECKPOINTS.md)。原生跨规则缓存在该检查点提交后推进；T04 尚未启动。
+T03 按三个独立审阅项补充：制品校验优化 → 单 Grammar 多线程 → 原生跨规则缓存。第一项提交为 `05cb99a44d89eebbd1a18a6e9b5007cb2cc78ea5`（`demo-t03-validation`）；第二项已按 2026-11-12 的确认补齐报告并提交为 `6d50d84993358b716e098b352509a751ddd3e545`（`demo-t03-threading`）。两项均未推送。用户已确认 V3 及当前 T03 集中式方案，本次按 `demo-t03-rule-cache` 和 `demo-t03-grammar` 固化本地检查点；明确不推送。其设计、证明、测试和复现说明见 [跨规则缓存增补](docs/task03_rule_cache.md)，原始证据见 [审阅清单](docs/results/task03-rule-cache/review-manifest.json)。T04 尚未启动。历史多线程证据见 [多线程增补](docs/task03_multithreading.md)。
+
+V3 最终全量单元测试为 143 项通过。8 个真实小模型服务完成 100 个正例（52 个完整合法结果、48 个合法前缀截断）、32 个预期拒绝负例和 16 次恢复检查（8 次旧句柄、8 次全新 Grammar 编译）。跨 Grammar 缓存命中已实际发生，但本机大约束在 8 线程下编译仍比关闭缓存慢，因此默认不启用规则缓存；不能将功能一致性通过写成性能普遍提升。
 
 校验行为延续 [校验优化增补](docs/task03_validation_optimization.md)：默认只在首次导入时校验制品及绑定，随后复用服务实例内的不可变快照；启动前设置 `MIXED_GRAMMAR_DEBUG_VALIDATION=1` 可启用逐请求读盘及深层诊断检查。此开关不是请求参数，运行中不能切换。默认模式下，改写或删除磁盘文件不会更新已加载快照；新约束使用新内容摘要句柄，profile 更新需要重启服务。
 
-本轮新增启动配置 `MIXED_GRAMMAR_MAX_THREADS=1..8`，默认 `8`，控制单个 Grammar 编译中状态缓存计算的工作线程上限；同一个编译器实例仍串行处理不同 schema。原有制品中的 `compile_options.max_threads=1` 保留为离线准备/参考配置，旧制品无需重建；实际在线线程数由上述环境变量设置并在实例创建后冻结。原生 `cache_enabled=False` 不变。新环境应用累计 XGrammar 补丁；已应用 T03-V1 补丁的环境仅应用 [本轮增量补丁](patches/xgrammar-0.2.8-scheme3-threads.patch)，然后重建 XGrammar，勿重复应用累计补丁。具体命令见 [T03 复现指南](docs/task03_reproduction.md)。
+启动配置 `MIXED_GRAMMAR_MAX_THREADS=1..8` 默认 `8`，控制单个 Grammar 编译中状态缓存计算的工作线程上限；同一个编译器实例仍串行处理不同 schema。原有制品中的 `max_threads=1, cache_enabled=False` 保留为离线准备/参考合同，旧制品无需重建。V3 在线 `MIXED_GRAMMAR_RULE_CACHE=0` 默认关闭规则缓存；设为 `1` 可显式启用已验证的跨规则复用。本机大约束在8线程下暂未获得加速，默认关闭可避免这一测量场景的性能退化；`MIXED_GRAMMAR_CACHE_LIMIT_BYTES=67108864` 为原生总预算，其中约三分之一分给规则缓存，另有八项完整编译上下文 LRU。参数在实例创建后冻结，不能由请求更改。`MIXED_GRAMMAR_CACHE_DIAGNOSTICS=1` 可记录实际冷编译的规则缓存统计，默认关闭，与深层制品校验开关独立。
+
+全新环境应用当前累计 XGrammar 补丁；已安装 V2 的环境仅应用 [V3 增量补丁](patches/xgrammar-0.2.8-scheme3-rule-cache.patch) 后重建。仍停留 V1 的环境先应用 [V2 增量补丁](patches/xgrammar-0.2.8-scheme3-threads.patch)，再应用 V3 增量。累计和增量安装路径不能重复使用。具体命令及能力限制见 [T03 复现指南](docs/task03_reproduction.md)。本轮复用原生分片 LRU，以完整混淆语义键缓存最终状态结果；未复用原生 basic 缓存按不同 lookahead 二次适配的优化。
 
 | 检查点 | commit | tag |
 |---|---|---|
@@ -24,6 +28,8 @@ git checkout demo-t02-handoff
 ```
 
 私有仓库需由仓库所有者为同事配置访问权限；无需向同事转发个人 token/SSH 私钥。检出 tag 用于固定版本复现，继续开发时切回开发分支或另建分支。
+
+累计改动归属和逐文件职责见 [系统模块清单](docs/SYSTEM_MODULE_MAP.md)。本轮边云缓存讨论记录在 [后续设计候选](docs/future_edge_cloud_cache.md)，仅供未来拆分阶段细化，没有加入当前运行时代码。
 
 ## 1. 选择运行路径
 

@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "ruff_changed_python": "All checks passed",
+  "git_diff_check": "passed; excludes unified .patch context whitespace and raw logs",
+  "final_evidence_source_library_files_matched": 42,
+  "unit_source_sha_matched": true,
+  "both_patch_manifest_hashes_and_sizes_matched": true,
+  "actual_apply_cumulative_and_incremental": "PASS; patch-verification/result.json",
+  "independent_review": "Native exact-key sufficiency, cached mask value shape, runtime binding, tests and benchmark boundaries independently reviewed; no unresolved blocker. Top-level root role is sufficient because cached-state computation supplies an explicit parser state and does not call Reset; rule references use dynamic stack roots.",
+  "thread_sanitizer_run": false,
+  "allocation_failure_injection_run": false,
+  "source_changes_after_final_full_unit": "Only E2E driver metadata and ignore_eos fixture corrections; production/native/unit code unchanged. Final complete E2E and benchmark recorded final matching source hashes."
+}

@@ -1,0 +1,268 @@
+{
+  "phase": "T03-V3",
+  "status": "REVIEW_PENDING",
+  "branch": "demo/scheme3",
+  "approved_baseline_commit": "6d50d84993358b716e098b352509a751ddd3e545",
+  "approved_baseline_tag": "demo-t03-threading",
+  "current_changes_committed": false,
+  "pushed": false,
+  "t04_started": false,
+  "scheme31_artifacts_used": false,
+  "cache_support": {
+    "native_cross_grammar_rule_reuse_implemented": true,
+    "default_enabled": false,
+    "explicit_opt_in": "MIXED_GRAMMAR_RULE_CACHE=1",
+    "native_container": "RuleLevelCache sharded LRU; mixed exact-key namespace; caches completed per-state AdaptiveTokenMask classification",
+    "basic_mask_cross_lookahead_readaptation_supported": false,
+    "default_off_reason": "Final eight-thread large Coding Agent workload is slower despite actual rule hits. Keep snapshot and full-context LRU enabled; performance benefit is workload dependent.",
+    "total_native_cache_limit_bytes": 67108864,
+    "diagnostics_default": false
+  },
+  "unit_tests": {
+    "unique_full_suite_methods_passed": 143,
+    "full_suite_seconds": 202.144,
+    "exit_code": 0,
+    "additional_matrix_methods_included": 9,
+    "native_methods_included": 6,
+    "do_not_sum_subsets_into_full_count": true,
+    "full_vocabulary_width": 248320,
+    "full_vocabulary_mask_comparisons": 1392,
+    "generated_FSM_records": 256,
+    "four_hook_records": 88,
+    "key_mutation_records": 10
+  },
+  "e2e": {
+    "services": 8,
+    "positive_requests": 100,
+    "positive_outcomes": {
+      "SCHEMA_SUCCESS": 52,
+      "VALID_PREFIX_TRUNCATED": 48
+    },
+    "negative_requests": 32,
+    "negative_http_statuses": {
+      "400": 24,
+      "500": 8
+    },
+    "negative_cases": {
+      "wrong_profile": 8,
+      "wrong_serializer": 8,
+      "invalid_handle": 8,
+      "worker_failure": 8
+    },
+    "recovery_requests": 16,
+    "recovery_labels": {
+      "old_handle_after_worker_failure": 8,
+      "new_handle_after_worker_failure": 8
+    },
+    "recovery_outcomes": {
+      "VALID_PREFIX_TRUNCATED": 16
+    },
+    "warmup_requests_not_in_main_or_recovery": 8,
+    "full_mask_comparisons": 9568,
+    "output_identity_comparisons": 102,
+    "distinct_native_builds": 56,
+    "actual_new_grammar_rule_hits": [
+      {
+        "profile": "P4",
+        "threads": 1,
+        "delta": {
+          "lookups": 4,
+          "hits": 1,
+          "misses": 3,
+          "inserts": 3,
+          "evictions": 0,
+          "rejected_inserts": 0
+        }
+      },
+      {
+        "profile": "P4",
+        "threads": 8,
+        "delta": {
+          "lookups": 4,
+          "hits": 1,
+          "misses": 3,
+          "inserts": 3,
+          "evictions": 0,
+          "rejected_inserts": 0
+        }
+      },
+      {
+        "profile": "P6",
+        "threads": 1,
+        "delta": {
+          "lookups": 4,
+          "hits": 1,
+          "misses": 3,
+          "inserts": 3,
+          "evictions": 0,
+          "rejected_inserts": 0
+        }
+      },
+      {
+        "profile": "P6",
+        "threads": 8,
+        "delta": {
+          "lookups": 4,
+          "hits": 1,
+          "misses": 3,
+          "inserts": 3,
+          "evictions": 0,
+          "rejected_inserts": 0
+        }
+      }
+    ],
+    "target_27B_or_910B_verified": false,
+    "MTP_enabled": false
+  },
+  "benchmark": {
+    "trials": 5,
+    "native_configurations": 44,
+    "runtime_configurations": 16,
+    "calls_per_hot_batch": 1000,
+    "hot_calls": 80000,
+    "timing": "Direct native timing includes plan loading, exact-key construction, lookup, calculation and publication; excludes TokenizerInfo/Grammar loading, compiler construction and statistics observation. Runtime recompilation and full-context hits separately measured.",
+    "hot_statistic": "Median of five 1000-call batch means, not individual-call or HTTP p95.",
+    "eight_thread_large_grammar_B": [
+      {
+        "profile": "P4",
+        "stage": "off_new_schema",
+        "median_ms": 24.833541,
+        "speedup_vs_off_same_target_grammar": 1.0
+      },
+      {
+        "profile": "P4",
+        "stage": "different_schema_shared_rule",
+        "median_ms": 27.643042,
+        "speedup_vs_off_same_target_grammar": 0.8983649845773124
+      },
+      {
+        "profile": "P6",
+        "stage": "off_new_schema",
+        "median_ms": 27.147208,
+        "speedup_vs_off_same_target_grammar": 1.0
+      },
+      {
+        "profile": "P6",
+        "stage": "different_schema_shared_rule",
+        "median_ms": 28.52725,
+        "speedup_vs_off_same_target_grammar": 0.9516237281897133
+      }
+    ],
+    "target_hardware_performance_claim": false
+  },
+  "actual_native_library": {
+    "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+    "sha256": "853d473de84263522d4105d5e8d5427b40a41f87c58c0cd86de6342c65ddfd28"
+  },
+  "source_sha256": {
+    "src/mixed_tokenizer/grammar_ir.py": "c3a02bd074b2b453977be7bbd64c57396ece368df168611c2de826ca675e5dcd",
+    "src/mixed_tokenizer/grammar_runtime.py": "ee09632e3e9d0891a2d5e54a3578c197ecaf43e0922428a4fcfc7248e8992800",
+    "tests/test_task03_rule_cache.py": "b40a75dbfa61521f8cc46458e9b640e3054d44f6141c307882071c5c50620cfe",
+    "tests/test_task03_rule_cache_native.py": "7656b6f1ea87508585f0a98c2bb07f03d4b784fa18e75919f23273533830946b",
+    "tests/test_task03_thread_native.py": "dab8661615d6082f5be6697631def84eb13a9cafdd87429ac4adc86ff71a30a5",
+    "scripts/benchmark_task03_rule_cache.py": "bd1cba31bd03464fc610fcec955480d534714115ca9599983789a1520637c954",
+    "scripts/run_task03_rule_cache_e2e.py": "874d200e53337036daa6f8343b9d10746825b218c232a670be2fa4825ed22d00",
+    "scripts/benchmark_task03_threads.py": "cb0d835e8ba30c75433714a996b08e4d544f640842a2c184a548104a38b4aa9b",
+    "scripts/run_task03_thread_e2e.py": "b56b3bd8df35ed6260f7307fb1a48c0b7020cff19d9d34ccfe3b688cecabdd29"
+  },
+  "native_source_sha256": {
+    "cpp/byte_compilation_plan.cc": "87cda88e14609eb819e81f42150b35515d67f6d900c0a2009db875142c1d6c25",
+    "cpp/byte_compilation_plan.h": "4700a8a4059bed77a126cc57338bac645bbcc9ec51e69b053e060aef96ff9918",
+    "cpp/grammar_compiler.cc": "4d6b8f6df07d9b4e531615dc62023bc4dae4d29d051016ea4d437d228145e1b6",
+    "cpp/grammar_functor.cc": "038e0fac738735a34fbf850543131e40379ba0f6558886eb25ab160712a97297",
+    "cpp/grammar_functor.h": "4eb4f11836104d40452951ed071a25d1b8aff354ad0d9e79cdd872a160be1f4a",
+    "cpp/support/container.h": "3ea92bf9284fcac70384646761e39bc36c19e79fde52fd328e9c143ae79bcbfa",
+    "cpp/tvm_ffi/tvm_ffi.cc": "7ec2a65b8ab2e29521b90f41067aab241fce66c5a5f1dcd7c1aed8a3309217ee",
+    "include/xgrammar/compiler.h": "e9e60b795a0b93608c1b2cdcde7efb9e5052c5e0f3341fb4ac94615ab1801672",
+    "python/xgrammar/compiler.py": "388a6890bf8ad1de3849da3f0999f45d1a09dea0dcb54892b0e1ee5a9b1a5a6a"
+  },
+  "vllm_source_sha256": {
+    "vllm/sampling_params.py": "96734ca72aea04361525df8c00ab8fb9457d6f23808636a18d0d7dbed557627b",
+    "vllm/utils/cpu_triton_utils.py": "c4acb37217c2a111eb892c9f82040052d2dac0c6416cb5e362f9879689302627",
+    "vllm/v1/structured_output/backend_types.py": "53be5c94cf8ae9504f5b5d8ab38864ee6c2f6bc0e63d01821ff700d08762ee91",
+    "vllm/v1/structured_output/backend_xgrammar.py": "c702832ff1b6de3d8696e7552ab9dbfe1370e92cfe4a8e5e0bf6b7a7f6fe79c8",
+    "vllm/v1/structured_output/request.py": "e80d296900675bae20e9e1bc35eb3480528f6ad223f7e62463e1259af717d81f"
+  },
+  "new_vllm_source_modification_in_V3": false,
+  "patch_sha256": {
+    "patches/xgrammar-0.2.8-scheme3-byte-grammar.patch": "a4bb28436f8e17f6ea6c67048d63f555d422a538c0e06ec54f498ab1684b8347",
+    "patches/xgrammar-0.2.8-scheme3-byte-grammar.manifest.json": "dde48e815ac9f9aa91d1a4739cfc7b53ae6405e33918ccee394e6812a597852b",
+    "patches/xgrammar-0.2.8-scheme3-rule-cache.patch": "ab0afcb347f750ea1a2e4827fbac19fd6d12e3b65f001e95b9fbc64d5c2e16d7",
+    "patches/xgrammar-0.2.8-scheme3-rule-cache.manifest.json": "c7b1adbc544358dd2b8f1959abf76f548eb29b6dc480d3a2884c4bc204b8b2eb"
+  },
+  "design_report": {
+    "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/output/混淆字节约束解码_方案3_T03原生跨规则缓存实现与验证增补.docx",
+    "sha256": "0a060205f5bc9c227682dc09681bc3d2567741dd87a441d59851057c728516da",
+    "pages": 10,
+    "visual_qa": "PASS; all pages inspected, additional root review of six pages."
+  },
+  "documentation_sha256": {
+    "README.md": "6ec2cc26006541aa71032a4022ff5e7f6352df5dd2fd1be9c48df829b7ca341e",
+    "docs/CHECKPOINTS.md": "002e6010bf83f2c522bb901da785ea34ba6de280165958748c6e187eafa1f1d1",
+    "docs/task03_rule_cache.md": "6c5e6edd69d040fcd2d6cc9cb5abdf4e0426dc631b2815c005f0cb96a0d44feb",
+    "docs/task03_design.md": "9898ef83103a2a13f3fec19d3e948d14744031af4f22b50ff3aa3277eed46766",
+    "docs/task03_acceptance.md": "e839dd020af5d5a5d77ff09ea172a843da37bc9aff016e93c2108391a116eba7",
+    "docs/task03_reproduction.md": "78082539bede27fe22e3efae100fd88e809c1120f000651c47691af484f6ea5d",
+    "docs/task03_review.md": "7ffca25c8250b605746ea1336ac932dcba52cb347f1ccf72c43c0987b5333d65",
+    "docs/task03_xgrammar_patch.md": "23301fa02a0b909c936ffd97e328e97b27b0bf22912fe61c81772ead7f3d706c",
+    "docs/reports/混淆字节约束解码_方案3_T03原生跨规则缓存实现与验证增补.docx": "0a060205f5bc9c227682dc09681bc3d2567741dd87a441d59851057c728516da"
+  },
+  "evidence_sha256": {
+    "benchmark-console.log": "64803f920e2f71c932d2480dead57e892b3f57b7315cb36dbd2a4843fcd20671",
+    "document-evidence.json": "56ba19b4ea7acb367f1bc0bf91b5c59ad5e37f43738e1b1f386dc2c5b86ee189",
+    "document-qa.json": "3480c7d6afe4f225e9ea82bb75f6ceca5673c524fbb299bde73ef047de2cf50d",
+    "e2e/P4-t1-off/server.log": "c5f0f3e4cd8a3ff6bd36bae568ba7d70f7f75eaee9bfca15b89b6ff076ec7f8c",
+    "e2e/P4-t1-on/server.log": "2ddcc0a8da84d2b71550364cc2f4360eea43ae9c400e2f9225c107b4217ccbeb",
+    "e2e/P4-t8-off/server.log": "02833f889c66e22cc9b2f5ec1d8f7a93248698ea2dc5193f5e0d274ea59c0327",
+    "e2e/P4-t8-on/server.log": "5a998d3a67d9b30dd76ea40fcc988ac824ca0b7289962160aa67069b12fee692",
+    "e2e/P6-t1-off/server.log": "c0f0663005ff53a40456d0c41d81b2cf12d90e56a8673b26be11e385e7acbb53",
+    "e2e/P6-t1-on/server.log": "eeb705d2d7fdec5dfe713e4a775a2427aa29ea07cb197d5916830c31cc44a5a7",
+    "e2e/P6-t8-off/server.log": "63693823f092c0c0b50c356887ccf7fe49cdd17023cd1c52bf9a64ffcdcdd125",
+    "e2e/P6-t8-on/server.log": "eff0847fd376c55f07239e9a8b4ba82f39720f1397d757e6993456351cee2bb6",
+    "e2e/e2e-manifest.json": "5a4c7095cbc0bba02f03dd0786e25563efbbcfe150022e855609160781eea525",
+    "e2e/summary.json": "a37bee2c35927cbaf2553b104484888f78886d62448f4f81318a5956ca36f5b7",
+    "e2e-console.log": "da0daa0dca95ba648ffd1108297b0f380cc6fa5e8a92a6230164e65b00164b9d",
+    "history/README.json": "e017592e20053eed17e23df72a4d39e3ed49a54ad70fb1c15ee7e5e6cbfd08ff",
+    "history/benchmark-default1-console.log": "887cbc9fc3af3d245c492779ccea0c8c97e9a8c7a4c43b14dfbb809e5bde0baf",
+    "history/e2e-interrupted-policy-change/P4-t1-off/server.log": "70d139119664eb1ccffb82000f05390b506c61dbd240b105957bc31ee130e5fe",
+    "history/e2e-interrupted-policy-change/e2e-manifest.json": "5a4c7095cbc0bba02f03dd0786e25563efbbcfe150022e855609160781eea525",
+    "history/e2e-interrupted-policy-change/summary.json": "fd6303fd6db58a3a609943faa1dd6b3a3316e6cec7b3c7ecf952fac8080b93a7",
+    "history/e2e-interrupted-policy-change-console.log": "0990a602c7cf7e209b1004a7c9d741dfc31c0a736d6cf7d2cbf1e81783e6026c",
+    "history/e2e-negative-options-error/P4-t1-off/server.log": "a44e92ebae2bfaa7adb6a8a4de98cf40433db091f2a5562e6d8c6fc3a7563fd1",
+    "history/e2e-negative-options-error/e2e-manifest.json": "5a4c7095cbc0bba02f03dd0786e25563efbbcfe150022e855609160781eea525",
+    "history/e2e-negative-options-error/summary.json": "f1bd159e2864926d3b1ceadfe774ddbc6d3b209546d79710c4486d69a1da0eba",
+    "history/e2e-negative-options-error-console.log": "d2eb61d5da1d54c9f997da5998d88023de5be3decdb6cf310adba6c3959180e2",
+    "history/e2e-nonstream-harness-error/P4-t1-off/server.log": "de14c38e903eb2c0efb6e5915d774ab5b8bcd391845f1d4fa810bf29eb2d64fb",
+    "history/e2e-nonstream-harness-error/e2e-manifest.json": "5a4c7095cbc0bba02f03dd0786e25563efbbcfe150022e855609160781eea525",
+    "history/e2e-nonstream-harness-error/summary.json": "3f1c681dedd10b53e7d41ef5e7327d9752933ca9e052ce0a2f6bb6b60d4e14eb",
+    "history/e2e-nonstream-harness-error-console.log": "98c8548a2fa6b1cfcb744799c09a7cde5084cfbc23ad1f22dbc5c332a4954c0a",
+    "history/performance-default1/benchmark.json": "aa7f91961c84f57fe058e83094b9acdb5cc37c61c89e54d474492f85c0edc8da",
+    "history/performance-default1/coding_agent_16_files_16_checks.sources.json": "47f8eed2cfb729cc25ea383ab95c335388c864bdde72f43f1569bea9dae50cb9",
+    "history/performance-default1/small_shared_path_loop.sources.json": "cc8d923930dee3b8b7cabf2a5ed14807908ff8b575111ac30f9749113dd7b6de",
+    "history/regression-default1.log": "01c04a3e8e032897d23bf3ed9edec65c9abca181e28870f523c4bc1bacdb1a82",
+    "history/regression-interim-test-snapshot.log": "e258b991e4a34cf58eb6c69e3a567a008b44479c8eea3357ab6384c514df0791",
+    "history/unit-console-initial.log": "53b4f0e7580ac23cb7c36c76ea38aef910d9193afa383ea3adf1d9381b402585",
+    "history/unit-focused-initial.log": "73fa89b419a1deec42a9a3059e9cecc57525c883c7ad220f07e0ad19434b28c5",
+    "legacy-equivalence.json": "af2f36cec90dd775e7bfc57d7f55d0ef698e3f87b4ea3ef3815e1e55a9fa60e6",
+    "native-build.json": "f67281f1acfecdacdeeafcd3760b82874cdd549abdf697f8aa622c8e0fdea23b",
+    "native-tests.log": "2c6f3724dba814e84c6000a0c92f6e607b8cde6c5c711f79c82ab4f51fc3eef9",
+    "patch-verification/result.json": "65ee18dc620c79a06256fff21499dfb5768d72f5eb51773016416f7826ebed00",
+    "performance/benchmark.json": "e7c8e8875ee80d3fc92b399cbc47b3c1816821d922686c265857b820049a5c68",
+    "performance/coding_agent_16_files_16_checks.sources.json": "47f8eed2cfb729cc25ea383ab95c335388c864bdde72f43f1569bea9dae50cb9",
+    "performance/small_shared_path_loop.sources.json": "cc8d923930dee3b8b7cabf2a5ed14807908ff8b575111ac30f9749113dd7b6de",
+    "quality-checks.json": "c97217ed77e28b0d371851e9785aee84fc4dd8a0cf21b0d1a512370aaa46579d",
+    "regression-unit.log": "1cc7581ac7a260ff31af8a2b53b6f755f79212bc50cbba1db03ae65b0043a969",
+    "thread-regression.json": "3e0793cb25b72e308acb007070d02d923d1ce099cce4264730cec4d6fe2e6e7c",
+    "unit-console.log": "a31d5e3c6d330c3c8e1e5239b7385f702dee69c0ebcac2c78dfd89aa3f734a9b",
+    "unit-report.json": "e89ac177d1fe4e80aaab04c5650859d31197911187fecf1467f26d9161d70c3c"
+  },
+  "history_note": "Historical aborted runs and test-driver corrections are retained under history/ with README.json; only top-level final source-matching evidence supports current results.",
+  "review_limitations": [
+    "Fixed supported FSM path and trusted immutable artifacts; no arbitrary schema/backend expansion.",
+    "No ThreadSanitizer or injected allocation-failure execution.",
+    "Cache key memory and final classification memory are budgeted; budget is not total process RSS.",
+    "Normal upstream unlimited whole-Grammar cache Clear leaves stale current_size counter; not fixed in this scope; new byte statistics reset correctly.",
+    "CPU tiny E2E harness currently macOS-specific for actual library loader verification; Linux/910B requires that harness check adapted."
+  ],
+  "updated_utc": "2026-11-12T04:37:28.827472+00:00"
+}

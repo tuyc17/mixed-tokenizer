@@ -1,0 +1,6903 @@
+{
+  "status": "PASS",
+  "compiler_or_matcher_mocked": false,
+  "threads": [
+    1,
+    8
+  ],
+  "shared_grammar": [
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 18,
+      "accept_result_comparisons": 11,
+      "rollback_operations_per_matcher": 6,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 1,
+      "grammar": "RC_A",
+      "stats_delta": {
+        "lookups": 4,
+        "hits": 0,
+        "misses": 4,
+        "inserts": 4,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "final_stats": {
+        "enabled": true,
+        "lookups": 4,
+        "hits": 0,
+        "misses": 4,
+        "inserts": 4,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 4,
+        "bytes": 68753,
+        "key_bytes": 18453,
+        "limit_bytes": -1
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 18,
+      "accept_result_comparisons": 11,
+      "rollback_operations_per_matcher": 6,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 1,
+      "grammar": "RC_B",
+      "stats_delta": {
+        "lookups": 4,
+        "hits": 1,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "final_stats": {
+        "enabled": true,
+        "lookups": 8,
+        "hits": 1,
+        "misses": 7,
+        "inserts": 7,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 7,
+        "bytes": 78228,
+        "key_bytes": 27356,
+        "limit_bytes": -1
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 18,
+      "accept_result_comparisons": 11,
+      "rollback_operations_per_matcher": 6,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 1,
+      "grammar": "RC_C",
+      "stats_delta": {
+        "lookups": 4,
+        "hits": 1,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "final_stats": {
+        "enabled": true,
+        "lookups": 12,
+        "hits": 2,
+        "misses": 10,
+        "inserts": 10,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 10,
+        "bytes": 104165,
+        "key_bytes": 52721,
+        "limit_bytes": -1
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 18,
+      "accept_result_comparisons": 11,
+      "rollback_operations_per_matcher": 6,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 8,
+      "grammar": "RC_A",
+      "stats_delta": {
+        "lookups": 4,
+        "hits": 0,
+        "misses": 4,
+        "inserts": 4,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "final_stats": {
+        "enabled": true,
+        "lookups": 4,
+        "hits": 0,
+        "misses": 4,
+        "inserts": 4,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 4,
+        "bytes": 68753,
+        "key_bytes": 18453,
+        "limit_bytes": -1
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 18,
+      "accept_result_comparisons": 11,
+      "rollback_operations_per_matcher": 6,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 8,
+      "grammar": "RC_B",
+      "stats_delta": {
+        "lookups": 4,
+        "hits": 1,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "final_stats": {
+        "enabled": true,
+        "lookups": 8,
+        "hits": 1,
+        "misses": 7,
+        "inserts": 7,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 7,
+        "bytes": 78228,
+        "key_bytes": 27356,
+        "limit_bytes": -1
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 18,
+      "accept_result_comparisons": 11,
+      "rollback_operations_per_matcher": 6,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 8,
+      "grammar": "RC_C",
+      "stats_delta": {
+        "lookups": 4,
+        "hits": 1,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "final_stats": {
+        "enabled": true,
+        "lookups": 12,
+        "hits": 2,
+        "misses": 10,
+        "inserts": 10,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 10,
+        "bytes": 104165,
+        "key_bytes": 52721,
+        "limit_bytes": -1
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 18,
+      "accept_result_comparisons": 11,
+      "rollback_operations_per_matcher": 6,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 1,
+      "grammar": "RC_A",
+      "stats_delta": {
+        "lookups": 4,
+        "hits": 0,
+        "misses": 4,
+        "inserts": 4,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "final_stats": {
+        "enabled": true,
+        "lookups": 4,
+        "hits": 0,
+        "misses": 4,
+        "inserts": 4,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 4,
+        "bytes": 69321,
+        "key_bytes": 19021,
+        "limit_bytes": -1
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 18,
+      "accept_result_comparisons": 11,
+      "rollback_operations_per_matcher": 6,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 1,
+      "grammar": "RC_B",
+      "stats_delta": {
+        "lookups": 4,
+        "hits": 1,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "final_stats": {
+        "enabled": true,
+        "lookups": 8,
+        "hits": 1,
+        "misses": 7,
+        "inserts": 7,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 7,
+        "bytes": 87027,
+        "key_bytes": 36155,
+        "limit_bytes": -1
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 18,
+      "accept_result_comparisons": 11,
+      "rollback_operations_per_matcher": 6,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 1,
+      "grammar": "RC_C",
+      "stats_delta": {
+        "lookups": 4,
+        "hits": 1,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "final_stats": {
+        "enabled": true,
+        "lookups": 12,
+        "hits": 2,
+        "misses": 10,
+        "inserts": 10,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 10,
+        "bytes": 112964,
+        "key_bytes": 61520,
+        "limit_bytes": -1
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 18,
+      "accept_result_comparisons": 11,
+      "rollback_operations_per_matcher": 6,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 8,
+      "grammar": "RC_A",
+      "stats_delta": {
+        "lookups": 4,
+        "hits": 0,
+        "misses": 4,
+        "inserts": 4,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "final_stats": {
+        "enabled": true,
+        "lookups": 4,
+        "hits": 0,
+        "misses": 4,
+        "inserts": 4,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 4,
+        "bytes": 69321,
+        "key_bytes": 19021,
+        "limit_bytes": -1
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 18,
+      "accept_result_comparisons": 11,
+      "rollback_operations_per_matcher": 6,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 8,
+      "grammar": "RC_B",
+      "stats_delta": {
+        "lookups": 4,
+        "hits": 1,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "final_stats": {
+        "enabled": true,
+        "lookups": 8,
+        "hits": 1,
+        "misses": 7,
+        "inserts": 7,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 7,
+        "bytes": 87027,
+        "key_bytes": 36155,
+        "limit_bytes": -1
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 18,
+      "accept_result_comparisons": 11,
+      "rollback_operations_per_matcher": 6,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 8,
+      "grammar": "RC_C",
+      "stats_delta": {
+        "lookups": 4,
+        "hits": 1,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "final_stats": {
+        "enabled": true,
+        "lookups": 12,
+        "hits": 2,
+        "misses": 10,
+        "inserts": 10,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 10,
+        "bytes": 112964,
+        "key_bytes": 61520,
+        "limit_bytes": -1
+      }
+    }
+  ],
+  "full_vocabulary": [
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 51,
+      "accept_result_comparisons": 33,
+      "rollback_operations_per_matcher": 17,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "F05",
+      "stage": "cold_on",
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 0,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 51,
+      "accept_result_comparisons": 33,
+      "rollback_operations_per_matcher": 17,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "F05",
+      "stage": "warm_rule_recompile",
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 51,
+      "accept_result_comparisons": 33,
+      "rollback_operations_per_matcher": 17,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "F05",
+      "stage": "cold_on",
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 0,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 51,
+      "accept_result_comparisons": 33,
+      "rollback_operations_per_matcher": 17,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "F05",
+      "stage": "warm_rule_recompile",
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 30,
+      "accept_result_comparisons": 19,
+      "rollback_operations_per_matcher": 10,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "F07",
+      "stage": "cold_on",
+      "stats_delta": {
+        "lookups": 24,
+        "hits": 0,
+        "misses": 24,
+        "inserts": 24,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 30,
+      "accept_result_comparisons": 19,
+      "rollback_operations_per_matcher": 10,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "F07",
+      "stage": "warm_rule_recompile",
+      "stats_delta": {
+        "lookups": 24,
+        "hits": 24,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 30,
+      "accept_result_comparisons": 19,
+      "rollback_operations_per_matcher": 10,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "F07",
+      "stage": "cold_on",
+      "stats_delta": {
+        "lookups": 24,
+        "hits": 0,
+        "misses": 24,
+        "inserts": 24,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 30,
+      "accept_result_comparisons": 19,
+      "rollback_operations_per_matcher": 10,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "F07",
+      "stage": "warm_rule_recompile",
+      "stats_delta": {
+        "lookups": 24,
+        "hits": 24,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 42,
+      "accept_result_comparisons": 27,
+      "rollback_operations_per_matcher": 14,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "F11",
+      "stage": "cold_on",
+      "stats_delta": {
+        "lookups": 42,
+        "hits": 0,
+        "misses": 42,
+        "inserts": 42,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 42,
+      "accept_result_comparisons": 27,
+      "rollback_operations_per_matcher": 14,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "F11",
+      "stage": "warm_rule_recompile",
+      "stats_delta": {
+        "lookups": 42,
+        "hits": 42,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 42,
+      "accept_result_comparisons": 27,
+      "rollback_operations_per_matcher": 14,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "F11",
+      "stage": "cold_on",
+      "stats_delta": {
+        "lookups": 42,
+        "hits": 0,
+        "misses": 42,
+        "inserts": 42,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 42,
+      "accept_result_comparisons": 27,
+      "rollback_operations_per_matcher": 14,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "F11",
+      "stage": "warm_rule_recompile",
+      "stats_delta": {
+        "lookups": 42,
+        "hits": 42,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 24,
+      "accept_result_comparisons": 15,
+      "rollback_operations_per_matcher": 8,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "F12",
+      "stage": "cold_on",
+      "stats_delta": {
+        "lookups": 8,
+        "hits": 0,
+        "misses": 8,
+        "inserts": 8,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 24,
+      "accept_result_comparisons": 15,
+      "rollback_operations_per_matcher": 8,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "F12",
+      "stage": "warm_rule_recompile",
+      "stats_delta": {
+        "lookups": 8,
+        "hits": 8,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 24,
+      "accept_result_comparisons": 15,
+      "rollback_operations_per_matcher": 8,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "F12",
+      "stage": "cold_on",
+      "stats_delta": {
+        "lookups": 8,
+        "hits": 0,
+        "misses": 8,
+        "inserts": 8,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 24,
+      "accept_result_comparisons": 15,
+      "rollback_operations_per_matcher": 8,
+      "reset_operations_per_matcher": 1,
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "F12",
+      "stage": "warm_rule_recompile",
+      "stats_delta": {
+        "lookups": 8,
+        "hits": 8,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 51,
+      "accept_result_comparisons": 33,
+      "rollback_operations_per_matcher": 17,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "F05",
+      "stage": "cold_on",
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 0,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 51,
+      "accept_result_comparisons": 33,
+      "rollback_operations_per_matcher": 17,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "F05",
+      "stage": "warm_rule_recompile",
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 51,
+      "accept_result_comparisons": 33,
+      "rollback_operations_per_matcher": 17,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "F05",
+      "stage": "cold_on",
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 0,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 51,
+      "accept_result_comparisons": 33,
+      "rollback_operations_per_matcher": 17,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "F05",
+      "stage": "warm_rule_recompile",
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 30,
+      "accept_result_comparisons": 19,
+      "rollback_operations_per_matcher": 10,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "F07",
+      "stage": "cold_on",
+      "stats_delta": {
+        "lookups": 24,
+        "hits": 0,
+        "misses": 24,
+        "inserts": 24,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 30,
+      "accept_result_comparisons": 19,
+      "rollback_operations_per_matcher": 10,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "F07",
+      "stage": "warm_rule_recompile",
+      "stats_delta": {
+        "lookups": 24,
+        "hits": 24,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 30,
+      "accept_result_comparisons": 19,
+      "rollback_operations_per_matcher": 10,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "F07",
+      "stage": "cold_on",
+      "stats_delta": {
+        "lookups": 24,
+        "hits": 0,
+        "misses": 24,
+        "inserts": 24,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 30,
+      "accept_result_comparisons": 19,
+      "rollback_operations_per_matcher": 10,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "F07",
+      "stage": "warm_rule_recompile",
+      "stats_delta": {
+        "lookups": 24,
+        "hits": 24,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 42,
+      "accept_result_comparisons": 27,
+      "rollback_operations_per_matcher": 14,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "F11",
+      "stage": "cold_on",
+      "stats_delta": {
+        "lookups": 42,
+        "hits": 0,
+        "misses": 42,
+        "inserts": 42,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 42,
+      "accept_result_comparisons": 27,
+      "rollback_operations_per_matcher": 14,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "F11",
+      "stage": "warm_rule_recompile",
+      "stats_delta": {
+        "lookups": 42,
+        "hits": 42,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 42,
+      "accept_result_comparisons": 27,
+      "rollback_operations_per_matcher": 14,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "F11",
+      "stage": "cold_on",
+      "stats_delta": {
+        "lookups": 42,
+        "hits": 0,
+        "misses": 42,
+        "inserts": 42,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 42,
+      "accept_result_comparisons": 27,
+      "rollback_operations_per_matcher": 14,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "F11",
+      "stage": "warm_rule_recompile",
+      "stats_delta": {
+        "lookups": 42,
+        "hits": 42,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 24,
+      "accept_result_comparisons": 15,
+      "rollback_operations_per_matcher": 8,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "F12",
+      "stage": "cold_on",
+      "stats_delta": {
+        "lookups": 8,
+        "hits": 0,
+        "misses": 8,
+        "inserts": 8,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 24,
+      "accept_result_comparisons": 15,
+      "rollback_operations_per_matcher": 8,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "F12",
+      "stage": "warm_rule_recompile",
+      "stats_delta": {
+        "lookups": 8,
+        "hits": 8,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 24,
+      "accept_result_comparisons": 15,
+      "rollback_operations_per_matcher": 8,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "F12",
+      "stage": "cold_on",
+      "stats_delta": {
+        "lookups": 8,
+        "hits": 0,
+        "misses": 8,
+        "inserts": 8,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "mask_width": 248320,
+      "mask_words": 7760,
+      "full_mask_comparisons": 24,
+      "accept_result_comparisons": 15,
+      "rollback_operations_per_matcher": 8,
+      "reset_operations_per_matcher": 1,
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "F12",
+      "stage": "warm_rule_recompile",
+      "stats_delta": {
+        "lookups": 8,
+        "hits": 8,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    }
+  ],
+  "hooks": [
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_MAIN",
+      "options": {},
+      "stage": "cold",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 0,
+        "misses": 2,
+        "inserts": 2,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_MAIN",
+      "options": {},
+      "stage": "warm",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_MAIN",
+      "options": {},
+      "stage": "cold",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 0,
+        "misses": 2,
+        "inserts": 2,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_MAIN",
+      "options": {},
+      "stage": "warm",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_PLAN",
+      "options": {},
+      "stage": "cold",
+      "full_mask_comparisons": 6,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 0,
+        "misses": 2,
+        "inserts": 2,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_PLAN",
+      "options": {},
+      "stage": "warm",
+      "full_mask_comparisons": 6,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_PLAN",
+      "options": {},
+      "stage": "cold",
+      "full_mask_comparisons": 6,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 0,
+        "misses": 2,
+        "inserts": 2,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_PLAN",
+      "options": {},
+      "stage": "warm",
+      "full_mask_comparisons": 6,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_ASCII",
+      "options": {},
+      "stage": "cold",
+      "full_mask_comparisons": 7,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_ASCII",
+      "options": {},
+      "stage": "warm",
+      "full_mask_comparisons": 7,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 1,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_ASCII",
+      "options": {},
+      "stage": "cold",
+      "full_mask_comparisons": 7,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_ASCII",
+      "options": {},
+      "stage": "warm",
+      "full_mask_comparisons": 7,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 1,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 998
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 998
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 1,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 998
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 998
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 1,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 999
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 999
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 1,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 999
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 999
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 1,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 1000
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 1000
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 1,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 1000
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 1000
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 1,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 0
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 0,
+        "misses": 2,
+        "inserts": 2,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 0
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 0
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 0,
+        "misses": 2,
+        "inserts": 2,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 0
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 1
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 0,
+        "misses": 2,
+        "inserts": 2,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 1
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 1
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 0,
+        "misses": 2,
+        "inserts": 2,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 1
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 2
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 0,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 2
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 2
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 0,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 2
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 3
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 0,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 3
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 3
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 0,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 3
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 4
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 6,
+      "stats_delta": {
+        "lookups": 5,
+        "hits": 0,
+        "misses": 5,
+        "inserts": 5,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 4
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 6,
+      "stats_delta": {
+        "lookups": 5,
+        "hits": 5,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 4
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 6,
+      "stats_delta": {
+        "lookups": 5,
+        "hits": 0,
+        "misses": 5,
+        "inserts": 5,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P4",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 4
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 6,
+      "stats_delta": {
+        "lookups": 5,
+        "hits": 5,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_MAIN",
+      "options": {},
+      "stage": "cold",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 0,
+        "misses": 2,
+        "inserts": 2,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_MAIN",
+      "options": {},
+      "stage": "warm",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_MAIN",
+      "options": {},
+      "stage": "cold",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 0,
+        "misses": 2,
+        "inserts": 2,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_MAIN",
+      "options": {},
+      "stage": "warm",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_PLAN",
+      "options": {},
+      "stage": "cold",
+      "full_mask_comparisons": 6,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 0,
+        "misses": 2,
+        "inserts": 2,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_PLAN",
+      "options": {},
+      "stage": "warm",
+      "full_mask_comparisons": 6,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_PLAN",
+      "options": {},
+      "stage": "cold",
+      "full_mask_comparisons": 6,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 0,
+        "misses": 2,
+        "inserts": 2,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_PLAN",
+      "options": {},
+      "stage": "warm",
+      "full_mask_comparisons": 6,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_ASCII",
+      "options": {},
+      "stage": "cold",
+      "full_mask_comparisons": 7,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_ASCII",
+      "options": {},
+      "stage": "warm",
+      "full_mask_comparisons": 7,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 1,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_ASCII",
+      "options": {},
+      "stage": "cold",
+      "full_mask_comparisons": 7,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_ASCII",
+      "options": {},
+      "stage": "warm",
+      "full_mask_comparisons": 7,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 1,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 998
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 998
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 1,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 998
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 998
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 1,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 999
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 999
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 1,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 999
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 999
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 1,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 1000
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 1000
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 1,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 1000
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_THRESHOLD",
+      "options": {
+        "threshold_n": 1000
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 1,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 0
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 0,
+        "misses": 2,
+        "inserts": 2,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 0
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 0
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 0,
+        "misses": 2,
+        "inserts": 2,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 0
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 4,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 1
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 0,
+        "misses": 2,
+        "inserts": 2,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 1
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 1
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 0,
+        "misses": 2,
+        "inserts": 2,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 1
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 2
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 0,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 2
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 2
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 0,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 2
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 3
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 0,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 3
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 3
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 0,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 3
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 8,
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 4
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 6,
+      "stats_delta": {
+        "lookups": 5,
+        "hits": 0,
+        "misses": 5,
+        "inserts": 5,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 1,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 4
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 6,
+      "stats_delta": {
+        "lookups": 5,
+        "hits": 5,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 4
+      },
+      "stage": "cold",
+      "full_mask_comparisons": 6,
+      "stats_delta": {
+        "lookups": 5,
+        "hits": 0,
+        "misses": 5,
+        "inserts": 5,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "profile": "P6",
+      "threads": 8,
+      "fixture": "C_OBSERVER",
+      "options": {
+        "observer_case": 4
+      },
+      "stage": "warm",
+      "full_mask_comparisons": 6,
+      "stats_delta": {
+        "lookups": 5,
+        "hits": 5,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    }
+  ],
+  "generated": [
+    {
+      "index": 0,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 16,
+      "warm_stats_delta": {
+        "lookups": 12,
+        "hits": 12,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 0,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 16,
+      "warm_stats_delta": {
+        "lookups": 12,
+        "hits": 12,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 0,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 16,
+      "warm_stats_delta": {
+        "lookups": 12,
+        "hits": 12,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 0,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 16,
+      "warm_stats_delta": {
+        "lookups": 12,
+        "hits": 12,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 1,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 13,
+        "hits": 13,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 1,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 13,
+        "hits": 13,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 1,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 13,
+        "hits": 13,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 1,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 13,
+        "hits": 13,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 2,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 2,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 2,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 2,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 3,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 8,
+        "hits": 8,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 3,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 8,
+        "hits": 8,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 3,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 8,
+        "hits": 8,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 3,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 8,
+        "hits": 8,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 4,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 4,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 4,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 4,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 5,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 12,
+        "hits": 12,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 5,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 12,
+        "hits": 12,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 5,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 12,
+        "hits": 12,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 5,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 12,
+        "hits": 12,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 6,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 16,
+        "hits": 16,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 6,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 16,
+        "hits": 16,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 6,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 16,
+        "hits": 16,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 6,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 16,
+        "hits": 16,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 7,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 7,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 7,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 7,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 8,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 6,
+        "hits": 6,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 8,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 6,
+        "hits": 6,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 8,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 6,
+        "hits": 6,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 8,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 6,
+        "hits": 6,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 9,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 9,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 9,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 9,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 10,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 11,
+        "hits": 11,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 10,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 11,
+        "hits": 11,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 10,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 11,
+        "hits": 11,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 10,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 11,
+        "hits": 11,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 11,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 11,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 11,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 11,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 12,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 16,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 12,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 16,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 12,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 16,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 12,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 16,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 13,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 13,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 13,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 13,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 14,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 14,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 14,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 14,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 15,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 15,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 15,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 15,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 16,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 11,
+        "hits": 11,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 16,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 11,
+        "hits": 11,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 16,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 11,
+        "hits": 11,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 16,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 11,
+        "hits": 11,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 17,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 17,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 17,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 17,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 18,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 18,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 18,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 18,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 19,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 5,
+        "hits": 5,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 19,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 5,
+        "hits": 5,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 19,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 5,
+        "hits": 5,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 19,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 5,
+        "hits": 5,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 20,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 20,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 20,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 20,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 21,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 21,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 21,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 21,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 22,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 20,
+      "warm_stats_delta": {
+        "lookups": 9,
+        "hits": 9,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 22,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 20,
+      "warm_stats_delta": {
+        "lookups": 9,
+        "hits": 9,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 22,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 20,
+      "warm_stats_delta": {
+        "lookups": 9,
+        "hits": 9,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 22,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 20,
+      "warm_stats_delta": {
+        "lookups": 9,
+        "hits": 9,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 23,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 13,
+        "hits": 13,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 23,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 13,
+        "hits": 13,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 23,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 13,
+        "hits": 13,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 23,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 13,
+        "hits": 13,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 24,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 11,
+        "hits": 11,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 24,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 11,
+        "hits": 11,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 24,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 11,
+        "hits": 11,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 24,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 11,
+        "hits": 11,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 25,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 25,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 25,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 25,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 26,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 16,
+        "hits": 16,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 26,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 16,
+        "hits": 16,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 26,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 16,
+        "hits": 16,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 26,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 16,
+        "hits": 16,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 27,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 16,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 27,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 16,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 27,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 16,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 27,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 16,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 28,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 28,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 28,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 28,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 29,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 29,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 29,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 29,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 30,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 5,
+        "hits": 5,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 30,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 5,
+        "hits": 5,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 30,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 5,
+        "hits": 5,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 30,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 5,
+        "hits": 5,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 31,
+      "family": "U",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 31,
+      "family": "U",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 31,
+      "family": "U",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 31,
+      "family": "U",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 8,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 32,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 11,
+        "hits": 11,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 32,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 11,
+        "hits": 11,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 32,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 11,
+        "hits": 11,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 32,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 11,
+        "hits": 11,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 33,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 33,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 33,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 33,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 34,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 34,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 34,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 34,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 35,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 35,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 35,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 35,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 2,
+        "hits": 2,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 36,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 5,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 36,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 5,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 36,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 5,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 36,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 5,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 37,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 16,
+        "hits": 16,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 37,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 16,
+        "hits": 16,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 37,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 16,
+        "hits": 16,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 37,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 16,
+        "hits": 16,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 38,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 38,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 38,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 38,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 39,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 9,
+        "hits": 9,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 39,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 9,
+        "hits": 9,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 39,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 9,
+        "hits": 9,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 39,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 9,
+        "hits": 9,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 40,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 13,
+        "hits": 13,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 40,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 13,
+        "hits": 13,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 40,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 13,
+        "hits": 13,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 40,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 13,
+        "hits": 13,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 41,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 41,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 41,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 41,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 42,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 42,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 42,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 42,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 43,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 13,
+        "hits": 13,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 43,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 13,
+        "hits": 13,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 43,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 13,
+        "hits": 13,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 43,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 12,
+      "warm_stats_delta": {
+        "lookups": 13,
+        "hits": 13,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 44,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 7,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 44,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 7,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 44,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 7,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 44,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 7,
+      "warm_stats_delta": {
+        "lookups": 10,
+        "hits": 10,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 45,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 20,
+        "hits": 20,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 45,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 20,
+        "hits": 20,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 45,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 20,
+        "hits": 20,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 45,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 20,
+        "hits": 20,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 46,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 9,
+        "hits": 9,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 46,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 9,
+        "hits": 9,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 46,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 9,
+        "hits": 9,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 46,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 9,
+        "hits": 9,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 47,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 7,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 47,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 7,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 47,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 7,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 47,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 7,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 48,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 22,
+        "hits": 22,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 48,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 22,
+        "hits": 22,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 48,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 22,
+        "hits": 22,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 48,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 22,
+        "hits": 22,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 49,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 9,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 49,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 9,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 49,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 9,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 49,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 9,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 50,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 50,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 50,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 50,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 51,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 7,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 51,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 7,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 51,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 7,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 51,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 7,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 52,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 8,
+        "hits": 8,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 52,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 8,
+        "hits": 8,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 52,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 8,
+        "hits": 8,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 52,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 8,
+        "hits": 8,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 53,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 53,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 53,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 53,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 54,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 7,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 54,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 7,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 54,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 7,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 54,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 7,
+      "warm_stats_delta": {
+        "lookups": 14,
+        "hits": 14,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 55,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 12,
+        "hits": 12,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 55,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 12,
+        "hits": 12,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 55,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 12,
+        "hits": 12,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 55,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 12,
+        "hits": 12,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 56,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 56,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 56,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 56,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 57,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 11,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 57,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 11,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 57,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 11,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 57,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 11,
+      "warm_stats_delta": {
+        "lookups": 3,
+        "hits": 3,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 58,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 4,
+      "warm_stats_delta": {
+        "lookups": 15,
+        "hits": 15,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 58,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 4,
+      "warm_stats_delta": {
+        "lookups": 15,
+        "hits": 15,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 58,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 4,
+      "warm_stats_delta": {
+        "lookups": 15,
+        "hits": 15,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 58,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 4,
+      "warm_stats_delta": {
+        "lookups": 15,
+        "hits": 15,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 59,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 59,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 59,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 59,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 14,
+      "warm_stats_delta": {
+        "lookups": 7,
+        "hits": 7,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 60,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 8,
+        "hits": 8,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 60,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 8,
+        "hits": 8,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 60,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 8,
+        "hits": 8,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 60,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 10,
+      "warm_stats_delta": {
+        "lookups": 8,
+        "hits": 8,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 61,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 6,
+        "hits": 6,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 61,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 6,
+        "hits": 6,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 61,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 6,
+        "hits": 6,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 61,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 6,
+      "warm_stats_delta": {
+        "lookups": 6,
+        "hits": 6,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 62,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 11,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 62,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 11,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 62,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 11,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 62,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 11,
+      "warm_stats_delta": {
+        "lookups": 4,
+        "hits": 4,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 63,
+      "family": "B",
+      "profile": "P4",
+      "threads": 1,
+      "full_mask_comparisons": 5,
+      "warm_stats_delta": {
+        "lookups": 18,
+        "hits": 18,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 63,
+      "family": "B",
+      "profile": "P4",
+      "threads": 8,
+      "full_mask_comparisons": 5,
+      "warm_stats_delta": {
+        "lookups": 18,
+        "hits": 18,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 63,
+      "family": "B",
+      "profile": "P6",
+      "threads": 1,
+      "full_mask_comparisons": 5,
+      "warm_stats_delta": {
+        "lookups": 18,
+        "hits": 18,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    },
+    {
+      "index": 63,
+      "family": "B",
+      "profile": "P6",
+      "threads": 8,
+      "full_mask_comparisons": 5,
+      "warm_stats_delta": {
+        "lookups": 18,
+        "hits": 18,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 0
+      }
+    }
+  ],
+  "mutations": [
+    {
+      "threads": 1,
+      "mutation": "ascii_predicate",
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "cache_off_equivalent": true,
+      "invalid_plan_rejected_before_lookup": true,
+      "count_mismatch_rejected_before_lookup": true,
+      "serialized_IR_diagnostic_mutation": false
+    },
+    {
+      "threads": 1,
+      "mutation": "empty_candidate_interval",
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 1,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "cache_off_equivalent": true,
+      "invalid_plan_rejected_before_lookup": true,
+      "count_mismatch_rejected_before_lookup": true,
+      "serialized_IR_diagnostic_mutation": false
+    },
+    {
+      "threads": 1,
+      "mutation": "observer_machine",
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 1,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "cache_off_equivalent": true,
+      "invalid_plan_rejected_before_lookup": true,
+      "count_mismatch_rejected_before_lookup": true,
+      "serialized_IR_diagnostic_mutation": false
+    },
+    {
+      "threads": 1,
+      "mutation": "exact_lookahead_flag",
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 2,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "cache_off_equivalent": true,
+      "invalid_plan_rejected_before_lookup": true,
+      "count_mismatch_rejected_before_lookup": true,
+      "serialized_IR_diagnostic_mutation": true
+    },
+    {
+      "threads": 1,
+      "mutation": "root_role",
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 2,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "cache_off_equivalent": true,
+      "invalid_plan_rejected_before_lookup": true,
+      "count_mismatch_rejected_before_lookup": true,
+      "serialized_IR_diagnostic_mutation": true
+    },
+    {
+      "threads": 8,
+      "mutation": "ascii_predicate",
+      "stats_delta": {
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "cache_off_equivalent": true,
+      "invalid_plan_rejected_before_lookup": true,
+      "count_mismatch_rejected_before_lookup": true,
+      "serialized_IR_diagnostic_mutation": false
+    },
+    {
+      "threads": 8,
+      "mutation": "empty_candidate_interval",
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 1,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "cache_off_equivalent": true,
+      "invalid_plan_rejected_before_lookup": true,
+      "count_mismatch_rejected_before_lookup": true,
+      "serialized_IR_diagnostic_mutation": false
+    },
+    {
+      "threads": 8,
+      "mutation": "observer_machine",
+      "stats_delta": {
+        "lookups": 2,
+        "hits": 1,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "cache_off_equivalent": true,
+      "invalid_plan_rejected_before_lookup": true,
+      "count_mismatch_rejected_before_lookup": true,
+      "serialized_IR_diagnostic_mutation": false
+    },
+    {
+      "threads": 8,
+      "mutation": "exact_lookahead_flag",
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 2,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "cache_off_equivalent": true,
+      "invalid_plan_rejected_before_lookup": true,
+      "count_mismatch_rejected_before_lookup": true,
+      "serialized_IR_diagnostic_mutation": true
+    },
+    {
+      "threads": 8,
+      "mutation": "root_role",
+      "stats_delta": {
+        "lookups": 3,
+        "hits": 2,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0
+      },
+      "cache_off_equivalent": true,
+      "invalid_plan_rejected_before_lookup": true,
+      "count_mismatch_rejected_before_lookup": true,
+      "serialized_IR_diagnostic_mutation": true
+    }
+  ],
+  "lifecycle": [
+    {
+      "threads": 1,
+      "failure_before": {
+        "enabled": true,
+        "lookups": 3,
+        "hits": 0,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 3,
+        "bytes": 2857,
+        "key_bytes": 2837,
+        "limit_bytes": -1
+      },
+      "failure_after": {
+        "enabled": true,
+        "lookups": 4,
+        "hits": 0,
+        "misses": 4,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 3,
+        "bytes": 2857,
+        "key_bytes": 2837,
+        "limit_bytes": -1
+      },
+      "zero_budget": {
+        "enabled": true,
+        "lookups": 6,
+        "hits": 0,
+        "misses": 6,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 6,
+        "entries": 0,
+        "bytes": 0,
+        "key_bytes": 0,
+        "limit_bytes": 0
+      },
+      "new_grammar_recovered": true
+    },
+    {
+      "threads": 8,
+      "failure_before": {
+        "enabled": true,
+        "lookups": 3,
+        "hits": 0,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 3,
+        "bytes": 2857,
+        "key_bytes": 2837,
+        "limit_bytes": -1
+      },
+      "failure_after": {
+        "enabled": true,
+        "lookups": 6,
+        "hits": 2,
+        "misses": 4,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 3,
+        "bytes": 2857,
+        "key_bytes": 2837,
+        "limit_bytes": -1
+      },
+      "zero_budget": {
+        "enabled": true,
+        "lookups": 6,
+        "hits": 0,
+        "misses": 6,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 6,
+        "entries": 0,
+        "bytes": 0,
+        "key_bytes": 0,
+        "limit_bytes": 0
+      },
+      "new_grammar_recovered": true
+    },
+    {
+      "bounded_eviction": {
+        "enabled": true,
+        "lookups": 1024,
+        "hits": 0,
+        "misses": 1024,
+        "inserts": 1024,
+        "evictions": 943,
+        "rejected_inserts": 0,
+        "entries": 81,
+        "bytes": 81205,
+        "key_bytes": 80861,
+        "limit_bytes": 87382
+      }
+    }
+  ],
+  "isolation": [
+    {
+      "vocab_sha256": "a2570ea12ba8572602fee438f084ee19d53ae9c358056bc41f199190b61a5fa5",
+      "stats": {
+        "enabled": true,
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 1,
+        "bytes": 779,
+        "key_bytes": 775,
+        "limit_bytes": -1
+      }
+    },
+    {
+      "vocab_sha256": "841349dbe2abe07aeec36d7143551cde5b7975519989ac3ddd0ad8ccb2bb41c1",
+      "stats": {
+        "enabled": true,
+        "lookups": 1,
+        "hits": 0,
+        "misses": 1,
+        "inserts": 1,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 1,
+        "bytes": 779,
+        "key_bytes": 775,
+        "limit_bytes": -1
+      }
+    }
+  ],
+  "native_defects": [
+    {
+      "fixture": "F13",
+      "profile": "P4",
+      "threads": 1,
+      "normal_admission": "REJECT",
+      "diagnostic": "REPRODUCES_NATIVE_DEFECT_NOT_SEMANTIC_PASS",
+      "cache_stats": {
+        "enabled": true,
+        "lookups": 10,
+        "hits": 5,
+        "misses": 5,
+        "inserts": 5,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 5,
+        "bytes": 42323,
+        "key_bytes": 42275,
+        "limit_bytes": -1
+      }
+    },
+    {
+      "fixture": "F13",
+      "profile": "P4",
+      "threads": 8,
+      "normal_admission": "REJECT",
+      "diagnostic": "REPRODUCES_NATIVE_DEFECT_NOT_SEMANTIC_PASS",
+      "cache_stats": {
+        "enabled": true,
+        "lookups": 10,
+        "hits": 5,
+        "misses": 5,
+        "inserts": 5,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 5,
+        "bytes": 42323,
+        "key_bytes": 42275,
+        "limit_bytes": -1
+      }
+    },
+    {
+      "fixture": "F14",
+      "profile": "P9",
+      "threads": 1,
+      "normal_admission": "REJECT",
+      "diagnostic": "REPRODUCES_NATIVE_DEFECT_NOT_SEMANTIC_PASS",
+      "cache_stats": {
+        "enabled": true,
+        "lookups": 6,
+        "hits": 3,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 3,
+        "bytes": 2341,
+        "key_bytes": 2325,
+        "limit_bytes": -1
+      }
+    },
+    {
+      "fixture": "F14",
+      "profile": "P9",
+      "threads": 8,
+      "normal_admission": "REJECT",
+      "diagnostic": "REPRODUCES_NATIVE_DEFECT_NOT_SEMANTIC_PASS",
+      "cache_stats": {
+        "enabled": true,
+        "lookups": 6,
+        "hits": 3,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 3,
+        "bytes": 2341,
+        "key_bytes": 2325,
+        "limit_bytes": -1
+      }
+    },
+    {
+      "fixture": "F15",
+      "profile": "P4",
+      "threads": 1,
+      "normal_admission": "REJECT",
+      "diagnostic": "REPRODUCES_NATIVE_DEFECT_NOT_SEMANTIC_PASS",
+      "cache_stats": {
+        "enabled": true,
+        "lookups": 6,
+        "hits": 3,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 3,
+        "bytes": 25537,
+        "key_bytes": 25365,
+        "limit_bytes": -1
+      }
+    },
+    {
+      "fixture": "F15",
+      "profile": "P4",
+      "threads": 8,
+      "normal_admission": "REJECT",
+      "diagnostic": "REPRODUCES_NATIVE_DEFECT_NOT_SEMANTIC_PASS",
+      "cache_stats": {
+        "enabled": true,
+        "lookups": 6,
+        "hits": 3,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 3,
+        "bytes": 25537,
+        "key_bytes": 25365,
+        "limit_bytes": -1
+      }
+    }
+  ],
+  "completed_tests": [
+    "clear_budget_eviction_atomic_failure_recovery",
+    "different_grammar_actual_rule_hits",
+    "four_hooks_thresholds_observer",
+    "full_vocabulary_off_cold_warm",
+    "64_general_fsm_sources",
+    "helper_plan_key_and_prelookup_validation",
+    "native_defect_diagnostics_and_admission",
+    "profile_and_TokenizerInfo_isolation",
+    "runtime_settings_freeze_and_diagnostics"
+  ],
+  "unittest_errors": [],
+  "unittest_failures": [],
+  "runtime_settings": [
+    {
+      "limit": "-1",
+      "stats": {
+        "enabled": true,
+        "lookups": 3,
+        "hits": 0,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 3,
+        "bytes": 25481,
+        "key_bytes": 25365,
+        "limit_bytes": -1
+      }
+    },
+    {
+      "limit": "0",
+      "stats": {
+        "enabled": true,
+        "lookups": 3,
+        "hits": 0,
+        "misses": 3,
+        "inserts": 0,
+        "evictions": 0,
+        "rejected_inserts": 3,
+        "entries": 0,
+        "bytes": 0,
+        "key_bytes": 0,
+        "limit_bytes": 0
+      }
+    },
+    {
+      "limit": "67108864",
+      "stats": {
+        "enabled": true,
+        "lookups": 3,
+        "hits": 0,
+        "misses": 3,
+        "inserts": 3,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 3,
+        "bytes": 25481,
+        "key_bytes": 25365,
+        "limit_bytes": 22369622
+      }
+    }
+  ],
+  "default_rule_cache_enabled": false,
+  "full_vocabulary_mask_comparisons": 1392,
+  "source_sha256": "b40a75dbfa61521f8cc46458e9b640e3054d44f6141c307882071c5c50620cfe"
+}

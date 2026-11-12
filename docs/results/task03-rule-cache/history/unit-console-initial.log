@@ -1,0 +1,45 @@
+test_clear_zero_budget_eviction_and_worker_failure_transaction (test_task03_rule_cache.RuleCacheEquivalenceTests.test_clear_zero_budget_eviction_and_worker_failure_transaction) ... FAIL
+test_different_grammars_reuse_common_rules_in_new_compilations (test_task03_rule_cache.RuleCacheEquivalenceTests.test_different_grammars_reuse_common_rules_in_new_compilations) ... /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/matcher.py:262: DeprecationWarning: max_rollback_tokens is deprecated. You don't need to set it and it's always unlimited (-1).
+  warnings.warn(
+ok
+test_four_hooks_thresholds_unicode_and_observers (test_task03_rule_cache.RuleCacheEquivalenceTests.test_four_hooks_thresholds_unicode_and_observers) ... ok
+test_full_vocabulary_cache_off_cold_on_and_warm_rule_rebuild (test_task03_rule_cache.RuleCacheEquivalenceTests.test_full_vocabulary_cache_off_cold_on_and_warm_rule_rebuild) ... ok
+test_general_fsm_generated_loops_and_bounded_languages (test_task03_rule_cache.RuleCacheEquivalenceTests.test_general_fsm_generated_loops_and_bounded_languages) ... ok
+test_helper_plan_changes_cannot_reuse_stale_rule_results (test_task03_rule_cache.RuleCacheEquivalenceTests.test_helper_plan_changes_cannot_reuse_stale_rule_results) ... ERROR
+test_known_native_defects_remain_rejected_with_cache_enabled (test_task03_rule_cache.RuleCacheEquivalenceTests.test_known_native_defects_remain_rejected_with_cache_enabled) ... [11:48:34] /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/json_schema_converter.cc:1161: Warning: pattern combined with minLength/maxLength is not supported; ignoring minLength/maxLength
+/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/.venv-t03/lib/python3.12/site-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+ok
+test_profiles_and_tokenizer_info_are_compiler_local (test_task03_rule_cache.RuleCacheEquivalenceTests.test_profiles_and_tokenizer_info_are_compiler_local) ... /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/matcher.py:262: DeprecationWarning: max_rollback_tokens is deprecated. You don't need to set it and it's always unlimited (-1).
+  warnings.warn(
+ok
+test_runtime_settings_freeze_and_opt_in_diagnostics (test_task03_rule_cache.RuleCacheEquivalenceTests.test_runtime_settings_freeze_and_opt_in_diagnostics) ... ok
+
+======================================================================
+ERROR: test_helper_plan_changes_cannot_reuse_stale_rule_results (test_task03_rule_cache.RuleCacheEquivalenceTests.test_helper_plan_changes_cannot_reuse_stale_rule_results)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/tests/test_task03_rule_cache.py", line 446, in test_helper_plan_changes_cannot_reuse_stale_rule_results
+    expected = pack.build(
+               ^^^^^^^^^^^
+  File "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/tests/test_task03_rule_cache.py", line 109, in build
+    return compiler.compile_optimized_byte_grammar(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/compiler.py", line 403, in compile_optimized_byte_grammar
+    self._handle.compile_optimized_byte_grammar(grammar._handle, plan_json)
+  File "python/tvm_ffi/cython/type_info.pxi", line 1424, in tvm_ffi.core._member_method_wrapper.wrapper
+  File "python/tvm_ffi/cython/function.pxi", line 1038, in tvm_ffi.core.Function.__call__
+RuntimeError: mixed byte plan: observer continues after native completion
+
+======================================================================
+FAIL: test_clear_zero_budget_eviction_and_worker_failure_transaction (test_task03_rule_cache.RuleCacheEquivalenceTests.test_clear_zero_budget_eviction_and_worker_failure_transaction)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/tests/test_task03_rule_cache.py", line 582, in test_clear_zero_budget_eviction_and_worker_failure_transaction
+    self.assertGreater(statistics["evictions"], 0)
+AssertionError: 0 not greater than 0
+
+----------------------------------------------------------------------
+Ran 9 tests in 22.492s
+
+FAILED (failures=1, errors=1)

@@ -84,7 +84,11 @@ def run(args):
             ]
             environment = os.environ.copy()
             environment.update(
-                MIXED_GRAMMAR_MAX_THREADS=str(threads), DYLD_PRINT_LIBRARIES="1"
+                MIXED_GRAMMAR_MAX_THREADS=str(threads),
+                # Preserve this V2 harness's explicitly uncached comparison
+                # when the current runtime also supports the V3 rule cache.
+                MIXED_GRAMMAR_RULE_CACHE="0",
+                DYLD_PRINT_LIBRARIES="1",
             )
             print(f"START real HTTP matrix threads={threads}", flush=True)
             with (directory / "driver.log").open("w") as log:

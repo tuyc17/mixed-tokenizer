@@ -1,6 +1,6 @@
 # T03 方案3集中式实现说明
 
-本轮在 `demo/scheme3` 上独立实现已确认的 R3 路线：原生语义前端 → 原生优化 Grammar 序列化 → 字节转译 → 反序列化 → 原生词表缓存重建。没有使用方案3.1的代码、制品或验证结果。阶段结果及未覆盖项以配套 T03 测试报告为准。制品校验优化已确认并提交 `05cb99a44d89eebbd1a18a6e9b5007cb2cc78ea5`；V2多线程增补已于2026-11-12获用户确认，补充澄清后阶段提交，hash见CHECKPOINTS.md；原生跨规则缓存和T04不在V2交付范围。
+本轮在 `demo/scheme3` 上独立实现已确认的 R3 路线：原生语义前端 → 原生优化 Grammar 序列化 → 字节转译 → 反序列化 → 原生词表缓存重建。没有使用方案3.1的代码、制品或验证结果。制品校验优化已提交 `05cb99a44d89eebbd1a18a6e9b5007cb2cc78ea5`，V2多线程已提交 `6d50d84993358b716e098b352509a751ddd3e545`。当前V3原生跨规则缓存适配已通过用户检查，随本次T03检查点提交；明确不推送。设计及证据见 [跨规则缓存增补](task03_rule_cache.md)；T04尚未启动。
 
 ## 一致性目标
 
@@ -26,7 +26,7 @@
 | vLLM `sampling_params.py` | `StructuredOutputsParams.serialized_grammar_handle` | 与原 schema 参数互斥并及早拒绝不支持能力 |
 | vLLM `backend_types.py`、`request.py` | 新类型与请求键 | 把句柄接入原生结构化请求生命周期 |
 | vLLM `backend_xgrammar.py` | 混淆分支、原生参考模式 | 选择外部编译模块；保持原生 Matcher 和停止控制；普通非混淆默认路径保留原选项 |
-| XGrammar 六文件补丁 | 三个新增编译接口与四处适配 | 绕过再次优化，恢复原候选事件、ASCII 判定与 lookahead 观察行为 |
+| XGrammar 累计九文件补丁 | 三个编译接口、一个统计接口、四处适配及规则缓存 | 绕过再次优化，恢复原候选事件、ASCII 判定与 lookahead 观察行为 |
 
 vLLM 的 scheduler、model runner、sampler、模型 forward 和权重未因 Grammar 功能修改。T02 的 CPU slot-mapping 平台补丁继续单独保留，不计入四个 vLLM Grammar 接入文件。真实 E2E 的源码清单与校验值用于确认最终实际运行版本。
 
@@ -46,7 +46,7 @@ vLLM 的 scheduler、model runner、sampler、模型 forward 和权重未因 Gra
 
 共享 `grammar_profile.json` 包含混淆 TokenizerInfo、原布局摘要、tokenizer 制品摘要、固定 backend commit、序列化版本和编译选项。每 schema 文件为 `mgram_<SHA256>.json`，包含混淆优化 Grammar、转译后的构建计划和能力声明；句柄摘要覆盖完整 payload。SHA256 用于完整性与一致绑定，不是签名，也不能抵御能同时替换制品及其信任根的攻击者。
 
-profile 在一个服务实例内冻结。T03 校验优化增补将默认模式改为首次导入后复用不可变内存快照：每次请求检查固定实例身份和句柄，编译结果命中不重新读取或解析制品。制品快照和完整编译上下文各有最多八项 LRU；它们与禁用的 XGrammar 原生跨规则热缓存不同。每请求仍创建独立 Matcher，不能共用匹配状态。新 profile 需要新的服务实例，当前不支持在线换表。
+profile 在一个服务实例内冻结。T03 校验优化增补将默认模式改为首次导入后复用不可变内存快照：每次请求检查固定实例身份和句柄，编译结果命中不重新读取或解析制品。制品快照和完整编译上下文各有最多八项 LRU；它们与XGrammar规则状态缓存不同。V3仅在完整句柄未命中时查询规则状态缓存，每请求仍创建独立Matcher。新profile需要新的服务实例，当前不支持在线换表。
 
 `MIXED_GRAMMAR_DEBUG_VALIDATION=1` 恢复每次读盘、全词表逐 ID 字节交叉核对及 Python 深层计划诊断，默认关闭，且在实例首次加载时冻结。默认模式已加载文件被修改或删除时继续使用原快照；首次导入、淘汰后重新导入与新服务仍检查内容摘要和版本绑定。最低结构条件、能力门禁及原生 `ValidateAndIndex` 保留。设计、条件化证明、测试规格及实测结果见 [制品校验优化增补](task03_validation_optimization.md)。该已确认检查点未开放多线程或原生跨规则缓存；当前多线程的新增合同另见 [多线程编译增补](task03_multithreading.md)。
 
@@ -56,10 +56,18 @@ profile 在一个服务实例内冻结。T03 校验优化增补将默认模式�
 
 字节图可以有任意长度的循环，不按长度展开，也不把无限语言改成有限枚举。原生优化器可能保留实现 Kleene star 的尾递归规则；本实现允许右线性递归分量，要求递归调用后仅有 epsilon 到结束状态。非尾递归、递归 repeat、token/EOS/tag 类型边及规则预算、capture、lazy、temperature 等路径明确拒绝，不声称已完成非 FSM 证明。
 
-当前固定 XGrammar v0.2.8 / v16，关闭原生跨规则缓存，紧凑 JSON 空白及字段顺序选项固定。多线程增补允许一个 Grammar 的状态缓存按 1–8 个线程构建，服务默认 8；同一编译器实例内的多 schema 冷编译仍由 Python 锁串行。其他后端、跨规则热缓存、任意前端选项、递归 JSON、工具语法与跨模型适配均未因此获得支持。
+当前固定XGrammar v0.2.8 / v16，紧凑JSON空白及字段顺序选项固定。一个Grammar的状态任务允许1–8线程，默认8；同一编译器实例内的多schema冷编译仍由Python锁串行。V3为混淆输入增加最终规则状态结果的精确键缓存，不支持原生basic结果跨不同lookahead的二次适配。其他后端、任意前端选项、递归JSON、工具语法与跨模型适配均未因此获得支持。
 
 目标模型 tokenizer 与 ID 使用完整固定资产，真实 E2E 使用一层固定随机权重 tiny。它验证系统连接及实际采样约束，不能验证 27B 的语义能力或 910B 性能。普通正文从第一枚生成 token 开始约束；thinking 分段控制、多模态服务链、MTP、其他投机解码与设备异步调度未在本轮宣称通过。详细限制与优先顺序见测试报告。
 
 ## T03 多线程增补
 
 `MIXED_GRAMMAR_MAX_THREADS` 是服务资源参数，首次加载时冻结，取值为 1–8、默认 8。profile/handle 中已有 `max_threads=1` 继续表示可信准备参考合同，内容摘要不变；在线编译器使用独立资源参数，`cache_enabled=False` 仍固定。仅扩展三个专用入口的线程门禁，并在原生结果合并锁内发布诊断 trace；不改四处字节适配、Matcher、vLLM 调度/采样、模型或权重。新设计、异常恢复证明、测试规格和性能结果见 [多线程编译增补](task03_multithreading.md)。
+
+以上为V2冻结合同。V3只对在线`compile_optimized_byte_grammar`开放规则缓存，可信`prepare_byte_grammar`及测试`inspect_compilation`仍关闭规则缓存；旧制品canonical `1/False`不变。服务默认`MIXED_GRAMMAR_RULE_CACHE=0`，显式设1开启；总预算`MIXED_GRAMMAR_CACHE_LIMIT_BYTES=67108864`，可选统计`MIXED_GRAMMAR_CACHE_DIAGNOSTICS=0`。本机大图8线程未见缓存收益，因此保持较低默认开销，不代表所有负载关闭都最优。
+
+## T03 跨规则缓存增补
+
+缓存键包含局部编号后的当前规则转引闭包、当前state/root角色、interval/count、πASCII及完整observer；固定compiler绑定TI/原顺序/trie。全键内容相等才命中，散列仅定位桶。它不包含完整Grammar摘要，因此不同请求中实际保留的相同规则状态可以复用；未命中仍按V2路径独立计算。
+
+编译在全部worker与Join成功后发布新条目；验证或worker失败不写入本次miss。缓存容量淘汰、关闭缓存及不同线程数不得改变最终分类与Matcher行为。命中无需再次执行candidate/observer计算，所以运行事件数量不要求与cache-off相同。设计、反例、证明前提、异常边界、RC01–RC10及执行结果统一见 [跨规则缓存增补](task03_rule_cache.md)。

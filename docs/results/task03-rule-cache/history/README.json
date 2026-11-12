@@ -1,0 +1,10 @@
+{
+  "current_authoritative_evidence": "Top-level regression-unit.log, unit-report.json, native-tests.log, e2e/summary.json, performance/benchmark.json; final default is rule cache disabled.",
+  "e2e-interrupted-policy-change": "Interrupted intentionally before final default-off policy; not a failed functionality result.",
+  "e2e-nonstream-harness-error": "Test driver omitted request_payload metadata needed by its restoration helper. Corrected driver completed the entire final matrix; no production inference failure.",
+  "e2e-negative-options-error": "Negative-request driver inherited ignore_eos=True and was rejected at entry before reaching the intended worker failure. Corrected to False; final matrix reached native missing-observer-edge failures and verified recovery.",
+  "regression-interim-test-snapshot.log": "Test process loaded an earlier test revision while its test assertions were being corrected; final frozen full suite supersedes this run.",
+  "unit-console-initial.log_and_unit-focused-initial.log": "Early test-fixture/assertion development failures; final frozen suite is authoritative.",
+  "performance-default1": "Preliminary run before runtime default changed to off. Benchmark modes explicitly selected on/off; retained as history only; final source-matching benchmark is in performance/.",
+  "regression-default1.log": "Earlier 143-test passing run with old default-on runtime, superseded by final 143-test default-off full run."
+}

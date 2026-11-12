@@ -21,7 +21,9 @@ GRAMMAR_FORMAT = "xgr-mixed-optimized-v1"
 # artifacts. Runtime thread count is a separate resource setting: it changes
 # task scheduling, not the byte graph, vocabulary layout, or compilation plan.
 # Keep the serialized value stable so approved single-thread artifacts remain
-# usable without regeneration. Native rule-level caching is still unsupported.
+# usable without regeneration. Online rule-cache policy is likewise independent
+# of these canonical preparation options; its exact-key adapter preserves the
+# uncached result without modifying an existing artifact or handle.
 COMPILE_OPTIONS = {"max_threads": 1, "cache_enabled": False}
 GRAMMAR_FIELDS = {
     "rules",

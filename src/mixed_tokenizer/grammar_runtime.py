@@ -93,6 +93,9 @@ _MAX_CONTEXTS = 8
 _DEBUG_ENV = "MIXED_GRAMMAR_DEBUG_VALIDATION"
 _THREADS_ENV = "MIXED_GRAMMAR_MAX_THREADS"
 _THREAD_COUNTS = {str(count): count for count in range(1, 9)}
+_RULE_CACHE_ENV = "MIXED_GRAMMAR_RULE_CACHE"
+_CACHE_LIMIT_ENV = "MIXED_GRAMMAR_CACHE_LIMIT_BYTES"
+_CACHE_DIAGNOSTICS_ENV = "MIXED_GRAMMAR_CACHE_DIAGNOSTICS"
 _REGISTRY_ATTRIBUTE = "_mixed_grammar_registry"
 _REGISTRY_CREATION_LOCK = threading.Lock()
 logger = logging.getLogger("vllm.mixed_grammar")
@@ -282,7 +285,7 @@ def _load_profile(tokenizer: Any, *, debug_validation: bool = True) -> _Profile:
         or options["cache_enabled"] is not False
     ):
         raise ValueError(
-            "artifact requires canonical single-thread preparation and native cache disabled"
+            "artifact preparation requires max_threads=1 and cache_enabled=False"
         )
     if options != COMPILE_OPTIONS:
         raise ValueError("unsupported compile options")
@@ -548,13 +551,54 @@ def _compiler_max_threads() -> int:
 
     Eight matches the native compiler default. A fixed service may select a
     smaller budget, including one for a reference run. No request field can
-    override the budget, and native cross-rule caching remains disabled.
+    override the budget. Cross-rule caching has its own frozen resource setting.
     """
     value = os.environ.get(_THREADS_ENV, "8")
     try:
         return _THREAD_COUNTS[value]
     except KeyError:
-        raise ValueError(f"{_THREADS_ENV} must be an integer from 1 through 8") from None
+        raise ValueError(
+            f"{_THREADS_ENV} must be an integer from 1 through 8"
+        ) from None
+
+
+def _cache_environment() -> tuple[str, str, str]:
+    """Read constant-size startup settings; hot hits never parse cache metadata."""
+    return (
+        # Explicit opt-in: the validated cache can cost more than it saves on
+        # the measured eight-thread workload. Keep the ordinary path unchanged
+        # until deployment-specific measurements justify enabling reuse.
+        os.environ.get(_RULE_CACHE_ENV, "0"),
+        os.environ.get(_CACHE_LIMIT_ENV, "67108864"),
+        os.environ.get(_CACHE_DIAGNOSTICS_ENV, "0"),
+    )
+
+
+def _parse_cache_settings(values: tuple[str, str, str]) -> tuple[bool, int, bool]:
+    enabled, limit, diagnostics = values
+    for name, value in (
+        (_RULE_CACHE_ENV, enabled),
+        (_CACHE_DIAGNOSTICS_ENV, diagnostics),
+    ):
+        if value not in {"0", "1"}:
+            raise ValueError(f"{name} must be 0 or 1")
+    # Match the native signed-int64 contract without accepting floats, padding,
+    # leading zeros, or values that the FFI would truncate. This runs once.
+    if limit == "-1":
+        budget = -1
+    elif (
+        len(limit) <= 19
+        and limit.isascii()
+        and limit.isdecimal()
+        and str(int(limit)) == limit
+        and int(limit) < 1 << 63
+    ):
+        budget = int(limit)
+    else:
+        raise ValueError(
+            f"{_CACHE_LIMIT_ENV} must be -1 or a canonical nonnegative int64"
+        )
+    return enabled == "1", budget, diagnostics == "1"
 
 
 @dataclass(frozen=True)
@@ -581,6 +625,10 @@ class _ArtifactRegistry:
         self._process_id = os.getpid()
         self.debug_validation = _debug_validation_enabled()
         self.max_threads = _compiler_max_threads()
+        self._cache_binding = _cache_environment()
+        self.rule_cache_enabled, self.cache_limit_bytes, self.cache_diagnostics = (
+            _parse_cache_settings(self._cache_binding)
+        )
         self._mixed = _mixed_tokenizer(tokenizer)
         self._deployment_directory = str(
             getattr(tokenizer, "deployment_directory", None)
@@ -625,6 +673,8 @@ class _ArtifactRegistry:
             raise ValueError("validation mode changed; create a new service")
         if _compiler_max_threads() != self.max_threads:
             raise ValueError("compiler thread budget changed; create a new service")
+        if _cache_environment() != self._cache_binding:
+            raise ValueError("compiler cache settings changed; create a new service")
 
     def snapshot(self, tokenizer: Any, handle: str) -> _GrammarSnapshot:
         _handle_checksum(handle)
@@ -718,6 +768,7 @@ class MixedGrammarCompiler:
         self._registry = _artifact_registry(tokenizer)
         self._profile = self._registry.profile
         self._max_threads = self._registry.max_threads
+        self._rule_cache_enabled = self._registry.rule_cache_enabled
         require_int(vocab_size, "engine vocabulary width", 1 << 24)
         if vocab_size != self._profile.vocab_size:
             raise ValueError("engine vocabulary width differs from grammar profile")
@@ -725,6 +776,10 @@ class MixedGrammarCompiler:
             raise RuntimeError(
                 "the scheme-3 XGrammar compiler adapter is not installed"
             )
+        if not hasattr(xgr.GrammarCompiler, "get_byte_cache_stats") and (
+            self._rule_cache_enabled or self._registry.cache_diagnostics
+        ):
+            raise RuntimeError("the scheme-3 rule-cache adapter must be installed")
         self._xgr = xgr
         self._tokenizer_info = xgr.TokenizerInfo.deserialize_json(
             self._profile.tokenizer_info_json
@@ -733,22 +788,41 @@ class MixedGrammarCompiler:
         # its max_threads here would silently disable this runtime resource
         # setting; changing the artifact itself would invalidate old handles.
         self._compiler = xgr.GrammarCompiler(
-            self._tokenizer_info, max_threads=self._max_threads, cache_enabled=False
+            self._tokenizer_info,
+            max_threads=self._max_threads,
+            cache_enabled=self._rule_cache_enabled,
+            # Native policy allocates approximately one third of this total
+            # budget to rule entries. The byte entry bypasses its Grammar LRU;
+            # our existing eight-context LRU is separate from that byte budget.
+            cache_limit_bytes=self._registry.cache_limit_bytes,
         )
         self._contexts: OrderedDict[str, _CompiledContext] = OrderedDict()
         self._lock = threading.Lock()
         # Startup evidence contains only configuration/identity, never schema
         # or token bytes. It verifies the actual engine setting in E2E runs.
         logger.info(
-            "Initialized mixed Grammar compiler max_threads=%d cache_enabled=False profile=%s",
+            "Initialized mixed Grammar compiler max_threads=%d cache_enabled=%s profile=%s cache_limit_bytes=%d",
             self._max_threads,
+            self._rule_cache_enabled,
             self._profile.profile_id,
+            self._registry.cache_limit_bytes,
         )
 
     @property
     def max_threads(self) -> int:
         """The immutable worker budget used by this native compiler instance."""
         return self._max_threads
+
+    @property
+    def rule_cache_enabled(self) -> bool:
+        """Whether this instance may reuse native byte-rule cache entries."""
+        return self._rule_cache_enabled
+
+    def get_rule_cache_stats(self) -> dict:
+        """Explicit diagnostics only; normal requests never call this method."""
+        self._registry.assert_binding(self._tokenizer)
+        with self._lock:
+            return parse_json(self._compiler.get_byte_cache_stats())
 
     def compile_handle(self, handle: str) -> xgrammar.CompiledGrammar:
         _handle_checksum(handle)
@@ -771,9 +845,26 @@ class MixedGrammarCompiler:
                 snapshot = self._registry.snapshot(self._tokenizer, handle)
             try:
                 grammar = self._xgr.Grammar.deserialize_json(snapshot.grammar_json)
+                before = (
+                    parse_json(self._compiler.get_byte_cache_stats())
+                    if self._registry.cache_diagnostics
+                    else None
+                )
                 compiled = self._compiler.compile_optimized_byte_grammar(
                     grammar, snapshot.plan_json
                 )
+                if before is not None:
+                    # Opt-in evidence distinguishes a real native rule hit from
+                    # the complete-context LRU branch above. No token bytes,
+                    # Grammar contents, or mapping tables enter this log.
+                    after = parse_json(self._compiler.get_byte_cache_stats())
+                    logger.info(
+                        "Mixed Grammar compiled handle=%s rule_cache_stats=%s",
+                        handle,
+                        canonical_json({"before": before, "after": after}).decode(
+                            "utf-8"
+                        ),
+                    )
             except Exception:
                 # A structurally valid input can still fail native compilation.
                 # Do not leave it resident after an unsuccessful build.

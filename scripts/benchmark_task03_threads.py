@@ -334,6 +334,8 @@ def run(args):
             os.environ.update(
                 MIXED_GRAMMAR_DIRECTORY=config["grammar_directory"],
                 MIXED_GRAMMAR_DEBUG_VALIDATION="0",
+                # This historical V2 benchmark measures uncached construction.
+                MIXED_GRAMMAR_RULE_CACHE="0",
             )
             for threads in THREADS:
                 os.environ["MIXED_GRAMMAR_MAX_THREADS"] = str(threads)

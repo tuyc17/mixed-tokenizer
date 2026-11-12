@@ -1,0 +1,11 @@
+test_cpp_forced_hash_collision_checks_exact_context_and_namespace (test_task03_rule_cache_native.NativeRuleCacheTests.test_cpp_forced_hash_collision_checks_exact_context_and_namespace) ... ok
+test_different_grammars_hit_shared_rule_and_clear_restarts_cold (test_task03_rule_cache_native.NativeRuleCacheTests.test_different_grammars_hit_shared_rule_and_clear_restarts_cold) ... ok
+test_ordinary_native_cache_stays_separate_and_clear_recompiles (test_task03_rule_cache_native.NativeRuleCacheTests.test_ordinary_native_cache_stays_separate_and_clear_recompiles) ... ok
+test_warm_cache_does_not_skip_plan_validation (test_task03_rule_cache_native.NativeRuleCacheTests.test_warm_cache_does_not_skip_plan_validation) ... ok
+test_worker_failure_publishes_no_new_entries_then_recovers (test_task03_rule_cache_native.NativeRuleCacheTests.test_worker_failure_publishes_no_new_entries_then_recovers) ... ok
+test_zero_capacity_and_disabled_cache_do_not_reuse (test_task03_rule_cache_native.NativeRuleCacheTests.test_zero_capacity_and_disabled_cache_do_not_reuse) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.243s
+
+OK

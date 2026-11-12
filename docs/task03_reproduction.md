@@ -6,7 +6,11 @@
 
 T03 校验优化增补默认使用已加载制品的不可变快照。`MIXED_GRAMMAR_DEBUG_VALIDATION=1` 用于 Demo 排错，恢复每次重新读盘和额外深层检查；未设置或为 `0` 时关闭。开关和制品目录在 tokenizer 首次加载时冻结，运行中不能更改。默认已加载文件的磁盘修改不会替换内存快照；更新 Grammar 使用新内容摘要句柄，更新 profile 需启动新服务。详细测试和性能复现见 [校验优化增补](task03_validation_optimization.md)。
 
-当前多线程增补使用 `MIXED_GRAMMAR_MAX_THREADS=8`（默认值），可在启动前设置为 1–8；值在首次加载 registry 时冻结。旧 profile 与句柄中的 `max_threads=1` 是准备参考合同，不需要重新导出；在线编译器采用服务资源参数。修改线程数需重启新服务，不能通过请求覆盖。原生 `cache_enabled=False` 不变。单 Grammar 多线程、旧制品对照、worker 异常恢复及性能复现见 [多线程编译增补](task03_multithreading.md)。
+当前使用`MIXED_GRAMMAR_MAX_THREADS=8`（默认），启动前可设置1–8。V3在线规则缓存默认`MIXED_GRAMMAR_RULE_CACHE=0`，显式设1开启；历史V2脚本仍显式关闭。本机大图8线程实测未见收益，因此默认保持关闭，部署可按实际schema族对照。旧profile/handle的canonical `max_threads=1, cache_enabled=False`属于准备参考合同，无需重新导出。所有运行配置首次加载registry时冻结，修改需新服务，不能通过请求覆盖。
+
+规则缓存总预算默认`MIXED_GRAMMAR_CACHE_LIMIT_BYTES=67108864`，原生约三分之一用于规则缓存；`-1`无限、`0`零容量。`MIXED_GRAMMAR_CACHE_DIAGNOSTICS=1`可在完整句柄未命中的成功编译记录真实rule hit/miss，默认0不读取统计。它与默认关闭的深层制品验证开关独立。启动、不同Grammar实测、冷热口径及恢复边界见 [跨规则缓存增补](task03_rule_cache.md)；历史线程1/8结果见 [多线程编译增补](task03_multithreading.md)。
+
+跨规则缓存专用复现命令为`test_task03_rule_cache_native`、`test_task03_rule_cache`、`scripts/run_task03_rule_cache_e2e.py`和`scripts/benchmark_task03_rule_cache.py`；具体前置、案例、预期及实际结果见上述增补。默认关闭的是规则缓存，快照和完整上下文LRU继续启用。本机E2E驱动使用macOS dyld核对真实库，其他平台需先移植库加载证据，不能直接据此宣称910B已通过。
 
 ## 1. 固定源码与独立环境
 

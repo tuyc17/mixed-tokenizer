@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "incremental": {
+    "upstream": "https://github.com/mlc-ai/xgrammar.git",
+    "upstream_commit": "97787376faee5ed8466cfad57c99855e4ce2f6aa",
+    "reviewed_version": "v0.2.8",
+    "serializer": "v16",
+    "checkpoint_commit": "6d50d84993358b716e098b352509a751ddd3e545",
+    "prerequisite_patch_sha256": "b849c2dadffb654eaaf581df9ac8e484f236fc8b63dd73d39d25b7856811ca71",
+    "patch_file": "xgrammar-0.2.8-scheme3-rule-cache.patch",
+    "patch_sha256": "ab0afcb347f750ea1a2e4827fbac19fd6d12e3b65f001e95b9fbc64d5c2e16d7",
+    "patch_bytes": 28650,
+    "modified_files": [
+      "cpp/grammar_compiler.cc",
+      "cpp/grammar_functor.cc",
+      "cpp/grammar_functor.h",
+      "cpp/support/container.h",
+      "cpp/tvm_ffi/tvm_ffi.cc",
+      "include/xgrammar/compiler.h",
+      "python/xgrammar/compiler.py",
+      "cpp/byte_compilation_plan.cc",
+      "cpp/byte_compilation_plan.h"
+    ],
+    "equivalent_cumulative_patch_sha256": "a4bb28436f8e17f6ea6c67048d63f555d422a538c0e06ec54f498ab1684b8347",
+    "final_source_sha256": {
+      "cpp/grammar_compiler.cc": "4d6b8f6df07d9b4e531615dc62023bc4dae4d29d051016ea4d437d228145e1b6",
+      "cpp/grammar_functor.cc": "038e0fac738735a34fbf850543131e40379ba0f6558886eb25ab160712a97297",
+      "cpp/grammar_functor.h": "4eb4f11836104d40452951ed071a25d1b8aff354ad0d9e79cdd872a160be1f4a",
+      "cpp/support/container.h": "3ea92bf9284fcac70384646761e39bc36c19e79fde52fd328e9c143ae79bcbfa",
+      "cpp/tvm_ffi/tvm_ffi.cc": "7ec2a65b8ab2e29521b90f41067aab241fce66c5a5f1dcd7c1aed8a3309217ee",
+      "include/xgrammar/compiler.h": "e9e60b795a0b93608c1b2cdcde7efb9e5052c5e0f3341fb4ac94615ab1801672",
+      "python/xgrammar/compiler.py": "388a6890bf8ad1de3849da3f0999f45d1a09dea0dcb54892b0e1ee5a9b1a5a6a",
+      "cpp/byte_compilation_plan.cc": "87cda88e14609eb819e81f42150b35515d67f6d900c0a2009db875142c1d6c25",
+      "cpp/byte_compilation_plan.h": "4700a8a4059bed77a126cc57338bac645bbcc9ec51e69b053e060aef96ff9918"
+    },
+    "application": "Apply only over approved V2; fresh installs use cumulative byte-grammar patch. Do not apply both paths."
+  },
+  "cumulative": {
+    "upstream": "https://github.com/mlc-ai/xgrammar.git",
+    "upstream_commit": "97787376faee5ed8466cfad57c99855e4ce2f6aa",
+    "reviewed_version": "v0.2.8",
+    "serializer": "v16",
+    "patch_file": "xgrammar-0.2.8-scheme3-byte-grammar.patch",
+    "patch_sha256": "a4bb28436f8e17f6ea6c67048d63f555d422a538c0e06ec54f498ab1684b8347",
+    "patch_bytes": 65211,
+    "modified_files": [
+      "cpp/grammar_compiler.cc",
+      "cpp/grammar_functor.cc",
+      "cpp/grammar_functor.h",
+      "cpp/support/container.h",
+      "cpp/tvm_ffi/tvm_ffi.cc",
+      "include/xgrammar/compiler.h",
+      "python/xgrammar/compiler.py",
+      "cpp/byte_compilation_plan.cc",
+      "cpp/byte_compilation_plan.h"
+    ]
+  },
+  "git_apply_check_and_actual_apply_both_paths": true,
+  "all_nine_sources_identical": true
+}

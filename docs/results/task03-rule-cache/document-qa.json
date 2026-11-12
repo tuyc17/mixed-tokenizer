@@ -1,0 +1,93 @@
+{
+  "status": "PASS",
+  "date": "2026-11-12",
+  "operation": "new independent V3 report",
+  "pages": 10,
+  "output": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/output/混淆字节约束解码_方案3_T03原生跨规则缓存实现与验证增补.docx",
+  "output_sha256": "0a060205f5bc9c227682dc09681bc3d2567741dd87a441d59851057c728516da",
+  "repository_copy": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/reports/混淆字节约束解码_方案3_T03原生跨规则缓存实现与验证增补.docx",
+  "repository_copy_identical": true,
+  "reference": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_rule_cache/reference.docx",
+  "reference_sha256": "c567bffd93a718190608302eae6402da516fa74bc8f578f42277cdaf43d76963",
+  "original_V2_unchanged": true,
+  "package_parts_unchanged": true,
+  "styles_unchanged": true,
+  "page_geometry_unchanged": true,
+  "changed_package_parts": [
+    "docProps/core.xml",
+    "word/document.xml",
+    "word/header1.xml",
+    "word/footer1.xml"
+  ],
+  "renderer": "bundled render_docx.py",
+  "runtime_python": "/Users/chuwenjie/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+  "soffice": "/Users/chuwenjie/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/libreoffice-headless/libreoffice/LibreOfficeDev.app/Contents/MacOS/soffice",
+  "user_desktop_LibreOffice_used": false,
+  "fontconfig": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_rule_cache/fonts.conf",
+  "visual_review": "Every page inspected in render-final. Final render changed only pages 2,5,10; these were reinspected. Other seven final PNGs are byte-identical to the inspected first render.",
+  "layout_findings": "No clipping, overlap, missing Chinese glyphs, broken tables, orphan pages or footer collisions. Final text clarified LRU and pre-Join exception behavior and added platform limit.",
+  "page_pngs": [
+    {
+      "page": 1,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_rule_cache/render-final-2/page-1.png",
+      "sha256": "c6e125623914876c7cf6abb36a3c71c1b051472419ea6fe16cdfed87070b1bd4",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 2,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_rule_cache/render-final-2/page-2.png",
+      "sha256": "49f98f7573faf2da04873c1ff9db9a1031a7fb7bf7af19eb2b1ffad83f0999d0",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 3,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_rule_cache/render-final-2/page-3.png",
+      "sha256": "6687939bad6caf60a9569e4464ce6bc1ad157958c5d93cd96c39a7fc86a13fc8",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 4,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_rule_cache/render-final-2/page-4.png",
+      "sha256": "fc47b3a0242584049ab4a890231b162fb533f8521721cef8247e672d56d2587b",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 5,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_rule_cache/render-final-2/page-5.png",
+      "sha256": "a363cfea3654efead7e5cf3972478cefcbe318beca7f5b9b0a29d6d08a2ece49",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 6,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_rule_cache/render-final-2/page-6.png",
+      "sha256": "fe5b05aa2a40acc6ef427f3a5682934f8fe2a9b9298dea20c0b23020bff3ee56",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 7,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_rule_cache/render-final-2/page-7.png",
+      "sha256": "74a081e78ce9fc84e19bbf380a222faca84251862b94a0c75b98e8d5c6c99e51",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 8,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_rule_cache/render-final-2/page-8.png",
+      "sha256": "df6fcbfabb8263ebcf8e609c31b301d68d75951e5d389a47eb31871aa0729a04",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 9,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_rule_cache/render-final-2/page-9.png",
+      "sha256": "cbb6564acb4b179fc04c281f5ec7f52a83c6517ce529f45fffcc56f6fa6611b9",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 10,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t03_rule_cache/render-final-2/page-10.png",
+      "sha256": "248928039493e246d00ba4ff94a8920d744ac1c34d41effe9ff2c3010e90334b",
+      "visual_status": "PASS"
+    }
+  ],
+  "evidence_sha256": "56ba19b4ea7acb367f1bc0bf91b5c59ad5e37f43738e1b1f386dc2c5b86ee189",
+  "root_additional_visual_review": "Reviewed final pages 2,5,10 plus first-render pages 3,8,9 whose final PNG hashes are identical; no clipping or overflow."
+}

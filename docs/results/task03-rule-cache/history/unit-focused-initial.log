@@ -1,0 +1,16 @@
+test_helper_plan_changes_cannot_reuse_stale_rule_results (test_task03_rule_cache.RuleCacheEquivalenceTests.test_helper_plan_changes_cannot_reuse_stale_rule_results) ... ERROR
+test_clear_zero_budget_eviction_and_worker_failure_transaction (test_task03_rule_cache.RuleCacheEquivalenceTests.test_clear_zero_budget_eviction_and_worker_failure_transaction) ... ok
+
+======================================================================
+ERROR: test_helper_plan_changes_cannot_reuse_stale_rule_results (test_task03_rule_cache.RuleCacheEquivalenceTests.test_helper_plan_changes_cannot_reuse_stale_rule_results)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/tests/test_task03_rule_cache.py", line 444, in test_helper_plan_changes_cannot_reuse_stale_rule_results
+    node = next(
+           ^^^^^
+StopIteration
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.837s
+
+FAILED (errors=1)

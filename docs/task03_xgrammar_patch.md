@@ -8,13 +8,17 @@
 | 源码提交 | `97787376faee5ed8466cfad57c99855e4ce2f6aa` |
 | 评审基线 | XGrammar v0.2.8，序列化版本 `v16` |
 | 补丁 | `patches/xgrammar-0.2.8-scheme3-byte-grammar.patch` |
-| SHA-256 | `b849c2dadffb654eaaf581df9ac8e484f236fc8b63dd73d39d25b7856811ca71` |
-| 补丁大小 | 41,240 bytes |
-| 编译选项 | 专用入口支持 `max_threads=1..8`，`cache_enabled=False`；制品准备参考选项仍为 `1/False` |
+| SHA-256 | `a4bb28436f8e17f6ea6c67048d63f555d422a538c0e06ec54f498ab1684b8347` |
+| 补丁大小 | V3累计65,211 bytes；9个源码文件 |
+| 编译选项 | 线程1–8；V3在线`compile_optimized_byte_grammar`支持cache-on；准备和inspect仍cache-off；制品参考合同仍为`1/False` |
 
-补丁和机器可读清单 `patches/xgrammar-0.2.8-scheme3-byte-grammar.manifest.json` 配套交付。已对干净基线执行 `git apply --check` 和实际 apply，并逐字节确认生成的六个文件与验证 checkout 相同。校验优化检查点已确认并提交；本多线程补丁增量已于2026-11-12获用户确认，补充澄清后阶段提交，hash见CHECKPOINTS.md。当前补丁的精确校验信息以配套 manifest 为准。
+补丁和机器清单`patches/xgrammar-0.2.8-scheme3-byte-grammar.manifest.json`配套交付。V2已提交`6d50d84993358b716e098b352509a751ddd3e545`。V3两条安装路径均已在独立干净checkout实际执行`git apply --check`和apply，逐文件核对9份最终源码与测试checkout相同；证据为`artifacts/t03/rule-cache/patch-verification/result.json`。实现、测试及评审状态见 [跨规则缓存增补](task03_rule_cache.md)。
 
-## 本轮升级方式
+## 当前V3升级方式
+
+全新部署从固定干净上游应用累计`xgrammar-0.2.8-scheme3-byte-grammar.patch`。已经部署V2的环境只应用`xgrammar-0.2.8-scheme3-rule-cache.patch`，不要重复打累计补丁。V3增量28,650 bytes，SHA256为`ab0afcb347f750ea1a2e4827fbac19fd6d12e3b65f001e95b9fbc64d5c2e16d7`；前置V2累计补丁SHA256为`b849c2dadffb654eaaf581df9ac8e484f236fc8b63dd73d39d25b7856811ca71`。应用后重建XGrammar；原profile/handle无需重建。V3已获用户确认并授权本地阶段commit，明确不推送；补丁文件与实际Git检查点分别记录。
+
+## 历史V2升级方式
 
 新部署从干净固定源码应用累计补丁 `xgrammar-0.2.8-scheme3-byte-grammar.patch`。已部署 V1 的环境只应用增量 `xgrammar-0.2.8-scheme3-threads.patch`，不要再次应用累计补丁。增量为 3 个文件、6,251 bytes，SHA256 `2daa694a7e6a4728d365ca298efbf54c4d26633fe96cdbf9c03224f70465712f`；前置 V1 累计补丁 SHA 为 `c85119a80fbbd61974b06f5927174ae93502c1452553ae76129a2723236e7a51`。两条路径均已实际 apply 并核对最终文件一致。应用后重新构建 XGrammar，原 profile/handle 不重建。
 
@@ -24,8 +28,10 @@
 |---|---|
 | `cpp/byte_compilation_plan.{h,cc}`（新增） | 导出原词表 ID 顺序、原 trie 区间、各编译状态的原 candidate intervals、ASCII 谓词与有限 lookahead 查询 observer；导入时验证布局与边界。observer 由原生 helper 的实际行为生成，保留原生缺陷，不用修正语义替代原生结果。 |
 | `cpp/grammar_compiler.cc` | 专用入口直接接收已优化 Grammar；使用保序区间计划、映射后的 ASCII 谓词和 observer，随后实际重建原生 token 分类缓存。诊断接口额外记录原索引与分支选择。多线程增补保留每状态私有计算，并在原 map 合并锁内发布 trace，避免共享 vector 数据竞争。 |
-| `include/xgrammar/compiler.h` | 声明三个新增接口，普通编译 API 保持兼容。 |
-| `cpp/tvm_ffi/tvm_ffi.cc` | 注册三个 FFI 接口。 |
+| `cpp/grammar_functor.{h,cc}`（V3） | RuleLevelCache新增混淆精确键域，缓存最终状态分类，复用分片锁/LRU，统计、估算预算和淘汰释放；普通原生键域隔离。 |
+| `cpp/support/container.h`（V3） | 新增限定值类型可无异常move的列表入队方法，供缓存发布回滚使用；原PushBack接口保持。 |
+| `include/xgrammar/compiler.h` | 声明三个编译接口及一个规则缓存统计接口，普通编译 API 保持兼容。 |
+| `cpp/tvm_ffi/tvm_ffi.cc` | 注册三个编译接口及一个规则缓存统计接口。 |
 | `python/xgrammar/compiler.py` | 暴露 Python 接口并检查参数。 |
 
 ```python
@@ -37,11 +43,18 @@ package_json = compiler.prepare_byte_grammar(grammar, max_observer_nodes=2_000_0
 compiled = mixed_compiler.compile_optimized_byte_grammar(grammar, plan_json)
 
 # 仅测试：实际编译，同时返回 compiled_grammar_json 和 trace。
+# compiler和mixed_diagnostic_compiler均为cache_enabled=False独立实例；
+# 后者绑定混淆TI，不能拿cache-on在线实例调用inspect。
 native_evidence = compiler.inspect_compilation(native_grammar)
-mixed_evidence = mixed_compiler.inspect_compilation(mixed_grammar, mixed_plan_json)
+mixed_evidence = mixed_diagnostic_compiler.inspect_compilation(mixed_grammar, mixed_plan_json)
+
+# V3可选观测：在线compiler可以cache-on；prepare/inspect另用cache-off实例。
+stats_json = mixed_compiler.get_byte_cache_stats()
 ```
 
-三个专用入口允许线程数 1–8，仍拒绝 `cache_enabled=True`；普通原生编译 API 不增加这个范围限制。`prepare_byte_grammar` 本身仍串行；线程池用于后续每状态的缓存计算。`ValidateAndIndex` 在投递任务前完成，计划只读共享；`Join()` 成功后才返回完整产物。诊断 trace 排序稳定输出，但排序不是线程安全措施。
+三个专用入口允许线程数1–8。V3只对`compile_optimized_byte_grammar`允许cache-on；`prepare_byte_grammar`和`inspect_compilation`仍拒绝cache-on。普通原生API不增加这个线程范围限制。`prepare_byte_grammar`仍串行；线程池用于每状态计算。`ValidateAndIndex`在任务前完成，Plan只读共享；全部worker/Join成功后才发布新增规则结果和完整产物。诊断trace排序不能代替线程安全发布。
+
+V3的`BuildByteRuleCacheContexts`从有序规则转引闭包构造不可变上下文，`MakeByteRuleCacheKey`补充当前state/root/interval/count；πASCII、observer等有效输入均在键中。key不包含完整Grammar摘要，全键字节相等才命中。命中复用最终`AdaptiveTokenMask`；miss调用既有cache-off计算，不走原生basic缓存再按另一lookahead适配的路径。详细字段、反例和证明见 [跨规则缓存增补](task03_rule_cache.md)。
 
 `plan_json` 不是原参考 CompiledGrammar，也不包含原最终分类缓存。重新构建缓存仍执行原生算法。`trace` 包括 candidate intervals、possible_token_num、初始/最终 rejected_filled、快速接受索引、回退索引、trie 跳过访问和 lookahead 结果；正常编译不收集这些诊断记录。
 
@@ -96,4 +109,4 @@ export DYLD_LIBRARY_PATH="$task_vendor/build/install/platlib/xgrammar${DYLD_LIBR
 
 ## 多线程增量验证
 
-独立原生门禁与 worker 异常恢复测试为 `tests/test_task03_thread_native.py`。该测试实际调用重建 C++ 库，覆盖全部线程数 1–8、三个专用入口、非法线程数、原生 cache 拒绝、普通原生 9 线程仍可使用，以及真实 worker 缺失 observer 查询后同编译器恢复。详见 [多线程编译增补](task03_multithreading.md) 的 S1/S2/S3、实测和复现。四处字节编译适配、ThreadPool 和在线 Matcher 不因本项改变。
+独立线程门禁与worker异常恢复测试为`tests/test_task03_thread_native.py`。V2历史证据覆盖全部线程数1–8、三个专用入口、非法线程数、cache拒绝、普通原生9线程及真实worker错误后恢复。V3修改后，只有prepare/inspect继续拒绝cache-on，在线compile改为支持；旧测试应按当前合同调整，不能沿用旧拒绝预期。四处字节适配、ThreadPool和在线Matcher不因V3改变。新增缓存专用测试及实测见 [跨规则缓存增补](task03_rule_cache.md)。

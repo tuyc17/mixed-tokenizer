@@ -1,0 +1,254 @@
+{
+  "status": "REVIEW_PENDING",
+  "date": "2026-11-12",
+  "conclusion": "在当前支持的FSM范围内，混淆cache-on冷编译、规则热重编译和不同Grammar复用，均与固定原生cache-off参考一致。跨规则命中已真实发生；本机大图8线程未获得加速，因此默认仅关闭规则缓存，显式设1可开启。制品快照和完整上下文LRU仍启用。",
+  "summary_rows": [
+    [
+      "单元",
+      "143个不同方法通过，202.144秒",
+      "含新增9矩阵方法和6原生方法，子集不重复相加"
+    ],
+    [
+      "跨Grammar",
+      "RC_B每次4查询中1hit、3miss",
+      "B确实编译；不同root与公共path分别处理"
+    ],
+    [
+      "完整词表",
+      "1392次248320位mask，884次accept零差异",
+      "32条冷/热固定组与12条共享Grammar组"
+    ],
+    [
+      "真实API",
+      "100主正向、32负例、16恢复",
+      "8服务；完成与合法前缀截断分开"
+    ],
+    [
+      "性能",
+      "大图8线程缓存仍较慢，默认关闭",
+      "44编译配置各5轮，另测完整句柄热命中"
+    ]
+  ],
+  "test_rows": [
+    [
+      "RC01/02",
+      "关闭、空缓存、规则热与不同Grammar",
+      "32完整词表记录+12共享记录；真实hit和逐值等价"
+    ],
+    [
+      "RC03",
+      "有效输入变更与键隔离",
+      "10条五类变异；count错误先拒绝；强制hash碰撞另测"
+    ],
+    [
+      "RC04",
+      "四处适配、一般FSM和缺陷门禁",
+      "88 hook记录、256生成记录、6原生缺陷诊断"
+    ],
+    [
+      "RC05/06",
+      "worker失败后新编译与旧句柄恢复",
+      "原生单元+HTTP 16条；新旧分别记账"
+    ],
+    [
+      "RC07",
+      "清空、零/小预算、淘汰、隔离",
+      "真实淘汰及TI/profile隔离；普通native缓存另回归"
+    ],
+    [
+      "RC08",
+      "配置冻结、旧制品、默认最小成本",
+      "canonical 1/False不变；默认不读统计/深层验证"
+    ],
+    [
+      "RC09",
+      "实际tiny服务与完整历史回放",
+      "8服务、9568次全mask对照"
+    ],
+    [
+      "RC10",
+      "同目标Grammar冷热性能",
+      "44编译配置×5轮；16runtime配置×5批×1000热调用"
+    ]
+  ],
+  "unit_detail": "原生入口6方法与新增矩阵9方法均在最终143方法内。完整词表组1392次mask和884次accept；64一般FSM×2 profile×线程1/8共256条、2404次mask另列，不能混称全部是目标完整词表。πASCII、空区间、合法b→bc observer及root/exact共10条变异；root/exact属于validator接受的serialized-IR诊断输入，不称同schema正常前端产物。count不匹配在查询前拒绝。",
+  "review_detail": "逐字段核对精确键、固定TI边界、命中写入当前状态和Join后发布，未发现新的阻断问题。审查中发现的分配异常不完整发布、节点池淘汰持有旧值问题已修复。普通原生无限预算whole-Grammar Clear存在既有current_size_计数未归零问题，本轮不修；byte统计归零正常，两者不混为同一指标。",
+  "reproduction_rows": [
+    [
+      "G_A→G_B",
+      "B需重编译、公共path命中、B与独立off相同",
+      "P4/P6×线程1/8：B均1hit/3miss"
+    ],
+    [
+      "强制同hash",
+      "context不同不得命中，同内容不同对象可命中",
+      "直接C++测试通过，普通native键域不串用"
+    ],
+    [
+      "五类键变更",
+      "变更状态miss且结果等于独立off",
+      "10条通过，切回原IR不污染；非法count先拒绝"
+    ],
+    [
+      "小容量淘汰",
+      "发生实际淘汰，结果仍相同且预算受控",
+      "1024插入/943淘汰/81驻留；81205≤87382 bytes"
+    ],
+    [
+      "worker错误",
+      "失败没有新增miss条目，后续新Grammar可编译",
+      "单元与真实API分层验证，未将热句柄恢复冒充冷编译"
+    ]
+  ],
+  "e2e_intro": "使用P4/P6、线程1/8、cache-off/on共8次独立起服。完整词表与Token ID不变，固定随机小模型通过标准/v1/completions；每服务的实际参数及加载库日志均核对。另有8条单token模型warm-up，不计入主正向或恢复条数。",
+  "e2e_rows": [
+    [
+      "主正向",
+      "100条",
+      "52完成schema，48合法前缀截断"
+    ],
+    [
+      "预期负例",
+      "32条",
+      "invalid_handle=400×8；worker_failure=500×8；wrong_profile=400×8；wrong_serializer=400×8"
+    ],
+    [
+      "恢复",
+      "16条",
+      "旧8、新8；0完成、16截断；不重启"
+    ],
+    [
+      "完整位图",
+      "9568次",
+      "含主正向及恢复的实际ID历史，逐word对照"
+    ],
+    [
+      "输出身份",
+      "102组一致",
+      "对比完整IDs、还原文本、finish与outcome"
+    ],
+    [
+      "真正编译",
+      "56次",
+      "不同句柄均有原生编译日志，重复LRU请求无额外编译"
+    ],
+    [
+      "实际加载",
+      "8服务均核对",
+      "本轮lib SHA853d473d…fd28；非仅检查driver import"
+    ]
+  ],
+  "e2e_command": "\"$task_python\" scripts/run_task03_rule_cache_e2e.py \\\n  --max-tokens 128 --output artifacts/t03/rule-cache/e2e",
+  "recovery_detail": "本轮恢复请求中0条完成schema，16条在128 token上限处形成合法前缀。恢复表示重新进入合法采样流程；这些截断请求不计作schema成功。",
+  "perf_headers": [
+    "案例",
+    "线程",
+    "A off",
+    "A冷on",
+    "A暖规则",
+    "B off",
+    "B共享"
+  ],
+  "perf_rows": [
+    [
+      "小循环 P4",
+      "1",
+      "16.255",
+      "16.568",
+      "16.220",
+      "16.701",
+      "16.132"
+    ],
+    [
+      "小循环 P4",
+      "8",
+      "17.448",
+      "16.578",
+      "15.809",
+      "16.568",
+      "15.873"
+    ],
+    [
+      "小循环 P6",
+      "1",
+      "16.763",
+      "16.461",
+      "16.200",
+      "16.334",
+      "16.022"
+    ],
+    [
+      "小循环 P6",
+      "8",
+      "16.463",
+      "16.569",
+      "16.080",
+      "16.432",
+      "15.908"
+    ],
+    [
+      "大Agent P4",
+      "1",
+      "27.181",
+      "36.265",
+      "27.292",
+      "27.062",
+      "27.600"
+    ],
+    [
+      "大Agent P4",
+      "8",
+      "23.380",
+      "33.354",
+      "27.814",
+      "24.834",
+      "27.643"
+    ],
+    [
+      "大Agent P6",
+      "1",
+      "30.369",
+      "39.954",
+      "28.189",
+      "30.584",
+      "28.772"
+    ],
+    [
+      "大Agent P6",
+      "8",
+      "27.577",
+      "37.685",
+      "28.274",
+      "27.147",
+      "28.527"
+    ]
+  ],
+  "perf_widths": [
+    1.0,
+    0.45,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1
+  ],
+  "perf_detail": "表中单位ms，均为5次中位数。小图A/B各4个分类条目；大图A536、B547条，最多16个文件、每文件16项检查，路径/备注含无限正则。不同B必须与同一B的off对照。大图8线程B命中范围P4为474–475/547次查询，P6为466–486/547次查询，但总体未加速；高命中率不是性能收益。缓存路径仍需Plan解析、校验、键构造及管理，未做分段profiling，不把总差值唯一归因于某个函数。",
+  "hot_detail": "默认cache-off的完整句柄热命中为3.011–3.489微秒；显式on为3.011–3.279微秒。每配置5批×1000调用，数字为批均单次耗时的中位数，非逐请求p95。热路径没有规则查询，不能用这一数字证明跨规则缓存加速。",
+  "patch_detail": "新部署应用累计补丁65211 bytes，SHA a4bb28436f8e17f6ea6c67048d63f555d422a538c0e06ec54f498ab1684b8347。已有V2只应用rule-cache增量28650 bytes，SHA ab0afcb347f750ea1a2e4827fbac19fd6d12e3b65f001e95b9fbc64d5c2e16d7，不重复应用累计。两路径实际apply后9文件一致，重建库后旧profile/handle不重建。",
+  "sources": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/rule-cache/unit-report.json": "e89ac177d1fe4e80aaab04c5650859d31197911187fecf1467f26d9161d70c3c",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/rule-cache/native-build.json": "f67281f1acfecdacdeeafcd3760b82874cdd549abdf697f8aa622c8e0fdea23b",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/rule-cache/regression-unit.log": "1cc7581ac7a260ff31af8a2b53b6f755f79212bc50cbba1db03ae65b0043a969",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/rule-cache/performance/benchmark.json": "e7c8e8875ee80d3fc92b399cbc47b3c1816821d922686c265857b820049a5c68",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/rule-cache/e2e/summary.json": "a37bee2c35927cbaf2553b104484888f78886d62448f4f81318a5956ca36f5b7"
+  },
+  "negative_counts": {
+    "wrong_profile:400": 8,
+    "wrong_serializer:400": 8,
+    "invalid_handle:400": 8,
+    "worker_failure:500": 8
+  },
+  "recovery_outcomes": {
+    "VALID_PREFIX_TRUNCATED": 16
+  }
+}

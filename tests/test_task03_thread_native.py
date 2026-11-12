@@ -99,17 +99,12 @@ class NativeThreadEntryTests(unittest.TestCase):
         )
         self.assertEqual(normalized_cache(native), normalized_cache(self.pair.native))
 
-    def test_rule_cache_remains_rejected_even_with_valid_thread_counts(self):
+    def test_preparation_and_trace_still_require_cache_disabled(self):
         for threads in (1, 8):
             compiler = self.compiler(threads, cached=True)
             for index, operation in enumerate(
                 (
                     partial(compiler.prepare_byte_grammar, self.grammar),
-                    partial(
-                        compiler.compile_optimized_byte_grammar,
-                        self.grammar,
-                        self.plan_json,
-                    ),
                     partial(compiler.inspect_compilation, self.grammar, self.plan_json),
                 )
             ):
