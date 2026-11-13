@@ -1,0 +1,15 @@
+{
+  "task": "T04-B",
+  "state": "COMPLETE_PENDING_REVIEW",
+  "tests": 22,
+  "full_mask_comparisons": 56,
+  "remote_push": false,
+  "cpu_async_platform_adaptation": false,
+  "sha256": {
+    "docs/results/task04b/summary.json": "73d7b5218c430eec0e0ab4407d4500954c1fb8d2fb7c8939034264f18b40c618",
+    "docs/results/task04b/unit-console.log": "6b2e37e994dc58676d1db06372c6d53c5c82c8791a247005efd4957bc86c71d1",
+    "docs/task04b_async.md": "db0ff65f465964817bb23c0109081a5a9f3b34a3399e42b81ce7909a42bf0ed9",
+    "scripts/run_task04b_async.py": "8cf33601048877d6ed17458c615595b85effd71f8c0d8d32ec655c02db38c627",
+    "tests/test_task04_async_timing.py": "a596801c4fac191190cee19ce30aa6836108c90130d553486240281ce0d1d0da"
+  }
+}

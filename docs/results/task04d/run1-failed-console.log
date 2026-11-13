@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/run_task04d_lifecycle.py", line 503, in <module>
+    run(parser.parse_args())
+  File "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/run_task04d_lifecycle.py", line 452, in run
+    assert probes[0] in log.read_text(errors="replace")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

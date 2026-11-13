@@ -1,0 +1,9 @@
+{
+  "return_token_ids": false,
+  "echo": true,
+  "returned_text": "T04D_CONFIDENTIAL_PROMPT_4f2a8b 私密输入探针九三七 Return a result.ALSE",
+  "probes_detected": [
+    "T04D_CONFIDENTIAL_PROMPT_4f2a8b",
+    "私密输入探针九三七"
+  ]
+}

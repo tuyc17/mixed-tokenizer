@@ -1,0 +1,110 @@
+{
+  "task": "T04-D",
+  "status": "COMPLETE_PENDING_USER_REVIEW",
+  "baseline_commit": "fa6a09498fd4bf6294622d7bd39d95556bd9744d",
+  "production_modules_changed": [],
+  "vendor_changes": [],
+  "cpu_async_platform_adaptation": false,
+  "commit_created": false,
+  "pushed": false,
+  "unit_tests": {
+    "methods": 10,
+    "passed": 10,
+    "skipped": 0,
+    "seconds": 41.376,
+    "full_mask_comparisons": 392,
+    "output_processor_rounds": 32,
+    "output_processor_instances_per_round": 2,
+    "cache_configs": 4,
+    "distinct_schemas_per_config": 12,
+    "concurrent_callers": 8,
+    "native_builds_per_same_handle_trial": 1,
+    "ready_waiting_cancellation_profiles": [
+      "P4",
+      "P6"
+    ]
+  },
+  "real_services": {
+    "accepted_run": "e2e-run4",
+    "service_starts": 3,
+    "lifecycle_rounds": 32,
+    "client_disconnects": 16,
+    "normal_lifecycle_results": 8,
+    "invalid_profile_rejections": 8,
+    "after_round_recovery_requests": 32,
+    "native_regression_requests": 12,
+    "warmup_old_handle": 1,
+    "process_fault_post_restart_recovery": 2,
+    "native_echo_calibration_requests": 1,
+    "raw_plaintext_rejection": 1,
+    "engine_fault_expected_failed_request": 1,
+    "total_completion_API_requests": 82,
+    "completed_200_requests": 56,
+    "expected_400_requests": 9,
+    "disconnected_200_streams": 16,
+    "expected_process_fault_request_failures": 1,
+    "constraint_requests_completed_and_terminated": 52,
+    "full_mask_comparisons": 252,
+    "mask_width": 248320
+  },
+  "native_producer_minimum_observer_budget": 1823395,
+  "not_proven": [
+    "maximum 64MiB artifact capacity",
+    "maximum 100000-state or 500000-edge throughput",
+    "safe interruption of online native C++ compile",
+    "device KV block release",
+    "accelerator async inference",
+    "27B trained weights",
+    "910B3",
+    "MTP"
+  ],
+  "attempts": [
+    {
+      "run": "e2e-run1",
+      "status": "FAIL",
+      "cause": "Harness positive control assumed native request logs contain prompt; this version logs IDs/params."
+    },
+    {
+      "run": "e2e-run2",
+      "status": "FAIL",
+      "cause": "Harness echo control inherited return_token_ids=True; fixed native serving.py deliberately clears echoed prompt text under this flag."
+    },
+    {
+      "run": "e2e-run3",
+      "status": "INTERRUPTED_NOT_ACCEPTED",
+      "cause": "Missing import caught by Ruff while command was inadvertently started; owned driver was interrupted with SIGINT and server context cleaned up. Original summary may retain RUNNING."
+    },
+    {
+      "run": "echo-probe",
+      "status": "PASS",
+      "cause": "Minimal real native echo verified both plaintext probes with return_token_ids=False before final matrix."
+    },
+    {
+      "run": "e2e-run4",
+      "status": "PASS",
+      "cause": "Complete matrix rerun under frozen final driver."
+    }
+  ],
+  "source_sha256": {
+    "tests/test_task04_lifecycle.py": "2e3c1425978d202d974edb38685c319700d353a001c5f73ee30fd38c3883c218",
+    "scripts/run_task04d_lifecycle.py": "c723e6aac8b2cfcde933160729aa591eff7583629755f4826d3abefd1c8a49d6"
+  },
+  "evidence_sha256": {
+    "unit-summary.json": "9f43271cdf8f275c8316de3b6df4ec8ec363b655298f0497ccea0ad12d5845f7",
+    "unit-console.log": "43fd7060bc48b3c6c538632d83d859e9d4e765fa0903aa8a0bafebe790e4c8e2",
+    "e2e-summary.json": "1fc0ecd00981aa54634e9666c742cbef66ba05ca0be83e3990809910f6d56aaf",
+    "e2e-console.log": "6ac28e5c67980ef8eaba95c35a66807da0fad8fd6a9bbf75c295f9587d19f5b1",
+    "echo-probe.json": "2b38f3d7bb081a64a48eeaf36f6deb5f8bc778d1fdda8caacc8f37c4c333caf6",
+    "echo-probe-console.log": "7b94e894127307e2e3697cb3ef980e3387ef637e7296f3be5831113d984e7ecf",
+    "run1-failed-summary.json": "c5c036d52bb25c706e3e2a1d8ce0917e39a43c6adac6116324b38a828373eaf7",
+    "run2-failed-summary.json": "c420c14359b109d7d3a9d0a04eeb61b1304c98e719456467012f1bbe5b952f6a",
+    "run3-interrupted-summary.json": "9deeddf082cc3ae69832180f4ff9ae1f5621eeb4b2df30b8773746a6b38305b6",
+    "run1-failed-console.log": "e2c8bfa3e56fa131201b063a0061714321a170574a3053b172bcec50f1d556d9",
+    "run2-failed-console.log": "b27e7b2d838a6f397eaaa00a4f2dcb071119638bf992d520a78f606d165ce396",
+    "run3-interrupted-console.log": "a8ec68c89665723f2bd3d31166637c4ffefe3850232a71075645130903e15c80",
+    "unit-budget-search-failure.log": "2c45db8da245f493d64b57688c6e8a12ac0d3794937d1ccdc52230489b205f52"
+  },
+  "documentation_sha256": {
+    "docs/task04d_lifecycle.md": "06edc887156f840c0b94561df6b436dd76bdbdeffd872b4ca82245176eaba9c7"
+  }
+}

@@ -1,0 +1,22 @@
+test_D01_twelve_real_grammars_evict_without_invalidating_active_matcher (test_task04_lifecycle.LifecycleTests.test_D01_twelve_real_grammars_evict_without_invalidating_active_matcher) ... ok
+test_D02_same_handle_concurrent_first_compile_publishes_one_context (test_task04_lifecycle.LifecycleTests.test_D02_same_handle_concurrent_first_compile_publishes_one_context) ... ok
+test_D03_running_compile_future_cannot_be_hard_cancelled_and_recovers (test_task04_lifecycle.LifecycleTests.test_D03_running_compile_future_cannot_be_hard_cancelled_and_recovers) ... ok
+test_D04_native_failure_does_not_poison_old_or_new_handle (test_task04_lifecycle.LifecycleTests.test_D04_native_failure_does_not_poison_old_or_new_handle) ... ok
+test_D05_resource_boundaries_use_actual_validators (test_task04_lifecycle.LifecycleTests.test_D05_resource_boundaries_use_actual_validators) ... ok
+test_D06_known_native_defects_and_source_nesting_stay_rejected (test_task04_lifecycle.LifecycleTests.test_D06_known_native_defects_and_source_nesting_stay_rejected) ... /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/.venv-t03/lib/python3.12/site-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+ok
+test_D07_native_output_processor_32_round_cleanup_and_late_events (test_task04_lifecycle.LifecycleTests.test_D07_native_output_processor_32_round_cleanup_and_late_events) ... ok
+test_D08_input_envelope_real_limit_and_observer_byte_bounds (test_task04_lifecycle.LifecycleTests.test_D08_input_envelope_real_limit_and_observer_byte_bounds) ... ok
+test_D09_native_observer_preparation_budget_boundary (test_task04_lifecycle.LifecycleTests.test_D09_native_observer_preparation_budget_boundary) ... ok
+test_D10_ready_but_unscheduled_native_waiting_request_cancel (test_task04_lifecycle.LifecycleTests.test_D10_ready_but_unscheduled_native_waiting_request_cancel) ... CPU backend prefers block_size is multiples of 32, otherwise the performance is not optimized.
+Model Runner V2 requires Triton; using the V1 model runner instead.
+/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/matcher.py:262: DeprecationWarning: max_rollback_tokens is deprecated. You don't need to set it and it's always unlimited (-1).
+  warnings.warn(
+CPU backend prefers block_size is multiples of 32, otherwise the performance is not optimized.
+ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 41.376s
+
+OK

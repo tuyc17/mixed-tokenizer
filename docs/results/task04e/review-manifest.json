@@ -1,0 +1,57 @@
+{
+  "task": "T04-E",
+  "status": "COMPLETE_PENDING_USER_REVIEW",
+  "input_sha256": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04e/pipeline-run1/measurements.json": "c073f83d25a80d8b45276c5425821b6977c66a5b6fc2c8eb5f773059e9c6abf9",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04e/http-run1/http.json": "11161d23c2080d1a945d58413cad3c1663395dd9f92d8627e16f00498aa2068d"
+  },
+  "script_sha256": "cf2f5c1ec7e811d06d565c6dcb68c98c264e7524c640187ef071795077dd62bd",
+  "raw_json_gzip_is_lossless": true,
+  "measurements_are_local_CPU_only": true,
+  "actual_library": {
+    "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+    "sha256": "853d473de84263522d4105d5e8d5427b40a41f87c58c0cd86de6342c65ddfd28"
+  },
+  "primary_HTTP_requests": 861,
+  "probe_calibration_requests": 128,
+  "trusted_frontend_requests": 47,
+  "compiled_samples": 300,
+  "service_log_sha256": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04e/http-run1/native-c1.log": "d780926f6fd3a24e879d48e468dd80423ea5e360f325774a2ffff3a73b1fa84a",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04e/http-run1/native-c4.log": "b3efcb220d90b955af5c9910ea85fbc5e82ee894fa7287561235c35413d05e35",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04e/http-run1/P4-c1.log": "7527606613926076d629c73e9eebb187961ce2ab2cb5dd90b3eebc378127f6e5",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04e/http-run1/P4-c4.log": "3b69e8dedc3d419ceb391f18318f4fb200fc2fb23a5731be61bb5e281625e14f",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04e/http-run1/P6-c1.log": "464c441ac8fe40edba00dbcfbd30416aa026f44c0ff2a4f4ab81eb9e3b231a52",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04e/http-run1/P6-c4.log": "4c8b9a64d6a2885a876e9c705c8cae10549c0da8732e54e479d2c60739c38b3a"
+  },
+  "figure_paths": [
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04e/http_ttft.png",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04e/http_ttft.svg",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04e/complete_envelope_sizes.png",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04e/complete_envelope_sizes.svg",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04e/hot_handle_batches.png",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04e/hot_handle_batches.svg"
+  ],
+  "files_sha256": {
+    "summary.json": "a556383c388818a56acb3a15e84615085784ed3df9adb2c5fb1b28a4b6e41a8b",
+    "http_summary.csv": "aeebb92d3965308561cc3ddb4c915cd58351caf309f8914746ed2444bd616216",
+    "hot_handle_batches.svg": "3c7a525a0df95d2580c3b9e0487099b6cbffd7841f0b02175e3e21b9f4e50f1e",
+    "complete_envelope_sizes.png": "5bcc57e43639dbb0fad8a84192fdfab3c4f808cf95c490891ce91b089072cddd",
+    "http_ttft.svg": "3c0b1de22a1b348380a253c1914705ab39bb88b45e8c3b1972ea7803d1eba3fd",
+    "artifact_sizes.csv": "a3f373d9b541ecced477ceff9fa6c3995426543f3d5db032757da93216ea100a",
+    "http_ttft.png": "609cf8469783fe8dcbb1cd9bab8591e82e76b750272324db7c0a95571e4b392e",
+    "complete_envelope_sizes.svg": "a2a9be394e8663aa5111b3ac8de893d9b34615f96a429b5760e6a0295101ba4b",
+    "request_samples.csv": "454af39b357f34a470fa967a1dfef0f379d98e7e6c625479917a70636de7c0fc",
+    "hot_handle_batches.png": "2c89f2d295bbe06f0f111d5ac176e9cc2b2b7fd205f929118dc67179381ba1f9",
+    "shared_deployment_summary.csv": "dd9b080a049637128760d7bd8ecec8fdf58f0d77b378729defc3fb8a0974216c",
+    "pipeline-raw.json.gz": "22a9e6263e5b4c1b5d8e6a31d6b95020d6d0b675f17283b74faa1976ee4d946c",
+    "artifact_processing.csv": "3f8a66d9cc8134dc5875433c50750f3339d34b09aa8da45a561110a1d6cf5012",
+    "queue-notes.md": "48c32ec9b0684685d9c53c0709dfdabc3a5c0cc64d95aa62bd31a912df5007bc",
+    "http-raw.json.gz": "52d7d60a7160fe3f702bec11587fb74e0ec6871b4c9226344148972198e0e25c",
+    "queue-summary.json": "e241ea9f0e9a51772362352057404f23d74f3edafb3f0c142c6cd330eb1b6de6",
+    "trusted_frontend_samples.csv": "c650dbf047597d6bc9b7dd57bdac19a618db29bedf17b481e75e794e39abff04",
+    "queue-console.log": "4a0c958a9b0e24d74c1faa44033c29fde1092162ee441f739846e94da9ba833f",
+    "compile_samples.csv": "f5ae63996c584805355b36ca5417198b2fd42eb9b1cc97234c557d5e06062fb5"
+  },
+  "report_sha256": "3bd3f1e173141745f78d61f875256e926822b8b0a37650f85b9d12772420f85a"
+}

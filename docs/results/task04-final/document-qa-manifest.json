@@ -1,0 +1,141 @@
+{
+  "docx": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/output/混淆字节约束解码_方案3_T04集中式验证汇总报告.docx",
+  "sha256": "f92ef086571c97bd71c3f2a1015bf34e8bbedd8ad21f22f1a6330f693438ec73",
+  "planned_pages": 15,
+  "status": "PASS",
+  "source_evidence_sha256": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04-final/unit-console.log": "ebd1743a2b4f2c3dc40fba2b54fed6541d5d9927f98c9d46bc40f5c88e3ea56d",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04a/review-manifest.json": "e2cdf0d1ed4cfdde72970f96b5ace15181cc23b486c269f2ec7e884116ac224c",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04b/summary.json": "73d7b5218c430eec0e0ab4407d4500954c1fb8d2fb7c8939034264f18b40c618",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04c/review-manifest.json": "518625499a28c283f42f5d370b472130cf107a3a1a585fdcabd546a258f45559",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04c/e2e-summary.json": "17f224a95f316fc69451445692ba980ded9df73c5a8085e66987af60771af4ec",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04d/review-manifest.json": "0011e82dbcacb1de961eb6030b521234fe1fffa9e0d39d50436f48be6df178ca",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04d/e2e-summary.json": "1fc0ecd00981aa54634e9666c742cbef66ba05ca0be83e3990809910f6d56aaf",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_final/performance_pages.json": "19a4a4b9ea525a93e4d341bc428c686ecc7c2b3db644fb14eca6a1cdea5ae40b",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04e/summary.json": "a556383c388818a56acb3a15e84615085784ed3df9adb2c5fb1b28a4b6e41a8b",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04e/queue-summary.json": "e241ea9f0e9a51772362352057404f23d74f3edafb3f0c142c6cd330eb1b6de6",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04e/review-manifest.json": "11d82e33f59c29daf0cfc013c997dd747eaf6a9955680758e7ba89383d8aa114",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/task04e_performance.md": "3bd3f1e173141745f78d61f875256e926822b8b0a37650f85b9d12772420f85a",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/task04_summary.md": "b0621c78370a6961d436acb9d509e90d3f8507ad920d8399e05d18276ebc1cac"
+  },
+  "reference_sha256": "ea435ca007620d77609e442be24b2b279fba57391c2248f8fb9982997973ebdd",
+  "pages": 15,
+  "repository_copy": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/design/混淆字节约束解码_方案3_T04集中式验证汇总报告.docx",
+  "repository_copy_identical": true,
+  "reference_unchanged": true,
+  "runtime_python": "/Users/chuwenjie/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+  "soffice": "/Users/chuwenjie/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/libreoffice-headless/libreoffice/LibreOfficeDev.app/Contents/MacOS/soffice",
+  "user_desktop_LibreOffice_used": false,
+  "fontconfig": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04a_context_length/fonts.conf",
+  "visual_review": "All 15 pages visually inspected. Pages 2–10 of final2 are byte-identical to the individually reviewed draft PNGs; pages 1 and 11–15 were newly inspected in final2. No clipping, missing Chinese glyphs, split table rows, overlap or footer collisions. One orphan continuation page in final render1 was removed by reducing redundant table rows and fully rerendering.",
+  "reviewer": "/root/t04b_async",
+  "render_directory": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_final/render-final2",
+  "summary_sha256": "b0621c78370a6961d436acb9d509e90d3f8507ad920d8399e05d18276ebc1cac",
+  "unit_unique_passed": 200,
+  "remote_pushed": false,
+  "T04B_F_commit_created": false,
+  "page_pngs": [
+    {
+      "page": 1,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_final/render-final2/page-1.png",
+      "sha256": "5d24359f997244465ee941e097684c1858466a2bb0ed5664077c7501a8254e4d",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 2,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_final/render-final2/page-2.png",
+      "sha256": "067de2f2d096ce1dd449b67ab8e244bf1f9fe2abd84ea49b57fc38e366d20398",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 3,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_final/render-final2/page-3.png",
+      "sha256": "f362eca3c29151f8497619c04c7d8e1f5811819155c44f56fd7b114937a60047",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 4,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_final/render-final2/page-4.png",
+      "sha256": "222dccb9c88859a9d0cc8e2f47ed3deb389ab1739f6f956365887adaef1b13b1",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 5,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_final/render-final2/page-5.png",
+      "sha256": "d035a43a5b3f16ddf9eb83dbde082f801f70f41dcb83b6becc3c051299591e32",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 6,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_final/render-final2/page-6.png",
+      "sha256": "9d9b7184d74cc4674b4b72dc2a13fc1a3fb6acaf5f1f32032b984ecd68021cf3",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 7,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_final/render-final2/page-7.png",
+      "sha256": "75f4904a5c0ab50d3d7b15c1654a1fedd8fbd4d52ff09659ab9af9762f643711",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 8,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_final/render-final2/page-8.png",
+      "sha256": "721681252880e44e4b864261c7aa1e40f62fab54645195226a69ef8790736e28",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 9,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_final/render-final2/page-9.png",
+      "sha256": "7516333377f8bcd7cec58b0564db73db4f284c6ef9ec861ce13b09df87310356",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 10,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_final/render-final2/page-10.png",
+      "sha256": "196548b8dc4f404463e7c13cf6398d1be77b844f7983c2c3ce6a9c6190b072ed",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 11,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_final/render-final2/page-11.png",
+      "sha256": "e7e16febbfb634719cf60443a6f3cf5dea0aec0001747fb87b33d60858c5bb02",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 12,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_final/render-final2/page-12.png",
+      "sha256": "0ddd216951f6584ef537abfae1a691fd443f13ea7e5c920297be81a42d4730d6",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 13,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_final/render-final2/page-13.png",
+      "sha256": "00830f47d0ffa4b7229ddf454992410acbc59ab67f3bd14955cae57e6d279427",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 14,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_final/render-final2/page-14.png",
+      "sha256": "89358ee61e595a563d8b785fc48309872bdbe234d02fc3db22ee7f0045274a43",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 15,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_final/render-final2/page-15.png",
+      "sha256": "adf71a29ac5a9136bb9204c7b442bdc1cba6685625bb2b8f8167784245eaac46",
+      "visual_status": "PASS"
+    }
+  ],
+  "independent_visual_review": {
+    "reviewer": "/root/t04d_lifecycle",
+    "pages": [
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "status": "PASS",
+    "findings": "Each original PNG inspected; page 12 rechecked. No clipping, missing glyphs, table collision or orphan continuation. Metrics and limitations correctly scoped. C++ soft-wrap on page 13 is harmless and unchanged."
+  }
+}

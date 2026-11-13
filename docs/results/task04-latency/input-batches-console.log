@@ -1,0 +1,2 @@
+PASS 3500 IDs: 10 rotated batches, no per-segment timers, all IDs equal
+PASS 7000 IDs: 10 rotated batches, no per-segment timers, all IDs equal

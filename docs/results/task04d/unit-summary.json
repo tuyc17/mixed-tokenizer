@@ -1,0 +1,427 @@
+{
+  "status": "PASS",
+  "compiler_mocked": false,
+  "matcher_mocked": false,
+  "model_executed": false,
+  "async_cpu_platform_enabled": false,
+  "cache_matrix": [
+    {
+      "threads": 1,
+      "rule_cache": false,
+      "distinct_schemas": 12,
+      "contexts_after_reimport": 8,
+      "snapshots_after_reimport": 8,
+      "active_matcher_survived_eviction": true,
+      "native_stats": {
+        "enabled": false,
+        "lookups": 0,
+        "hits": 0,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "entries": 0,
+        "rejected_inserts": 0,
+        "bytes": 0,
+        "key_bytes": 0,
+        "limit_bytes": 0
+      }
+    },
+    {
+      "threads": 1,
+      "rule_cache": true,
+      "distinct_schemas": 12,
+      "contexts_after_reimport": 8,
+      "snapshots_after_reimport": 8,
+      "active_matcher_survived_eviction": true,
+      "native_stats": {
+        "enabled": true,
+        "lookups": 78,
+        "hits": 17,
+        "misses": 61,
+        "inserts": 61,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 61,
+        "bytes": 512504,
+        "key_bytes": 474600,
+        "limit_bytes": 22369622
+      }
+    },
+    {
+      "threads": 8,
+      "rule_cache": false,
+      "distinct_schemas": 12,
+      "contexts_after_reimport": 8,
+      "snapshots_after_reimport": 8,
+      "active_matcher_survived_eviction": true,
+      "native_stats": {
+        "enabled": false,
+        "lookups": 0,
+        "hits": 0,
+        "misses": 0,
+        "inserts": 0,
+        "evictions": 0,
+        "entries": 0,
+        "rejected_inserts": 0,
+        "bytes": 0,
+        "key_bytes": 0,
+        "limit_bytes": 0
+      }
+    },
+    {
+      "threads": 8,
+      "rule_cache": true,
+      "distinct_schemas": 12,
+      "contexts_after_reimport": 8,
+      "snapshots_after_reimport": 8,
+      "active_matcher_survived_eviction": true,
+      "native_stats": {
+        "enabled": true,
+        "lookups": 78,
+        "hits": 17,
+        "misses": 61,
+        "inserts": 61,
+        "evictions": 0,
+        "rejected_inserts": 0,
+        "entries": 61,
+        "bytes": 512504,
+        "key_bytes": 474600,
+        "limit_bytes": 22369622
+      }
+    }
+  ],
+  "concurrent_first_compile": [
+    {
+      "threads": 1,
+      "rule_cache": false,
+      "callers": 8,
+      "native_builds": 1,
+      "independent_matchers": 8
+    },
+    {
+      "threads": 8,
+      "rule_cache": true,
+      "callers": 8,
+      "native_builds": 1,
+      "independent_matchers": 8
+    }
+  ],
+  "output_lifecycle": [
+    {
+      "round": 0,
+      "mode": "before_output",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 1,
+      "mode": "partial_utf8",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 2,
+      "mode": "normal_length",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 3,
+      "mode": "after_finish",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 4,
+      "mode": "before_output",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 5,
+      "mode": "partial_utf8",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 6,
+      "mode": "normal_length",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 7,
+      "mode": "after_finish",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 8,
+      "mode": "before_output",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 9,
+      "mode": "partial_utf8",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 10,
+      "mode": "normal_length",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 11,
+      "mode": "after_finish",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 12,
+      "mode": "before_output",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 13,
+      "mode": "partial_utf8",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 14,
+      "mode": "normal_length",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 15,
+      "mode": "after_finish",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 16,
+      "mode": "before_output",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 17,
+      "mode": "partial_utf8",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 18,
+      "mode": "normal_length",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 19,
+      "mode": "after_finish",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 20,
+      "mode": "before_output",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 21,
+      "mode": "partial_utf8",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 22,
+      "mode": "normal_length",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 23,
+      "mode": "after_finish",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 24,
+      "mode": "before_output",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 25,
+      "mode": "partial_utf8",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 26,
+      "mode": "normal_length",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 27,
+      "mode": "after_finish",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 28,
+      "mode": "before_output",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 29,
+      "mode": "partial_utf8",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 30,
+      "mode": "normal_length",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    },
+    {
+      "round": 31,
+      "mode": "after_finish",
+      "processors": 2,
+      "remaining_requests": 0,
+      "late_output_ignored": true
+    }
+  ],
+  "resource_checks": [
+    {
+      "resource": "MAX_STATES",
+      "measured_fixture_count": 7,
+      "lowered_threshold_test": true,
+      "inside_boundary_outside": "PASS"
+    },
+    {
+      "resource": "MAX_EDGES",
+      "measured_fixture_count": 6,
+      "lowered_threshold_test": true,
+      "inside_boundary_outside": "PASS"
+    },
+    {
+      "resource": "JSON file/parser",
+      "fixture_bytes": 3255456,
+      "lowered_threshold_test": true,
+      "inside_boundary_outside": "PASS",
+      "default_bytes": 67108864
+    },
+    {
+      "resource": "observer nodes",
+      "fixture_count": 2,
+      "lowered_threshold_test": true,
+      "inside_boundary_outside": "PASS"
+    },
+    {
+      "resource": "candidate ranges",
+      "structural_negative_cases": 5,
+      "note": "no separate range-count quota; ranges are bounded by frozen vocabulary and exact scanable state coverage"
+    },
+    {
+      "resource": "input envelope",
+      "default_bytes": 4194304,
+      "inside_boundary_outside": "PASS",
+      "lowered_threshold_test": false,
+      "payload": "one token with legal trailing JSON whitespace; not 4MiB BPE throughput"
+    },
+    {
+      "resource": "observer edges",
+      "byte_domain": [
+        0,
+        255
+      ],
+      "invalid_labels_and_duplicates": 4,
+      "inside_boundary_outside": "PASS"
+    },
+    {
+      "resource": "native producer observer and temporary suffix domain budget",
+      "minimum_success_budget_for_fixture": 1823395,
+      "inside_boundary_outside": "PASS",
+      "lowered_threshold_test": true,
+      "default_capacity_not_measured": true
+    }
+  ],
+  "failures": [],
+  "full_mask_comparisons": 392,
+  "running_future": {
+    "cancel_return": false,
+    "late_completion_warms_cache": true,
+    "old_handle_recovers": true,
+    "new_handle_compiles": true,
+    "boundary": "controlled Python handoff before real native compile; no C++ interruption claim"
+  },
+  "native_failure_recovery": {
+    "failure_stage": "actual native plan coverage validation",
+    "old_handle_reused": true,
+    "new_handle_built": true
+  },
+  "semantic_guards": [
+    "F13",
+    "F14",
+    "F15",
+    "native JSON nesting inside/boundary/outside"
+  ],
+  "ready_waiting_queue_cancellation": [
+    {
+      "profile": "P4",
+      "before": "WAITING with real compiled Grammar",
+      "after": "FINISHED_ABORTED",
+      "scheduled_model_tokens": 0,
+      "matcher_processed_tokens": 0
+    },
+    {
+      "profile": "P6",
+      "before": "WAITING with real compiled Grammar",
+      "after": "FINISHED_ABORTED",
+      "scheduled_model_tokens": 0,
+      "matcher_processed_tokens": 0
+    }
+  ],
+  "source_sha256": "2e3c1425978d202d974edb38685c319700d353a001c5f73ee30fd38c3883c218"
+}

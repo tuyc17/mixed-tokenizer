@@ -1,0 +1,1117 @@
+{
+  "task": "T04-B",
+  "status": "PASS",
+  "baseline_commit": "fa6a09498fd4bf6294622d7bd39d95556bd9744d",
+  "profiles": [
+    "P4",
+    "P6"
+  ],
+  "tests_run": 22,
+  "errors": 0,
+  "failures": 0,
+  "skipped": 0,
+  "seconds": 7.6960842499975115,
+  "full_mask_comparisons": 56,
+  "mask_width": 248320,
+  "cpu_async_platform_adaptation": false,
+  "actual_async_model_inference": false,
+  "real_components": [
+    "AsyncScheduler",
+    "EngineCore.step_with_batch_queue",
+    "StructuredOutputManager",
+    "StructuredOutputRequest",
+    "XgrammarBackend",
+    "MixedGrammarCompiler",
+    "GrammarMatcher",
+    "MessageQueue.enqueue"
+  ],
+  "controlled_components": [
+    "model forward and sample Futures with injected token IDs",
+    "compile completion ordering in most cases",
+    "local transport memory allocator/notification",
+    "metrics-only EngineCore hooks"
+  ],
+  "actual_thread_pool_recovery": true,
+  "AS06_context_limit": "test-only threshold 1 (production remains 8)",
+  "AS09_boundary": "native synchronous inline serialization and local shared-buffer copy; no socket/GPU/remote-ZMQ completion claim",
+  "source_sha256": {
+    "tests/test_task04_async_timing.py": "a596801c4fac191190cee19ce30aa6836108c90130d553486240281ce0d1d0da",
+    "scripts/run_task04b_async.py": "8cf33601048877d6ed17458c615595b85effd71f8c0d8d32ec655c02db38c627",
+    "artifacts/t03/vendor/vllm/vllm/v1/core/sched/async_scheduler.py": "38d296e77e4d612e696241c67298eb1ca9b6a48b483cd33d35495bf31691032e",
+    "artifacts/t03/vendor/vllm/vllm/v1/core/sched/scheduler.py": "d9a39870286c424cef2fc0730e24092ee3df67e848608e2278944846bab804ae",
+    "artifacts/t03/vendor/vllm/vllm/v1/engine/core.py": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87",
+    "artifacts/t03/vendor/vllm/vllm/v1/structured_output/__init__.py": "cfd425138e30ad21fef8849edfe1e7d73f2826a1db28fc33a348d6882f0c1b66",
+    "artifacts/t03/vendor/vllm/vllm/v1/structured_output/request.py": "e80d296900675bae20e9e1bc35eb3480528f6ad223f7e62463e1259af717d81f",
+    "artifacts/t03/vendor/vllm/vllm/v1/structured_output/backend_xgrammar.py": "c702832ff1b6de3d8696e7552ab9dbfe1370e92cfe4a8e5e0bf6b7a7f6fe79c8",
+    "artifacts/t03/vendor/vllm/vllm/v1/executor/multiproc_executor.py": "948c15e09617b02e2d0746d9ee20b43168b083da71313d05f06b29a753f8570b",
+    "artifacts/t03/vendor/vllm/vllm/distributed/device_communicators/shm_broadcast.py": "8b122fa8a8ae05a489c2a15069e67d17b626da5d9939524f088cda2ef3c1d75b"
+  },
+  "actual_native_library": {
+    "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+    "sha256": "853d473de84263522d4105d5e8d5427b40a41f87c58c0cd86de6342c65ddfd28"
+  },
+  "trace": [
+    {
+      "sequence": 0,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS01_pending_success_failure_never_falls_back",
+      "event": "ready_first_mask",
+      "rows": [
+        "cold"
+      ],
+      "histories": {
+        "cold": []
+      },
+      "grammar_handles": {
+        "cold": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184"
+      },
+      "prefix_lengths": {
+        "cold": 0
+      }
+    },
+    {
+      "sequence": 1,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS01_pending_success_failure_never_falls_back",
+      "event": "compile_error_no_output",
+      "status": "FINISHED_ERROR",
+      "output_tokens": 0
+    },
+    {
+      "sequence": 2,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS02_out_of_order_compilation_and_shared_context_independent_matchers",
+      "event": "second_compile_finishes_first",
+      "rows": [
+        "b"
+      ],
+      "histories": {
+        "b": []
+      },
+      "grammar_handles": {
+        "b": "mgram_d5baace173c9bd34d46d29dcdfa6527d251741b7ebc40839c29f7354a90268f7"
+      },
+      "prefix_lengths": {
+        "b": 0
+      }
+    },
+    {
+      "sequence": 3,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS02_out_of_order_compilation_and_shared_context_independent_matchers",
+      "event": "both_ready",
+      "rows": [
+        "b",
+        "a"
+      ],
+      "histories": {
+        "b": [],
+        "a": []
+      },
+      "grammar_handles": {
+        "b": "mgram_d5baace173c9bd34d46d29dcdfa6527d251741b7ebc40839c29f7354a90268f7",
+        "a": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184"
+      },
+      "prefix_lengths": {
+        "b": 0,
+        "a": 0
+      }
+    },
+    {
+      "sequence": 4,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS03_engine_core_defers_sampling_until_previous_accept",
+      "event": "core_mask",
+      "rows": [
+        "a"
+      ],
+      "histories": {
+        "a": []
+      },
+      "grammar_handles": {
+        "a": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184"
+      },
+      "prefix_lengths": {
+        "a": 0
+      }
+    },
+    {
+      "sequence": 5,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS03_engine_core_defers_sampling_until_previous_accept",
+      "event": "core_mask",
+      "rows": [
+        "a"
+      ],
+      "histories": {
+        "a": [
+          64
+        ]
+      },
+      "grammar_handles": {
+        "a": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184"
+      },
+      "prefix_lengths": {
+        "a": 1
+      }
+    },
+    {
+      "sequence": 6,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS03_engine_core_defers_sampling_until_previous_accept",
+      "event": "native_EngineCore_order",
+      "order": [
+        "forward",
+        "mask:0",
+        "sample:0",
+        "forward",
+        "aborts_before_update",
+        "accept",
+        "mask:1",
+        "sample:1"
+      ]
+    },
+    {
+      "sequence": 7,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS04_reordered_rows_and_two_grammars_keep_identity",
+      "event": "initial_rows",
+      "rows": [
+        "a",
+        "b"
+      ],
+      "histories": {
+        "a": [],
+        "b": []
+      },
+      "grammar_handles": {
+        "a": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184",
+        "b": "mgram_d5baace173c9bd34d46d29dcdfa6527d251741b7ebc40839c29f7354a90268f7"
+      },
+      "prefix_lengths": {
+        "a": 0,
+        "b": 0
+      }
+    },
+    {
+      "sequence": 8,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS04_reordered_rows_and_two_grammars_keep_identity",
+      "event": "accept_previous_output",
+      "tokens": {
+        "a": [
+          64
+        ],
+        "b": [
+          64
+        ]
+      }
+    },
+    {
+      "sequence": 9,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS04_reordered_rows_and_two_grammars_keep_identity",
+      "event": "reordered_rows",
+      "rows": [
+        "b",
+        "a"
+      ],
+      "histories": {
+        "b": [
+          64
+        ],
+        "a": [
+          64
+        ]
+      },
+      "grammar_handles": {
+        "b": "mgram_d5baace173c9bd34d46d29dcdfa6527d251741b7ebc40839c29f7354a90268f7",
+        "a": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184"
+      },
+      "prefix_lengths": {
+        "b": 1,
+        "a": 1
+      }
+    },
+    {
+      "sequence": 10,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS05_cancellation_late_future_output_eos_and_length",
+      "event": "accept_previous_output",
+      "tokens": {
+        "length": [
+          64
+        ]
+      }
+    },
+    {
+      "sequence": 11,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS05_cancellation_late_future_output_eos_and_length",
+      "event": "accept_previous_output",
+      "tokens": {
+        "eos": [
+          64
+        ]
+      }
+    },
+    {
+      "sequence": 12,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS05_cancellation_late_future_output_eos_and_length",
+      "event": "before_EOS",
+      "rows": [
+        "eos"
+      ],
+      "histories": {
+        "eos": [
+          64
+        ]
+      },
+      "grammar_handles": {
+        "eos": "mgram_d5baace173c9bd34d46d29dcdfa6527d251741b7ebc40839c29f7354a90268f7"
+      },
+      "prefix_lengths": {
+        "eos": 1
+      }
+    },
+    {
+      "sequence": 13,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS05_cancellation_late_future_output_eos_and_length",
+      "event": "accept_previous_output",
+      "tokens": {
+        "eos": [
+          248046
+        ]
+      }
+    },
+    {
+      "sequence": 14,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS05_engine_core_abort_queue_discards_late_output",
+      "event": "core_mask",
+      "rows": [
+        "a"
+      ],
+      "histories": {
+        "a": []
+      },
+      "grammar_handles": {
+        "a": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184"
+      },
+      "prefix_lengths": {
+        "a": 0
+      }
+    },
+    {
+      "sequence": 15,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS05_engine_core_abort_queue_discards_late_output",
+      "event": "core_mask",
+      "rows": []
+    },
+    {
+      "sequence": 16,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS05_engine_core_abort_queue_discards_late_output",
+      "event": "native_EngineCore_order",
+      "order": [
+        "forward",
+        "mask:0",
+        "sample:0",
+        "forward",
+        "aborts_before_update",
+        "accept",
+        "mask:0",
+        "sample:0"
+      ]
+    },
+    {
+      "sequence": 17,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS06_active_matcher_survives_context_eviction",
+      "event": "accept_previous_output",
+      "tokens": {
+        "a": [
+          64
+        ]
+      }
+    },
+    {
+      "sequence": 18,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS06_active_matcher_survives_context_eviction",
+      "event": "active_after_eviction_rebuild",
+      "rows": [
+        "a"
+      ],
+      "histories": {
+        "a": [
+          64
+        ]
+      },
+      "grammar_handles": {
+        "a": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184"
+      },
+      "prefix_lengths": {
+        "a": 1
+      }
+    },
+    {
+      "sequence": 19,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS07_actual_compile_thread_failure_then_cold_success",
+      "event": "actual_thread_recovery",
+      "old_handle_reused": true,
+      "new_handle_was_cold": true,
+      "new_handle": "mgram_36410207e0fb3a6718e8cf9e1c8cc27ca91c2115e1b44c3a77d18964274bac1b"
+    },
+    {
+      "sequence": 20,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS08_fault_calibration_old_mask_wrong_row_early_ready_missing_accept",
+      "event": "fault_healthy_initial",
+      "rows": [
+        "a",
+        "b"
+      ],
+      "histories": {
+        "a": [],
+        "b": []
+      },
+      "grammar_handles": {
+        "a": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184",
+        "b": "mgram_d5baace173c9bd34d46d29dcdfa6527d251741b7ebc40839c29f7354a90268f7"
+      },
+      "prefix_lengths": {
+        "a": 0,
+        "b": 0
+      }
+    },
+    {
+      "sequence": 21,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS08_fault_calibration_old_mask_wrong_row_early_ready_missing_accept",
+      "event": "accept_previous_output",
+      "tokens": {
+        "a": [
+          64
+        ],
+        "b": [
+          64
+        ]
+      }
+    },
+    {
+      "sequence": 22,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS08_fault_calibration_old_mask_wrong_row_early_ready_missing_accept",
+      "event": "fault_healthy_next",
+      "rows": [
+        "a",
+        "b"
+      ],
+      "histories": {
+        "a": [
+          64
+        ],
+        "b": [
+          64
+        ]
+      },
+      "grammar_handles": {
+        "a": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184",
+        "b": "mgram_d5baace173c9bd34d46d29dcdfa6527d251741b7ebc40839c29f7354a90268f7"
+      },
+      "prefix_lengths": {
+        "a": 1,
+        "b": 1
+      }
+    },
+    {
+      "sequence": 23,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS08_fault_calibration_old_mask_wrong_row_early_ready_missing_accept",
+      "event": "fault_detected_by_test_oracle",
+      "fault": "old_mask"
+    },
+    {
+      "sequence": 24,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS08_fault_calibration_old_mask_wrong_row_early_ready_missing_accept",
+      "event": "fault_detected_by_test_oracle",
+      "fault": "wrong_rows"
+    },
+    {
+      "sequence": 25,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS08_fault_calibration_old_mask_wrong_row_early_ready_missing_accept",
+      "event": "fault_detected_by_test_oracle",
+      "fault": "missing_accept"
+    },
+    {
+      "sequence": 26,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS08_fault_calibration_old_mask_wrong_row_early_ready_missing_accept",
+      "event": "fault_detected_by_native_manager",
+      "fault": "early_READY_without_grammar"
+    },
+    {
+      "sequence": 27,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS09_native_queue_preserves_four_request_rows",
+      "event": "before_send",
+      "rows": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "histories": {
+        "a": [],
+        "b": [],
+        "c": [],
+        "d": []
+      },
+      "grammar_handles": {
+        "a": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184",
+        "b": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184",
+        "c": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184",
+        "d": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184"
+      },
+      "prefix_lengths": {
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 0
+      }
+    },
+    {
+      "sequence": 28,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS09_native_queue_preserves_four_request_rows",
+      "event": "accept_previous_output",
+      "tokens": {
+        "a": [
+          64
+        ],
+        "b": [
+          64
+        ],
+        "c": [
+          64
+        ],
+        "d": [
+          64
+        ]
+      }
+    },
+    {
+      "sequence": 29,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS09_native_queue_preserves_four_request_rows",
+      "event": "after_mask_storage_reuse",
+      "rows": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "histories": {
+        "a": [
+          64
+        ],
+        "b": [
+          64
+        ],
+        "c": [
+          64
+        ],
+        "d": [
+          64
+        ]
+      },
+      "grammar_handles": {
+        "a": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184",
+        "b": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184",
+        "c": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184",
+        "d": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184"
+      },
+      "prefix_lengths": {
+        "a": 1,
+        "b": 1,
+        "c": 1,
+        "d": 1
+      }
+    },
+    {
+      "sequence": 30,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS09_native_queue_preserves_four_request_rows",
+      "event": "native_enqueue_snapshot",
+      "payload_bytes": 124484,
+      "rows": 4,
+      "words_per_row": 7760,
+      "transport": "native inline pickle and native local buffer copy; injected allocator"
+    },
+    {
+      "sequence": 31,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS09_native_queue_serializes_reused_mask_before_next_fill",
+      "event": "before_send",
+      "rows": [
+        "a"
+      ],
+      "histories": {
+        "a": []
+      },
+      "grammar_handles": {
+        "a": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184"
+      },
+      "prefix_lengths": {
+        "a": 0
+      }
+    },
+    {
+      "sequence": 32,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS09_native_queue_serializes_reused_mask_before_next_fill",
+      "event": "accept_previous_output",
+      "tokens": {
+        "a": [
+          64
+        ]
+      }
+    },
+    {
+      "sequence": 33,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS09_native_queue_serializes_reused_mask_before_next_fill",
+      "event": "after_mask_storage_reuse",
+      "rows": [
+        "a"
+      ],
+      "histories": {
+        "a": [
+          64
+        ]
+      },
+      "grammar_handles": {
+        "a": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184"
+      },
+      "prefix_lengths": {
+        "a": 1
+      }
+    },
+    {
+      "sequence": 34,
+      "test": "test_task04_async_timing.AsyncTimingP6Tests.test_AS09_native_queue_serializes_reused_mask_before_next_fill",
+      "event": "native_enqueue_snapshot",
+      "payload_bytes": 31335,
+      "rows": 1,
+      "words_per_row": 7760,
+      "transport": "native inline pickle and native local buffer copy; injected allocator"
+    },
+    {
+      "sequence": 35,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS01_pending_success_failure_never_falls_back",
+      "event": "ready_first_mask",
+      "rows": [
+        "cold"
+      ],
+      "histories": {
+        "cold": []
+      },
+      "grammar_handles": {
+        "cold": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d"
+      },
+      "prefix_lengths": {
+        "cold": 0
+      }
+    },
+    {
+      "sequence": 36,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS01_pending_success_failure_never_falls_back",
+      "event": "compile_error_no_output",
+      "status": "FINISHED_ERROR",
+      "output_tokens": 0
+    },
+    {
+      "sequence": 37,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS02_out_of_order_compilation_and_shared_context_independent_matchers",
+      "event": "second_compile_finishes_first",
+      "rows": [
+        "b"
+      ],
+      "histories": {
+        "b": []
+      },
+      "grammar_handles": {
+        "b": "mgram_12fe90adc0292f7fc2a34357362060a8b9c6a88fed1c8b4a14ad8c125fc73449"
+      },
+      "prefix_lengths": {
+        "b": 0
+      }
+    },
+    {
+      "sequence": 38,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS02_out_of_order_compilation_and_shared_context_independent_matchers",
+      "event": "both_ready",
+      "rows": [
+        "b",
+        "a"
+      ],
+      "histories": {
+        "b": [],
+        "a": []
+      },
+      "grammar_handles": {
+        "b": "mgram_12fe90adc0292f7fc2a34357362060a8b9c6a88fed1c8b4a14ad8c125fc73449",
+        "a": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d"
+      },
+      "prefix_lengths": {
+        "b": 0,
+        "a": 0
+      }
+    },
+    {
+      "sequence": 39,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS03_engine_core_defers_sampling_until_previous_accept",
+      "event": "core_mask",
+      "rows": [
+        "a"
+      ],
+      "histories": {
+        "a": []
+      },
+      "grammar_handles": {
+        "a": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d"
+      },
+      "prefix_lengths": {
+        "a": 0
+      }
+    },
+    {
+      "sequence": 40,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS03_engine_core_defers_sampling_until_previous_accept",
+      "event": "core_mask",
+      "rows": [
+        "a"
+      ],
+      "histories": {
+        "a": [
+          64
+        ]
+      },
+      "grammar_handles": {
+        "a": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d"
+      },
+      "prefix_lengths": {
+        "a": 1
+      }
+    },
+    {
+      "sequence": 41,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS03_engine_core_defers_sampling_until_previous_accept",
+      "event": "native_EngineCore_order",
+      "order": [
+        "forward",
+        "mask:0",
+        "sample:0",
+        "forward",
+        "aborts_before_update",
+        "accept",
+        "mask:1",
+        "sample:1"
+      ]
+    },
+    {
+      "sequence": 42,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS04_reordered_rows_and_two_grammars_keep_identity",
+      "event": "initial_rows",
+      "rows": [
+        "a",
+        "b"
+      ],
+      "histories": {
+        "a": [],
+        "b": []
+      },
+      "grammar_handles": {
+        "a": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d",
+        "b": "mgram_12fe90adc0292f7fc2a34357362060a8b9c6a88fed1c8b4a14ad8c125fc73449"
+      },
+      "prefix_lengths": {
+        "a": 0,
+        "b": 0
+      }
+    },
+    {
+      "sequence": 43,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS04_reordered_rows_and_two_grammars_keep_identity",
+      "event": "accept_previous_output",
+      "tokens": {
+        "a": [
+          64
+        ],
+        "b": [
+          64
+        ]
+      }
+    },
+    {
+      "sequence": 44,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS04_reordered_rows_and_two_grammars_keep_identity",
+      "event": "reordered_rows",
+      "rows": [
+        "b",
+        "a"
+      ],
+      "histories": {
+        "b": [
+          64
+        ],
+        "a": [
+          64
+        ]
+      },
+      "grammar_handles": {
+        "b": "mgram_12fe90adc0292f7fc2a34357362060a8b9c6a88fed1c8b4a14ad8c125fc73449",
+        "a": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d"
+      },
+      "prefix_lengths": {
+        "b": 1,
+        "a": 1
+      }
+    },
+    {
+      "sequence": 45,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS05_cancellation_late_future_output_eos_and_length",
+      "event": "accept_previous_output",
+      "tokens": {
+        "length": [
+          64
+        ]
+      }
+    },
+    {
+      "sequence": 46,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS05_cancellation_late_future_output_eos_and_length",
+      "event": "accept_previous_output",
+      "tokens": {
+        "eos": [
+          64
+        ]
+      }
+    },
+    {
+      "sequence": 47,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS05_cancellation_late_future_output_eos_and_length",
+      "event": "before_EOS",
+      "rows": [
+        "eos"
+      ],
+      "histories": {
+        "eos": [
+          64
+        ]
+      },
+      "grammar_handles": {
+        "eos": "mgram_12fe90adc0292f7fc2a34357362060a8b9c6a88fed1c8b4a14ad8c125fc73449"
+      },
+      "prefix_lengths": {
+        "eos": 1
+      }
+    },
+    {
+      "sequence": 48,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS05_cancellation_late_future_output_eos_and_length",
+      "event": "accept_previous_output",
+      "tokens": {
+        "eos": [
+          248046
+        ]
+      }
+    },
+    {
+      "sequence": 49,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS05_engine_core_abort_queue_discards_late_output",
+      "event": "core_mask",
+      "rows": [
+        "a"
+      ],
+      "histories": {
+        "a": []
+      },
+      "grammar_handles": {
+        "a": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d"
+      },
+      "prefix_lengths": {
+        "a": 0
+      }
+    },
+    {
+      "sequence": 50,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS05_engine_core_abort_queue_discards_late_output",
+      "event": "core_mask",
+      "rows": []
+    },
+    {
+      "sequence": 51,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS05_engine_core_abort_queue_discards_late_output",
+      "event": "native_EngineCore_order",
+      "order": [
+        "forward",
+        "mask:0",
+        "sample:0",
+        "forward",
+        "aborts_before_update",
+        "accept",
+        "mask:0",
+        "sample:0"
+      ]
+    },
+    {
+      "sequence": 52,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS06_active_matcher_survives_context_eviction",
+      "event": "accept_previous_output",
+      "tokens": {
+        "a": [
+          64
+        ]
+      }
+    },
+    {
+      "sequence": 53,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS06_active_matcher_survives_context_eviction",
+      "event": "active_after_eviction_rebuild",
+      "rows": [
+        "a"
+      ],
+      "histories": {
+        "a": [
+          64
+        ]
+      },
+      "grammar_handles": {
+        "a": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d"
+      },
+      "prefix_lengths": {
+        "a": 1
+      }
+    },
+    {
+      "sequence": 54,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS07_actual_compile_thread_failure_then_cold_success",
+      "event": "actual_thread_recovery",
+      "old_handle_reused": true,
+      "new_handle_was_cold": true,
+      "new_handle": "mgram_2a0f2925a1f1fd95d3fc6bad7bd80af7797b2935f9532bdf009bcd1c112f7894"
+    },
+    {
+      "sequence": 55,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS08_fault_calibration_old_mask_wrong_row_early_ready_missing_accept",
+      "event": "fault_healthy_initial",
+      "rows": [
+        "a",
+        "b"
+      ],
+      "histories": {
+        "a": [],
+        "b": []
+      },
+      "grammar_handles": {
+        "a": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d",
+        "b": "mgram_12fe90adc0292f7fc2a34357362060a8b9c6a88fed1c8b4a14ad8c125fc73449"
+      },
+      "prefix_lengths": {
+        "a": 0,
+        "b": 0
+      }
+    },
+    {
+      "sequence": 56,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS08_fault_calibration_old_mask_wrong_row_early_ready_missing_accept",
+      "event": "accept_previous_output",
+      "tokens": {
+        "a": [
+          64
+        ],
+        "b": [
+          64
+        ]
+      }
+    },
+    {
+      "sequence": 57,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS08_fault_calibration_old_mask_wrong_row_early_ready_missing_accept",
+      "event": "fault_healthy_next",
+      "rows": [
+        "a",
+        "b"
+      ],
+      "histories": {
+        "a": [
+          64
+        ],
+        "b": [
+          64
+        ]
+      },
+      "grammar_handles": {
+        "a": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d",
+        "b": "mgram_12fe90adc0292f7fc2a34357362060a8b9c6a88fed1c8b4a14ad8c125fc73449"
+      },
+      "prefix_lengths": {
+        "a": 1,
+        "b": 1
+      }
+    },
+    {
+      "sequence": 58,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS08_fault_calibration_old_mask_wrong_row_early_ready_missing_accept",
+      "event": "fault_detected_by_test_oracle",
+      "fault": "old_mask"
+    },
+    {
+      "sequence": 59,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS08_fault_calibration_old_mask_wrong_row_early_ready_missing_accept",
+      "event": "fault_detected_by_test_oracle",
+      "fault": "wrong_rows"
+    },
+    {
+      "sequence": 60,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS08_fault_calibration_old_mask_wrong_row_early_ready_missing_accept",
+      "event": "fault_detected_by_test_oracle",
+      "fault": "missing_accept"
+    },
+    {
+      "sequence": 61,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS08_fault_calibration_old_mask_wrong_row_early_ready_missing_accept",
+      "event": "fault_detected_by_native_manager",
+      "fault": "early_READY_without_grammar"
+    },
+    {
+      "sequence": 62,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS09_native_queue_preserves_four_request_rows",
+      "event": "before_send",
+      "rows": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "histories": {
+        "a": [],
+        "b": [],
+        "c": [],
+        "d": []
+      },
+      "grammar_handles": {
+        "a": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d",
+        "b": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d",
+        "c": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d",
+        "d": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d"
+      },
+      "prefix_lengths": {
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 0
+      }
+    },
+    {
+      "sequence": 63,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS09_native_queue_preserves_four_request_rows",
+      "event": "accept_previous_output",
+      "tokens": {
+        "a": [
+          64
+        ],
+        "b": [
+          64
+        ],
+        "c": [
+          64
+        ],
+        "d": [
+          64
+        ]
+      }
+    },
+    {
+      "sequence": 64,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS09_native_queue_preserves_four_request_rows",
+      "event": "after_mask_storage_reuse",
+      "rows": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "histories": {
+        "a": [
+          64
+        ],
+        "b": [
+          64
+        ],
+        "c": [
+          64
+        ],
+        "d": [
+          64
+        ]
+      },
+      "grammar_handles": {
+        "a": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d",
+        "b": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d",
+        "c": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d",
+        "d": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d"
+      },
+      "prefix_lengths": {
+        "a": 1,
+        "b": 1,
+        "c": 1,
+        "d": 1
+      }
+    },
+    {
+      "sequence": 65,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS09_native_queue_preserves_four_request_rows",
+      "event": "native_enqueue_snapshot",
+      "payload_bytes": 124484,
+      "rows": 4,
+      "words_per_row": 7760,
+      "transport": "native inline pickle and native local buffer copy; injected allocator"
+    },
+    {
+      "sequence": 66,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS09_native_queue_serializes_reused_mask_before_next_fill",
+      "event": "before_send",
+      "rows": [
+        "a"
+      ],
+      "histories": {
+        "a": []
+      },
+      "grammar_handles": {
+        "a": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d"
+      },
+      "prefix_lengths": {
+        "a": 0
+      }
+    },
+    {
+      "sequence": 67,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS09_native_queue_serializes_reused_mask_before_next_fill",
+      "event": "accept_previous_output",
+      "tokens": {
+        "a": [
+          64
+        ]
+      }
+    },
+    {
+      "sequence": 68,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS09_native_queue_serializes_reused_mask_before_next_fill",
+      "event": "after_mask_storage_reuse",
+      "rows": [
+        "a"
+      ],
+      "histories": {
+        "a": [
+          64
+        ]
+      },
+      "grammar_handles": {
+        "a": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d"
+      },
+      "prefix_lengths": {
+        "a": 1
+      }
+    },
+    {
+      "sequence": 69,
+      "test": "test_task04_async_timing.AsyncTimingTests.test_AS09_native_queue_serializes_reused_mask_before_next_fill",
+      "event": "native_enqueue_snapshot",
+      "payload_bytes": 31335,
+      "rows": 1,
+      "words_per_row": 7760,
+      "transport": "native inline pickle and native local buffer copy; injected allocator"
+    }
+  ],
+  "limitations": [
+    "not accelerator events or data movement",
+    "not MTP or reasoning/multimodal",
+    "not a process crash recovery test",
+    "not asynchronous throughput"
+  ]
+}

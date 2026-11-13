@@ -1,0 +1,22 @@
+{
+  "docx": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/output/混淆字节约束解码_方案3_T04集中式验证汇总报告.docx",
+  "sha256": "f92ef086571c97bd71c3f2a1015bf34e8bbedd8ad21f22f1a6330f693438ec73",
+  "planned_pages": 15,
+  "status": "REQUIRES_RENDER_AND_VISUAL_QA",
+  "source_evidence_sha256": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04-final/unit-console.log": "ebd1743a2b4f2c3dc40fba2b54fed6541d5d9927f98c9d46bc40f5c88e3ea56d",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04a/review-manifest.json": "e2cdf0d1ed4cfdde72970f96b5ace15181cc23b486c269f2ec7e884116ac224c",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04b/summary.json": "73d7b5218c430eec0e0ab4407d4500954c1fb8d2fb7c8939034264f18b40c618",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04c/review-manifest.json": "518625499a28c283f42f5d370b472130cf107a3a1a585fdcabd546a258f45559",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04c/e2e-summary.json": "17f224a95f316fc69451445692ba980ded9df73c5a8085e66987af60771af4ec",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04d/review-manifest.json": "0011e82dbcacb1de961eb6030b521234fe1fffa9e0d39d50436f48be6df178ca",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04d/e2e-summary.json": "1fc0ecd00981aa54634e9666c742cbef66ba05ca0be83e3990809910f6d56aaf",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_final/performance_pages.json": "19a4a4b9ea525a93e4d341bc428c686ecc7c2b3db644fb14eca6a1cdea5ae40b",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04e/summary.json": "a556383c388818a56acb3a15e84615085784ed3df9adb2c5fb1b28a4b6e41a8b",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04e/queue-summary.json": "e241ea9f0e9a51772362352057404f23d74f3edafb3f0c142c6cd330eb1b6de6",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04e/review-manifest.json": "11d82e33f59c29daf0cfc013c997dd747eaf6a9955680758e7ba89383d8aa114",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/task04e_performance.md": "3bd3f1e173141745f78d61f875256e926822b8b0a37650f85b9d12772420f85a",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/task04_summary.md": "b0621c78370a6961d436acb9d509e90d3f8507ad920d8399e05d18276ebc1cac"
+  },
+  "reference_sha256": "ea435ca007620d77609e442be24b2b279fba57391c2248f8fb9982997973ebdd"
+}

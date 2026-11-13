@@ -1,0 +1,182 @@
+{
+  "status": "PASS_PENDING_USER_REVIEW",
+  "base_commit": "fa6a09498fd4bf6294622d7bd39d95556bd9744d",
+  "measurement_requests": {
+    "main": 704,
+    "probe": 160,
+    "guard": 48
+  },
+  "source_and_archive_sha_verified": true,
+  "lossless_archives_verified": 5,
+  "histogram_sample_counts_match": true,
+  "engine_evidence_identical_to_previous_T04": true,
+  "production_source_and_patches_unchanged": true,
+  "historical_docx_unchanged": true,
+  "no_commit_or_push": true,
+  "limitations": [
+    "CPU fixed-random tiny model only; no target hardware, MTP or CPU async adaptation",
+    "Request interval shares are not function-level causal attribution",
+    "Probe and standalone component timings are separate from uninstrumented HTTP timings",
+    "Historical unit test results were not rerun and are not counted as new tests"
+  ],
+  "evidence_manifests": {
+    "latency-review-manifest.json": "0f7477380c49ecb8d5c69e472bca77991b90defe76f20af26598e345f96c8048",
+    "components-review-manifest.json": "b804ab8bf9d00836a3188b24b3f2faf29347c81252b7cc6b174897d32631e7b6"
+  },
+  "audit_script_sha256": "36631cb1c3d1627a1671aaa6dc3048047f33f5581e5e847a40837b7962935d08",
+  "document_sha256": "4131927de2a9c62d9c088b2ccc7dadee035abcc7e79a4a287ec3a5ecf666f082",
+  "document_qa": {
+    "status": "PASS",
+    "docx": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/output/混淆字节约束解码_方案3_T04时延拆解与优化分析修订.docx",
+    "sha256": "4131927de2a9c62d9c088b2ccc7dadee035abcc7e79a4a287ec3a5ecf666f082",
+    "repo_copy": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/design/混淆字节约束解码_方案3_T04时延拆解与优化分析修订.docx",
+    "copies_byte_identical": true,
+    "page_count": 11,
+    "pages": [
+      {
+        "page": 1,
+        "png": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_latency_revision/render-6/page-1.png",
+        "sha256": "8e88c2a7fdd8034acd440df99facfc1628b45ad65bc46d183c80dfad977bccb0",
+        "status": "PASS",
+        "reviewer": "/root/t04b_async",
+        "review_method": "opened full-page PNG using view_image; checked typography, layout, tables, metrics and technical boundaries",
+        "render3_identical": true,
+        "notes": "No missing glyphs, overflow, overlap or orphan continuation; changed pages 7 and 9 reopened in render-5.",
+        "render5_identical": true
+      },
+      {
+        "page": 2,
+        "png": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_latency_revision/render-6/page-2.png",
+        "sha256": "7d3cec701fb1e546847905e1794830347d4c42f07b827f74dff56a21e6e534d3",
+        "status": "PASS",
+        "reviewer": "/root/t04b_async",
+        "review_method": "opened full-page PNG using view_image; checked typography, layout, tables, metrics and technical boundaries",
+        "render3_identical": true,
+        "notes": "No missing glyphs, overflow, overlap or orphan continuation; changed pages 7 and 9 reopened in render-5.",
+        "render5_identical": true
+      },
+      {
+        "page": 3,
+        "png": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_latency_revision/render-6/page-3.png",
+        "sha256": "c84717e11cf38ec39870d344d30f54cb6b82a461dd53a2a88e05bb4b8988ce28",
+        "status": "PASS",
+        "reviewer": "/root/t04b_async",
+        "review_method": "opened full-page PNG using view_image; checked typography, layout, tables, metrics and technical boundaries",
+        "render3_identical": true,
+        "notes": "No missing glyphs, overflow, overlap or orphan continuation; changed pages 7 and 9 reopened in render-5.",
+        "render5_identical": true
+      },
+      {
+        "page": 4,
+        "png": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_latency_revision/render-6/page-4.png",
+        "sha256": "d4a03255a90e9765a049b96fea8e51b77631dc7c48aece5805db6f5fd37cf4be",
+        "status": "PASS",
+        "reviewer": "/root/t04b_async",
+        "review_method": "opened full-page PNG using view_image; checked typography, layout, tables, metrics and technical boundaries",
+        "render3_identical": true,
+        "notes": "No missing glyphs, overflow, overlap or orphan continuation; changed pages 7 and 9 reopened in render-5.",
+        "render5_identical": true
+      },
+      {
+        "page": 5,
+        "png": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_latency_revision/render-6/page-5.png",
+        "sha256": "e09dec3215073559ee253d7bd45a9da59f261529536ca610b449bd96484b0494",
+        "status": "PASS",
+        "reviewer": "/root/t04b_async",
+        "review_method": "opened full-page PNG using view_image; checked typography, layout, tables, metrics and technical boundaries",
+        "render3_identical": true,
+        "notes": "No missing glyphs, overflow, overlap or orphan continuation; changed pages 7 and 9 reopened in render-5.",
+        "render5_identical": true
+      },
+      {
+        "page": 6,
+        "png": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_latency_revision/render-6/page-6.png",
+        "sha256": "05a29f6ffb63858228027c594d0c4a1b5345fc1f7955b0bc11003697847d5c1e",
+        "status": "PASS",
+        "reviewer": "/root/t04d_lifecycle",
+        "review_method": "opened full-page PNG using view_image; checked typography, layout, tables, metrics and technical boundaries",
+        "render3_identical": true,
+        "notes": "No missing glyphs, overflow, overlap or orphan continuation; changed pages 7 and 9 reopened in render-5.",
+        "render5_identical": true
+      },
+      {
+        "page": 7,
+        "png": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_latency_revision/render-6/page-7.png",
+        "sha256": "a9067fe557c1ef4b2320a94d26c5f8950fc050ed29aff0468cb5af10af62ab60",
+        "status": "PASS",
+        "reviewer": "/root/t04d_lifecycle",
+        "review_method": "opened full-page PNG using view_image; checked typography, layout, tables, metrics and technical boundaries",
+        "render3_identical": false,
+        "notes": "No missing glyphs, overflow, overlap or orphan continuation; changed pages 7 and 9 reopened in render-5.",
+        "render5_identical": true
+      },
+      {
+        "page": 8,
+        "png": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_latency_revision/render-6/page-8.png",
+        "sha256": "85913c2990e85ebb8fd7189355cd0739ca4eea5aae40eb1e88dae20e442046d7",
+        "status": "PASS",
+        "reviewer": "/root/t04b_async",
+        "review_method": "Reopened full-page render-6 PNG using view_image after root requested larger footer clearance.",
+        "render3_identical": true,
+        "notes": "Shortened two explanatory paragraphs without removing numeric rows or causal caveats; body now leaves approximately three text lines above footer. No overlap/overflow/missing glyphs.",
+        "render5_identical": false
+      },
+      {
+        "page": 9,
+        "png": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_latency_revision/render-6/page-9.png",
+        "sha256": "fb3f2c213e19b94eaeacab180286d4664e70c6e1cc1433d88bf66067b1a1858f",
+        "status": "PASS",
+        "reviewer": "/root/t04d_lifecycle",
+        "review_method": "opened full-page PNG using view_image; checked typography, layout, tables, metrics and technical boundaries",
+        "render3_identical": false,
+        "notes": "No missing glyphs, overflow, overlap or orphan continuation; changed pages 7 and 9 reopened in render-5.",
+        "render5_identical": true
+      },
+      {
+        "page": 10,
+        "png": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_latency_revision/render-6/page-10.png",
+        "sha256": "670a64e6fdd9629f4fc9ba0c5614e3be625faae5694b7bcedf6f163835ef7b07",
+        "status": "PASS",
+        "reviewer": "/root/t04d_lifecycle",
+        "review_method": "opened full-page PNG using view_image; checked typography, layout, tables, metrics and technical boundaries",
+        "render3_identical": true,
+        "notes": "No missing glyphs, overflow, overlap or orphan continuation; changed pages 7 and 9 reopened in render-5.",
+        "render5_identical": true
+      },
+      {
+        "page": 11,
+        "png": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_latency_revision/render-6/page-11.png",
+        "sha256": "2028f1ec43c6512ef94e23f3e600920a3d6d6bcbc09f4bb8a7e4794188b49fa2",
+        "status": "PASS",
+        "reviewer": "/root/t04d_lifecycle",
+        "review_method": "opened full-page PNG using view_image; checked typography, layout, tables, metrics and technical boundaries",
+        "render3_identical": true,
+        "notes": "No missing glyphs, overflow, overlap or orphan continuation; changed pages 7 and 9 reopened in render-5.",
+        "render5_identical": true
+      }
+    ],
+    "render_directory": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_latency_revision/render-6",
+    "pdf_work_file": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04_latency_revision/render-6/混淆字节约束解码_方案3_T04时延拆解与优化分析修订.pdf",
+    "pdf_sha256": "b3824907829fac0489b7d236fabd52f287f818b4e6b4240bb884a8affab032cd",
+    "render_tool": "/Users/chuwenjie/.codex/plugins/cache/openai-primary-runtime/documents/26.1020.11618/skills/documents/render_docx.py",
+    "python": "/Users/chuwenjie/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "libreoffice": "/Users/chuwenjie/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/libreoffice-headless/libreoffice/LibreOfficeDev.app/Contents/MacOS/soffice",
+    "fontconfig": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04a_context_length/fonts.conf",
+    "historical_report_unchanged": true,
+    "historical_report_sha256": "f92ef086571c97bd71c3f2a1015bf34e8bbedd8ad21f22f1a6330f693438ec73",
+    "author_marker_execution_count": 1,
+    "builder_sha256": "29d3f16972525db75a8e401c073e7174858ecdcc3d14b00b9b16f9138b56709b",
+    "source_evidence_sha256": {
+      "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/task04_latency_analysis.md": "f685ebc5eccbcd4d686ea1b509ffc9111db53fd356324b3173413561f4629717",
+      "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/task04_latency_components.md": "d2fcbc8c4aadd8180ff2650a20066d3eaff029f29ff3c8cecfe06185dd8f562e",
+      "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04-latency/latency-review-manifest.json": "0f7477380c49ecb8d5c69e472bca77991b90defe76f20af26598e345f96c8048",
+      "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04-latency/components-review-manifest.json": "b804ab8bf9d00836a3188b24b3f2faf29347c81252b7cc6b174897d32631e7b6",
+      "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04-latency/latency-summary.json": "3d06762ee95098707ffb3c579db11a547a924a5fa47a5ad875909f811c6d56a8",
+      "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04-latency/input-batches-summary.json": "8afd82a64d9eda72c2c1ef88308e460596f7514da0fe309ee3078240af27d83e",
+      "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/results/task04-latency/latency_hot_ttft.png": "1904a38b23340a54d201f50f8bad64c89817d9da9b01002d64ecae5d1bb3d091"
+    },
+    "scope": "Independent performance appendix; no production changes or commits; original report and QA not overwritten.",
+    "revision_note": "Root QA requested increased page 8 footer clearance. Render-6 changes page 8 only; other 10 PNG files are byte-identical to already reviewed render-5."
+  },
+  "document_qa_sha256": "d7243847282441719c250b31526fd808ad2bf859770bfc53dd2bf3d21699c7d2"
+}

@@ -1,0 +1,16 @@
+START A_before
+A_before L64 c1: HTTP TPOT=1.761935 ms; server decode TPOT=1.761969 ms
+A_before L64 c4: HTTP TPOT=3.479314 ms; server decode TPOT=3.479242 ms
+A_before L3500 c1: HTTP TPOT=1.936157 ms; server decode TPOT=1.936930 ms
+A_before L3500 c4: HTTP TPOT=3.939938 ms; server decode TPOT=3.940994 ms
+START B_passthrough
+B_passthrough L64 c1: HTTP TPOT=1.912756 ms; server decode TPOT=1.912834 ms
+B_passthrough L64 c4: HTTP TPOT=3.933037 ms; server decode TPOT=3.933234 ms
+B_passthrough L3500 c1: HTTP TPOT=1.970495 ms; server decode TPOT=1.971290 ms
+B_passthrough L3500 c4: HTTP TPOT=3.388977 ms; server decode TPOT=3.390551 ms
+START A_after
+A_after L64 c1: HTTP TPOT=2.183345 ms; server decode TPOT=2.183453 ms
+A_after L64 c4: HTTP TPOT=4.255053 ms; server decode TPOT=4.255296 ms
+A_after L3500 c1: HTTP TPOT=2.202966 ms; server decode TPOT=2.203918 ms
+A_after L3500 c4: HTTP TPOT=3.782649 ms; server decode TPOT=3.783887 ms
+PASS: native ABA pass-through middleware control

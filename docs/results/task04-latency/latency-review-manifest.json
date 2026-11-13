@@ -1,0 +1,35 @@
+{
+  "status": "COMPLETE_PENDING_USER_REVIEW",
+  "source_script_sha256": "bf2b6f58447547e3d8e6dacf6b111e5429c99f3b2912786f8a684dc224a74e35",
+  "input_sha256": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04e/latency-http-run1/summary.json": "8ccc46425efd0bc1c8a24c61fcc3946e27f9cce19e911cb2ffaed7e1df983d37",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04e/latency-probe-run1/summary.json": "17304a9b13be4e35a413cd846e6719bf113d524e548ebe1748bbf253ea5f787a",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04-latency/guard-aba-run1/summary.json": "66173803b5a96213c85333cd88481852cbbd2f5a782327d3c8e71b0031992ae1",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04e/http-run1/http.json": "11161d23c2080d1a945d58413cad3c1663395dd9f92d8627e16f00498aa2068d"
+  },
+  "files_sha256": {
+    "latency-main-raw.json.gz": "3747b49d27e194614b9106a6d87540cc9a58e29e28c0bbcaa63972d625e6b66f",
+    "latency-probe-raw.json.gz": "3209926da243b8711c19fb51d28ea01f2b16fd10f19836ac613f60748958990e",
+    "latency-guard-raw.json.gz": "66da0479bd3280dbdf65f5380c9ab51ede8a4777c28e2bbe71891ce47baeb3c0",
+    "latency-old-raw.json.gz": "52d7d60a7160fe3f702bec11587fb74e0ec6871b4c9226344148972198e0e25c",
+    "latency-summary.json": "3d06762ee95098707ffb3c579db11a547a924a5fa47a5ad875909f811c6d56a8",
+    "latency-request-samples.csv": "ca6ad752adc010801621c8e08becd3832625535e3a9bb8214c380ae1aeaccc88",
+    "latency-guard-console.log": "d7d90e9cc2a783ce56e675a533d8f971620e944aaa626221fd06dcc6badc6b73",
+    "latency_hot_ttft.png": "1904a38b23340a54d201f50f8bad64c89817d9da9b01002d64ecae5d1bb3d091",
+    "latency_hot_ttft.svg": "cd2c7b16f55bab509a4b5437e312e6c2f32df687136b302492c882d03f2afd66",
+    "latency_signed_intervals.png": "0e5d89e441202589e3d66dbc7d21d36ad1edb3905b196bb8ad7ee435fc30c528",
+    "latency_signed_intervals.svg": "3a595391e4f0af02dfd7ed3b75f0ed405135c1fb91e144fb9f6702f8272e332c"
+  },
+  "component_appendix_sha256": {
+    "components-review-manifest.json": "b804ab8bf9d00836a3188b24b3f2faf29347c81252b7cc6b174897d32631e7b6",
+    "input-batches-summary.json": "8afd82a64d9eda72c2c1ef88308e460596f7514da0fe309ee3078240af27d83e"
+  },
+  "report_sha256": "f685ebc5eccbcd4d686ea1b509ffc9111db53fd356324b3173413561f4629717",
+  "raw_archives_are_lossless": true,
+  "no_historical_files_changed": true,
+  "counts": {
+    "main_requests": 704,
+    "probe_requests": 160,
+    "guard_requests": 48
+  }
+}

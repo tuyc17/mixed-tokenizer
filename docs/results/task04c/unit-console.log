@@ -1,0 +1,16 @@
+test_finite_agent_branch_witnesses_complete_under_both_profiles (test_task04_functional.FunctionalWitnessTests.test_finite_agent_branch_witnesses_complete_under_both_profiles) ... /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/matcher.py:262: DeprecationWarning: max_rollback_tokens is deprecated. You don't need to set it and it's always unlimited (-1).
+  warnings.warn(
+ok
+test_full_mask_at_every_step_cannot_finish_before_1001_tokens (test_task04_functional.FunctionalWitnessTests.test_full_mask_at_every_step_cannot_finish_before_1001_tokens) ... ok
+test_long_decode_bound_covers_every_vocabulary_entry (test_task04_functional.FunctionalWitnessTests.test_long_decode_bound_covers_every_vocabulary_entry) ... ok
+test_schema_order_survives_native_HTTP_request_serialization (test_task04_functional.FunctionalWitnessTests.test_schema_order_survives_native_HTTP_request_serialization) ... /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/.venv-t03/lib/python3.12/site-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+ok
+test_wrong_grammar_and_invalid_branch_are_detected (test_task04_functional.FunctionalWitnessTests.test_wrong_grammar_and_invalid_branch_are_detected) ... /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/matcher.py:262: DeprecationWarning: max_rollback_tokens is deprecated. You don't need to set it and it's always unlimited (-1).
+  warnings.warn(
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 8.006s
+
+OK

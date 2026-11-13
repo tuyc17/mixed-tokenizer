@@ -1,6 +1,8 @@
 # 集中式Demo系统模块改动清单
 
-2026-11-13 T04-A增量：仅修改独立包中的 `deployment.py`、`vllm_tokenizer.py`、`tiny_model.py`、`service.py`，使新tokenizer制品不含服务长度，模型位置上限及启动长度单独配置；旧v1只读兼容。vLLM、XGrammar沿用下述T03累计补丁，本项没有新增三方源码修改。新增测试及审阅证据见[长度解耦增补](task04a_context_length.md)。本项待用户审阅，未commit或push。
+2026-11-13 T04-A已确认并提交为 `fa6a09498fd4bf6294622d7bd39d95556bd9744d`（`demo-t04a-length`），未推送。仅修改独立包中的 `deployment.py`、`vllm_tokenizer.py`、`tiny_model.py`、`service.py`，使新tokenizer制品不含服务长度，模型位置上限及启动长度单独配置；旧v1只读兼容。vLLM、XGrammar沿用下述T03累计补丁。实现及证据见[长度解耦增补](task04a_context_length.md)。
+
+T04-B至T04-F仅增加测试、测量与文档，没有新增独立生产模块、vLLM或XGrammar修改，也没有CPU异步平台适配。B调用真实主机调度类进行受控时序模拟；C/D运行真实同步CPU服务；E测量编译、HTTP、资源与制品；F汇总证据。文件入口见[T04汇总](task04_summary.md)，本轮结果待整体审阅，不提交或推送。
 
 下文记录方案3集中式Demo的T01、T02、T03及V1校验优化、V2多线程、V3跨规则缓存。主要业务逻辑在独立Python包；vLLM业务源码改4个文件，另有1个本机CPU环境补丁；XGrammar累计改动9个源码文件，其中2个新增文件。边云缓存讨论仅记录，未加入运行时代码。
 

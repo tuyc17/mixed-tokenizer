@@ -1,0 +1,255 @@
+{
+  "source_dir": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/handoff-source",
+  "native_model": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04a/e2e-run2/tiny-8192",
+  "profiles": {
+    "P4": {
+      "deployment": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04a/e2e-run2/P4/service",
+      "diagnostic_handle": "mgram_45ca1301d60bca25bc0ffaf1b3a23789c4f8035a1def074f8ccb2d1034173ae4",
+      "grammar_directory": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04c/inputs-v2/P4/grammars",
+      "trusted_map": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P4/trusted-bundle/trusted/byte_permutation.json"
+    },
+    "P6": {
+      "deployment": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04a/e2e-run2/P6/service",
+      "diagnostic_handle": "mgram_17750cc52e0f4ab6072a8c3e65b3882adf56374a0858ecb730403f4752c38011",
+      "grammar_directory": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04c/inputs-v2/P6/grammars",
+      "trusted_map": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P6/trusted-bundle/trusted/byte_permutation.json"
+    }
+  },
+  "cases": [
+    {
+      "fixture": "F05",
+      "handles": {
+        "P4": "mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d",
+        "P6": "mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184"
+      },
+      "prompts": [
+        "请按照指定格式输出结果。案例 F05，输入：运行测试并报告结果。",
+        "Return a result conforming to the supplied constraint. Case F05.",
+        "约束输出验证 F05：测试路径 tests/unit.py，状态 success。"
+      ],
+      "source": "(ab|ac)*d",
+      "source_kind": "regex"
+    },
+    {
+      "fixture": "F07",
+      "handles": {
+        "P4": "mgram_2a0f2925a1f1fd95d3fc6bad7bd80af7797b2935f9532bdf009bcd1c112f7894",
+        "P6": "mgram_36410207e0fb3a6718e8cf9e1c8cc27ca91c2115e1b44c3a77d18964274bac1b"
+      },
+      "prompts": [
+        "请按照指定格式输出结果。案例 F07，输入：运行测试并报告结果。",
+        "Return a result conforming to the supplied constraint. Case F07.",
+        "约束输出验证 F07：测试路径 tests/unit.py，状态 success。"
+      ],
+      "source": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "v": {
+            "enum": [
+              "a",
+              "中"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "v"
+        ],
+        "type": "object"
+      },
+      "source_kind": "json_schema"
+    },
+    {
+      "fixture": "F11",
+      "handles": {
+        "P4": "mgram_7cb07fc1477cb111b896d013c8814b2796c91654b9d69d5ccaa65e02ffb70e9e",
+        "P6": "mgram_ea355d09a9cc2d5df437f80a714052a6fa1d888955868d0b5c0e9f204e237202"
+      },
+      "prompts": [
+        "请按照指定格式输出结果。案例 F11，输入：运行测试并报告结果。",
+        "Return a result conforming to the supplied constraint. Case F11.",
+        "约束输出验证 F11：测试路径 tests/unit.py，状态 success。"
+      ],
+      "source": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "run_tests",
+            "type": "string"
+          },
+          "path": {
+            "pattern": "^tests/[a-z0-9_/]+\\.py$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "path"
+        ],
+        "type": "object"
+      },
+      "source_kind": "json_schema"
+    },
+    {
+      "fixture": "F12",
+      "handles": {
+        "P4": "mgram_f7e7b908652dc3f5f30a5dfd819ee90a4054a3d073334f4e8737a93072fe2cd8",
+        "P6": "mgram_3a2d35f4f188f4df6f3a20b43acc70438fef166e337fa2ac6f862e11a70e5530"
+      },
+      "prompts": [
+        "请按照指定格式输出结果。案例 F12，输入：运行测试并报告结果。",
+        "Return a result conforming to the supplied constraint. Case F12.",
+        "约束输出验证 F12：测试路径 tests/unit.py，状态 success。"
+      ],
+      "source": "(é|中|😀)+!",
+      "source_kind": "regex"
+    },
+    {
+      "fixture": "F01",
+      "handles": {
+        "P4": "mgram_12fe90adc0292f7fc2a34357362060a8b9c6a88fed1c8b4a14ad8c125fc73449",
+        "P6": "mgram_d5baace173c9bd34d46d29dcdfa6527d251741b7ebc40839c29f7354a90268f7"
+      },
+      "prompts": [
+        "请按照指定格式输出结果。案例 F01，输入：运行测试并报告结果。"
+      ],
+      "source": "root ::= \"a\" | \"ab\" | \"ac\"",
+      "source_kind": "ebnf"
+    },
+    {
+      "fixture": "W01",
+      "source_kind": "json_schema",
+      "source": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "enum": [
+              "read_file",
+              "run_tests"
+            ]
+          },
+          "approved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tool",
+          "approved"
+        ],
+        "additionalProperties": false
+      },
+      "handles": {
+        "P4": "mgram_807b1485d9a90097058d17336be63b951a1837dbda2404b8f773aa13ca8b1ca2",
+        "P6": "mgram_63e3d6e320fb2350abf78698e668b7c2e3142b5c20ec6cdd956503c6b8cb883a"
+      },
+      "prompts": [
+        "Return the constrained tool result."
+      ]
+    },
+    {
+      "fixture": "W02",
+      "source_kind": "regex",
+      "source": "(read_file|run_tests):(ok|error)",
+      "handles": {
+        "P4": "mgram_1312df30e1f801f92a2abe9e52519abcee535051cc713d2dcc7f3d2513cf82a5",
+        "P6": "mgram_d39602b154ffbbb3a25023b128ae4e5af9e7a2a991e519efe5bde496ebe73bc0"
+      },
+      "prompts": [
+        "Return the constrained tool result."
+      ]
+    },
+    {
+      "fixture": "W03",
+      "source_kind": "json_schema",
+      "source": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "enum": [
+              "通过",
+              "失败"
+            ]
+          },
+          "retry": {
+            "enum": [
+              0,
+              1
+            ]
+          }
+        },
+        "required": [
+          "result",
+          "retry"
+        ],
+        "additionalProperties": false
+      },
+      "handles": {
+        "P4": "mgram_10fad41935c7bdd09caf6666fda9fad3269de54ef17c3d9387044e94dc1b3cf6",
+        "P6": "mgram_d532f780cb471b1e3f37b3e76820e04dd99bb3841654f280048fa5259ec6191e"
+      },
+      "prompts": [
+        "Return the constrained tool result."
+      ]
+    },
+    {
+      "fixture": "W04",
+      "source_kind": "regex",
+      "source": "tests/(unit|integration)\\.py:(PASS|FAIL)",
+      "handles": {
+        "P4": "mgram_06f779ad4db71a63b249243a18d35e47499d51fab952c106e89a91857690c59a",
+        "P6": "mgram_05b4dd248a0ab2b53e168fc1b2521d59413e99b230cabee8e97412ffd348349f"
+      },
+      "prompts": [
+        "Return the constrained tool result."
+      ]
+    },
+    {
+      "fixture": "LONG",
+      "source_kind": "regex",
+      "source": "0{1001}",
+      "handles": {
+        "P4": "mgram_015c0760b2b83ec0b4ba9ccb523e54584e72dc950d2e26a0a90ee6f7c20c5dcf",
+        "P6": "mgram_2486ef061a06a5044d2359201b94ddec789c215fc23555ecca41564595d987b1"
+      },
+      "prompts": [
+        "Return the constrained tool result."
+      ]
+    },
+    {
+      "fixture": "SHORT",
+      "source_kind": "regex",
+      "source": "0{3}",
+      "handles": {
+        "P4": "mgram_cd2b9c43a10b3dd882ef4faec2e5e0d54d78542533bec789d3c6ab0fd0b23f4e",
+        "P6": "mgram_580acdf541af904726ef7919f5aa7fbe0c0bcab91514cc740fd9e5e00955f329"
+      },
+      "prompts": [
+        "Return the constrained tool result."
+      ]
+    }
+  ],
+  "unconstrained_prompts": [
+    "Hello world",
+    "请输出测试结果",
+    "é 中 😀",
+    "tests/unit.py\nstatus:"
+  ],
+  "long_decode_proof": {
+    "repeat_byte": 48,
+    "matching_token_ids_and_lengths": [
+      [
+        15,
+        1
+      ]
+    ],
+    "maximum_bytes_per_token": 1,
+    "minimum_accepted_bytes": 1001,
+    "minimum_nonempty_output_tokens": 1001,
+    "target_actual_decode_tokens": 1000,
+    "vocabulary_entries_examined": 248320
+  }
+}

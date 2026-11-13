@@ -1,6 +1,10 @@
 # 混淆 tokenizer 与 vLLM 集中式 Demo
 
-2026-11-13 的 [T04 本地验证修订计划](docs/task04_local_plan.md)已获用户确认，**T04-A tokenizer制品与服务上下文长度解耦**已实现并完成本机验证，等待用户审阅。163个不同单元测试方法通过；11次真实小模型服务启动、142个请求符合预期。代码说明、S2论证、测试规格和复现命令见[长度解耦增补](docs/task04a_context_length.md)。确认后再commit；不推送远端。T04-B异步时序分析及后续检查点尚未启动，正式27B/910B3与MTP仍未验证。
+当前进展：用户授权将T04-B至T04-F及性能拆解补充保存为本地检查点 `demo-t04-performance-baseline`，然后继续性能归因、代码优化和回归；不推送远端。T04-A为 `fa6a09498fd4bf6294622d7bd39d95556bd9744d`（`demo-t04a-length`）。当前结果入口为[T04集中式验证汇总](docs/task04_summary.md)。异步仅分析与时序模拟，不新增CPU异步平台代码。
+
+针对性能批注的结果见[TTFT与TPOT归因补充](docs/task04_latency_analysis.md)和[组件测量](docs/task04_latency_components.md)。旧T04-E长请求主组混合了首次冷导入与后续热请求；补充组42.953/118.507ms对应相同3500输入、并发1/4。固定schema显式预热的补测已完成，旧样本保持冻结；该检查点仅新增测试和报告，没有相对T04-A的生产源码修改。后续优化以此为基线，历史报告中的未提交状态不重写。
+
+已确认的[长度解耦增补](docs/task04a_context_length.md)包含163个不同单元测试方法、11次真实小模型服务启动和142个请求。新v2制品不绑定上下文长度，同一制品已在512/2048/8192服务配置加载。B–F不新增生产源码修改；最终统一回归200项通过。正式27B/910B3、设备异步与MTP仍未验证；本机数据不能判定目标硬件性能达标。
 
 本仓库已确认并提交 **T01 离线 tokenizer 混淆**和 **T02 无约束文本真实 vLLM 推理及输出还原**。T02 在 macOS arm64 CPU 上完成 66 项分段回归、12 组真实服务端到端验证。
 
@@ -21,7 +25,7 @@ V3 最终全量单元测试为 143 项通过。8 个真实小模型服务完成 
 | T01 | `fc1e3b4e463709d2fc26c3a7e3ae93d46d891c41` | `demo-t01-tokenizer` |
 | T02 | `9b1aa25b6954b49e2985ed7b7963af797a7c25b1` | `demo-t02-unconstrained` |
 
-T02 tag 保存审阅通过的代码和证据；本 README、辅助脚本和文档归档由后续交付提交补齐。**复现请使用交付标签 `demo-t02-handoff`**；开发分支为 `demo/scheme3`。历史报告中的“待审”是生成时状态，当前批准情况见 [CHECKPOINTS](docs/CHECKPOINTS.md)。
+T02 tag 保存审阅通过的代码和证据；本 README、辅助脚本和文档归档由后续交付提交补齐。**只复现原T02时使用交付标签 `demo-t02-handoff`**；T03/T04使用本地 `demo/scheme3` 及其对应审阅快照，尚未推送远端。历史报告中的“待审”是生成时状态，当前批准情况见 [CHECKPOINTS](docs/CHECKPOINTS.md)。
 
 ```sh
 git clone --branch demo/scheme3 git@github.com:Catherine-Chu/vllm-mixed-tokenizer-demo.git
@@ -36,6 +40,7 @@ git checkout demo-t02-handoff
 ## 1. 选择运行路径
 
 - **完整复现原 T02**：按 [CPU 环境准备](docs/CPU_REPRODUCTION.md)安装固定 vLLM，再执行第 2–7 节。
+- **复现当前T04**：先按[T03指南](docs/task03_reproduction.md)准备固定补丁环境，再按[T04-A](docs/task04a_context_length.md)生成长度中性部署与8192模型配置；B–F逐项命令和证据见[T04汇总](docs/task04_summary.md)。远端T02标签不包含这些本地改动。
 - **910B 接入验证**：保留现场匹配 vLLM 0.32.0 的 Ascend 环境，执行第 2–4 节准备制品，按第 8 节启动。不要使用 CPU 启动器、CPU 依赖或 CPU 补丁。
 
 以下命令从仓库根目录执行，使用 Bash/Zsh；`PY` 和其他变量均为绝对路径。新开终端时重新设置。参考环境为 Python 3.12.14；T01 核心要求 Python ≥ 3.10。
@@ -305,7 +310,7 @@ PY
   --artifact "$RUNTIME_ARTIFACT" --output artifacts/tokenizer-deployment
 ```
 
-原生 `--model` 指向正式权重，`--tokenizer` 指向该目录，保留 `--tokenizer-mode mixed_bytes`、middleware 和当前客户端使用的 `--served-model-name mixed-tiny`。正式模型的特殊 ID 消费、多模态关闭、混合注意力/平台算子在 T04 验证。当前 tokenizer 配置严格固定 512，**不覆盖 3.5K 输入/1K 输出、四卡、MTP 和性能目标**，不能手改配置后声称已支持。
+原生 `--model` 指向正式权重，`--tokenizer` 指向该目录，保留 `--tokenizer-mode mixed_bytes`、middleware 和当前客户端使用的 `--served-model-name mixed-tiny`。T04-A之后的新v2 tokenizer制品不绑定服务长度，旧v1按只读兼容加载；服务长度仍须满足模型配置及vLLM原生检查。本机已验证8192上下文下3500个输入ID和实际1000步生成。**正式27B权重、混合注意力、910B平台算子、四卡、MTP和目标性能仍待验证**，不能由本机结果外推。
 
 ## 9. 模块、文档与边界
 
@@ -330,7 +335,8 @@ PY
 | Grammar/schema/XGrammar/bitmap | 本节 T02 流程不能开启；当前 T03 实现和验证范围见专用指南 |
 | thinking 分段约束、工具文本解析 | 尚未适配 |
 | MTP/其他投机、27B 正式权重、混合注意力/视觉、910B、设备异步调度 | 尚未验证，CPU 原生关闭异步调度 |
-| 边云拆分、长上下文、TTFT/吞吐目标 | 本次集中式功能结果不构成性能结论 |
+| 长输入与输出 | 本机已验证3500个实际输入ID及1000步生成；更长序列与正式模型另行验收 |
+| 边云拆分、目标TTFT/吞吐 | 未实现边云拆分，本机测量不构成目标性能结论 |
 
 常见失败：来源 SHA 错误→检查 revision/五文件；插件未发现→同一 Python 安装及 `VLLM_PLUGINS`；profile/摘要不匹配→两端是否混用不同构建；输出私用字符→执行还原；NPU 原生路失败→平台支持；CPU slot mapping→固定 CPU 补丁，不能盲目用于 NPU。
 

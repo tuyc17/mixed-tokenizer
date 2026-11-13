@@ -1,0 +1,13 @@
+INPUT PASS repeat_64: ids=64, segments=64, unique=1
+INPUT PASS repeat_512: ids=512, segments=512, unique=1
+INPUT PASS repeat_3500: ids=3500, segments=3500, unique=1
+INPUT PASS repeat_7000: ids=7000, segments=7000, unique=1
+INPUT PASS distinct_3500_words: ids=9369, segments=3500, unique=3500
+OUTPUT PASS native prompt=64: real FastIncrementalDetokenizer 1000-step replay
+OUTPUT PASS mixed prompt=64: real FastIncrementalDetokenizer 1000-step replay
+OUTPUT PASS native prompt=512: real FastIncrementalDetokenizer 1000-step replay
+OUTPUT PASS mixed prompt=512: real FastIncrementalDetokenizer 1000-step replay
+OUTPUT PASS native prompt=3500: real FastIncrementalDetokenizer 1000-step replay
+OUTPUT PASS mixed prompt=3500: real FastIncrementalDetokenizer 1000-step replay
+OUTPUT PASS native prompt=7000: real FastIncrementalDetokenizer 1000-step replay
+OUTPUT PASS mixed prompt=7000: real FastIncrementalDetokenizer 1000-step replay

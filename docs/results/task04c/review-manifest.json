@@ -1,0 +1,111 @@
+{
+  "task": "T04-C",
+  "status": "COMPLETE_PENDING_USER_REVIEW",
+  "baseline_commit": "fa6a09498fd4bf6294622d7bd39d95556bd9744d",
+  "new_production_or_vendor_edits": false,
+  "commit_created": false,
+  "remote_pushed": false,
+  "unit_tests": {
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 8.006
+  },
+  "real_services": 4,
+  "requests": 180,
+  "result_counts": {
+    "SCHEMA_SUCCESS": 88,
+    "VALID_PREFIX_TRUNCATED": 56,
+    "UNCONSTRAINED_SUCCESS": 36
+  },
+  "group_counts": {
+    "base": 128,
+    "complete": 16,
+    "short_control": 4,
+    "stream": 8,
+    "long_prefill": 8,
+    "long_decode": 16
+  },
+  "native_mixed_comparisons": 90,
+  "all_independently_sampled_outputs_equal": true,
+  "full_mask_comparisons": 21216,
+  "mask_bits": 248320,
+  "long_decode_requests": 16,
+  "long_decode_actual_steps_per_request": 1000,
+  "long_prompt_ids": 3500,
+  "engine_running_peaks": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+  ],
+  "full_summary_uncompressed_sha256": "c07fd10a4fe7107b0a58216812e1f7ee28dc15ac54d490c643d0d4e13ff6f370",
+  "source_sha256": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/run_task04c_e2e.py": "4ee115b856a458f81a22e33a4359da21b95731b54a478b42e70378f07109f304",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/prepare_task04c_inputs.py": "9323ba38ca0248830dc025792550eb46f6c1a4379bb41838b35b1617b730aacf",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/run_task03_e2e.py": "6ff32f470a841a2cb6689b8e65f53f59738f6c272ef4a2033659a597fbe7b64f",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/run_task02_e2e.py": "68029a24e6019bb2928e3034710f935ad923735ad9f17f2be3c052447853cfe1",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/benchmark_task03_rule_cache.py": "bd1cba31bd03464fc610fcec955480d534714115ca9599983789a1520637c954",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/tests/task03_fixtures.py": "0bed2f163ef91524e968241f4397cdafd2cabcfffc2a7a49afe15dcf708c1aa5",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/tests/fixtures.py": "83a547ab47f416dea6e611842ddb691335f6c9ff2a92b9034de947df6f0989a5",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/__init__.py": "9ceb3f4e1574be7e67957e8e7ebb4b35a2bdb9b35e005204727a194ef6fa5614",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/__main__.py": "6d8b7d7846a845059d7a3107143f11131f63c5511d669b44085b15ec5e3d2279",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/bpe.py": "c1d639d00962333419185abc76bde1b92867a0368f8080607210ac54d0774641",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/build.py": "e2d2906ad5b197c2b0b210316015d51a24cbeac0b214b7ade8aa37dd8444169a",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/bytelevel.py": "1abb6492d69765a4c00a85ee716e63054decd985f7589d1d084cf61ecbb71cc0",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/cli.py": "47d7283f44fae222947fdd143d4b069d4b6fc38cb709c5edeaefec222986cc07",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/client.py": "67ab20f5f2c217e1ca5a1cf6977e26575a8be39a94c74f1e2fbc65c4b3052549",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/codec.py": "f2da5a6d92422c16e5b046e191cc64173576fc5331c50bc828664c8ee509ea73",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/deployment.py": "f9e88d600e71bac237876a57cb7a5720efe5d1425cb47fc7703d2d9cfb2fbae0",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/frontend.py": "4c1ee204e4b468362fb3810d8a3ed25e4bb6006405482796fc624f84e42314f1",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/grammar_build.py": "3e1173db1d6d9db370efa9dbb45a50ff4a4340c767433b24babfc83bd07825e5",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/grammar_gate.py": "52ffa45cd5d8f35cbd3663caebdc2e5e9ae45c32da7b9008756c90ba190cee26",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/grammar_ir.py": "c3a02bd074b2b453977be7bbd64c57396ece368df168611c2de826ca675e5dcd",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/grammar_runtime.py": "ee09632e3e9d0891a2d5e54a3578c197ecaf43e0922428a4fcfc7248e8992800",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/permutation.py": "eae70146224cc507c7edc5e26f6820f794fe382dd5abc48980bea5747f1b62cc",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/reference.py": "e1ff11d088b5e6fa17729c06492f5879e217518c7a9c769083bb7c86f4c4a22b",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/runtime.py": "b328706f78f312a06f4c99f3262a6d372eeb51d0df06b7120fc757c7067f61ab",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/service.py": "a2c37e6e653dad683c80b8e1ea69a100d69b06d90854ca3a7498330dc9312607",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/service_guard.py": "8608315c1aee8e3bbc18d0ac9a7ac01d1f758614fe39ebfb0554b0352f8bee1b",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/tiny_model.py": "f0a775017132a1b2a7089183445bd6604f71d38a8de9ae395a02083e41f8d727",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/transport.py": "1e22e15b4c272400b0bafeda08ce63cd19dac594fa24ed15074183f328990ef5",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/vllm_plugin.py": "948bc437f23046ea68e2630f03418a9721b8a89ce8a630a9c4dad580d8e63880",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/vllm_renderer.py": "e30965edec447ac04ed1cb0428601f573b88079d69a54db3259cfd633fddf46a",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/vllm_tokenizer.py": "fa62072665c4b638fbcb14bd2c78455cb56c0caed83644c4ad5081988863714a",
+    "tests/test_task04_functional.py": "adb88c499c23e01e69b17d5cd6ac890257d9f98aa6d8670f6fea88660c65673e"
+  },
+  "evidence_sha256": {
+    "input-manifest.json": "bb38a1db08d49122758090df510eede648c702cdbeccd8dd64888d0ffbb4aae4",
+    "e2e-console.log": "52e97e4d9c181d0c87f3c1bb2101b6615b15568b86b47c806b45457f8864c44b",
+    "e2e-summary.json": "17f224a95f316fc69451445692ba980ded9df73c5a8085e66987af60771af4ec",
+    "input-measurements.json": "86106cabdf717cf5b09004e4d563bf7eb0439a3417bc98a9b7498b09fb22f62b",
+    "pre_metadata_fix_console.log": "52e97e4d9c181d0c87f3c1bb2101b6615b15568b86b47c806b45457f8864c44b",
+    "unit-console.log": "f415fbc7702d18826b5bdd0b8b7745f609627f7d2270e319c0d508617352479e",
+    "e2e-full-summary.json.gz": "e8bbf69aa4e98394553016f885023a7c7cf753831b158a4d8e474e62d40ab18b",
+    "prepare-console.log": "bde49962834fe43b3b0788927c6f0ca0afa04063b5e2905223337a65157e8c14",
+    "pre_metadata_fix_summary.json.gz": "b5565c54634dcf7664b7a804b9de9c3da4abb9168534b3a7a772fe4861bc3acf"
+  },
+  "corrections": [
+    {
+      "scope": "fixture schema order",
+      "detail": "Preserve properties declaration order in manifest and native schema string; original canonical JSON changed native any_order=False contract. Final inputs-v2 retains W01 and passes."
+    },
+    {
+      "scope": "report metadata",
+      "detail": "Separate service_mode(native/mixed) from case mode(greedy/sampling); complete final run2 binds corrected runner. Functional logic was unchanged."
+    }
+  ],
+  "boundaries": [
+    "Full masks are real Matcher replay on actual service output IDs, not an intercepted online bitmap.",
+    "No CPU async platform adaptation, MTP, 27B trained weights, 910B or edge-cloud inference.",
+    "No performance conclusion is drawn from this correctness run."
+  ],
+  "documentation_sha256": {
+    "docs/task04c_functional.md": "0ede5a557657ed99e408844fb422a5f7e116147b99b72ba471518b87dad0140d"
+  },
+  "native_mixed_model_file_equality": {
+    "config.json": "6d393ae02b641634b73d446ec1acee8f12f3a840ece6195b7104c204ee11aeff",
+    "generation_config.json": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e",
+    "model.safetensors": "160210b9333bd9c516c3d3828fcdb20f95889cf5b583260d53b722072f12a50c"
+  }
+}
