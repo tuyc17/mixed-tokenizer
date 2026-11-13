@@ -32,7 +32,8 @@ HIDDEN_SIZE = 32
 HEAD_DIM = 32
 INTERMEDIATE_SIZE = 64
 MAX_POSITIONS = 512
-FORMAT = "qwen-full-vocab-random-attention-v1"
+LEGACY_FORMAT = "qwen-full-vocab-random-attention-v1"
+FORMAT = "qwen-full-vocab-random-attention-v2"
 
 
 @dataclass(frozen=True)
@@ -48,7 +49,9 @@ class TinyModelBuild:
     weights_file_bytes: int
 
 
-def make_config(original_config: dict) -> dict:
+def make_config(
+    original_config: dict, *, max_position_embeddings: int = MAX_POSITIONS
+) -> dict:
     """Derive the small text-only config without changing the token ID space.
 
     head_dim=32 is the smallest supported CPU_ATTN head size in fixed vLLM.
@@ -59,10 +62,21 @@ def make_config(original_config: dict) -> dict:
     The config is flat ``qwen3_5_text`` rather than a multimodal wrapper.  With
     layer_types=['full_attention'], fixed ModelConfig.is_hybrid returns False;
     no Gated DeltaNet layer or vision tower needs to be instantiated.
+
+    The context capability belongs to this model configuration, not its
+    tokenizer or tensor shapes.  RoPE has no learned position table here, so
+    changing this value does not consume random numbers or change any weight.
+    Keep the source model's declared range rather than inventing a larger
+    positional capability for the test model.
     """
     text = copy.deepcopy(original_config["text_config"])
     if text["vocab_size"] != VOCAB_SIZE or text["model_type"] != "qwen3_5_text":
         raise ValueError("tiny model requires the pinned Qwen text configuration")
+    if (
+        type(max_position_embeddings) is not int
+        or not 0 < max_position_embeddings <= text["max_position_embeddings"]
+    ):
+        raise ValueError("max_position_embeddings must fit the source model range")
     text.update(
         architectures=["Qwen3_5ForCausalLM"],
         dtype="float32",
@@ -74,7 +88,7 @@ def make_config(original_config: dict) -> dict:
         head_dim=HEAD_DIM,
         layer_types=["full_attention"],
         full_attention_interval=1,
-        max_position_embeddings=MAX_POSITIONS,
+        max_position_embeddings=max_position_embeddings,
         tie_word_embeddings=False,
         # These unused config fields are kept valid for shared config readers.
         # There is no linear-attention or MTP layer in the checkpoint.
@@ -123,7 +137,11 @@ def _sha256(path: Path) -> str:
 
 
 def build_tiny_model(
-    source_dir: Path, output_dir: Path, *, seed: int = DEFAULT_SEED
+    source_dir: Path,
+    output_dir: Path,
+    *,
+    seed: int = DEFAULT_SEED,
+    max_position_embeddings: int = MAX_POSITIONS,
 ) -> TinyModelBuild:
     """Write a single-shard FP32 safetensors model and a measured manifest.
 
@@ -148,7 +166,7 @@ def build_tiny_model(
     if hashlib.sha256(config_raw).hexdigest() != SOURCE_SHA256["config.json"]:
         raise ValueError("source checksum mismatch: config.json")
     original = json.loads(config_raw)
-    config = make_config(original)
+    config = make_config(original, max_position_embeddings=max_position_embeddings)
 
     # Capture and verify exact source buffers before copying them; no unverified
     # second read may quietly change the tokenizer after source validation.
@@ -194,6 +212,7 @@ def build_tiny_model(
         "source_revision": REVISION,
         "vllm_commit": VLLM_COMMIT,
         "seed": seed,
+        "max_position_embeddings": max_position_embeddings,
         "torch_version": torch.__version__,
         "safetensors_version": safetensors.__version__,
         "dtype": "float32",
@@ -243,7 +262,8 @@ def verify_tiny_model(
     """
     directory = Path(directory)
     manifest = json.loads((directory / "tiny_model_manifest.json").read_bytes())
-    if manifest.get("format") != FORMAT:
+    manifest_format = manifest.get("format")
+    if manifest_format not in (LEGACY_FORMAT, FORMAT):
         raise ValueError("unsupported tiny model manifest")
     expected_files = {
         "config.json",
@@ -258,6 +278,21 @@ def verify_tiny_model(
     for filename, expected in files.items():
         if _sha256(directory / filename) != expected:
             raise ValueError(f"tiny model checksum mismatch: {filename}")
+    # Version 1 implied the original 512-position fixture.  Version 2 records
+    # the explicit model capability independently from tokenizer metadata.
+    # Existing files and hashes are read only; no migration rewrites a model.
+    config = json.loads((directory / "config.json").read_bytes())
+    expected_positions = (
+        MAX_POSITIONS
+        if manifest_format == LEGACY_FORMAT
+        else manifest.get("max_position_embeddings")
+    )
+    if (
+        type(expected_positions) is not int
+        or expected_positions <= 0
+        or config.get("max_position_embeddings") != expected_positions
+    ):
+        raise ValueError("tiny model context binding mismatch")
     if files["model.safetensors"] != manifest.get("weights_sha256"):
         raise ValueError("tiny model weight binding mismatch")
     if (
@@ -273,8 +308,14 @@ def main() -> None:
     parser.add_argument("--source-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    parser.add_argument("--max-position-embeddings", type=int, default=MAX_POSITIONS)
     args = parser.parse_args()
-    result = build_tiny_model(args.source_dir, args.output_dir, seed=args.seed)
+    result = build_tiny_model(
+        args.source_dir,
+        args.output_dir,
+        seed=args.seed,
+        max_position_embeddings=args.max_position_embeddings,
+    )
     print(
         json.dumps(
             {

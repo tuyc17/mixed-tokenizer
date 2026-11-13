@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/run_task04a_e2e.py", line 571, in <module>
+    run(parser.parse_args())
+  File "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/run_task04a_e2e.py", line 348, in run
+    port = free_port()
+           ^^^^^^^^^^^
+  File "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/run_task02_e2e.py", line 91, in free_port
+    sock.bind(("127.0.0.1", 0))
+PermissionError: [Errno 1] Operation not permitted

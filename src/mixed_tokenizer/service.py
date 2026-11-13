@@ -1,4 +1,4 @@
-"""Offline startup bundle and native vLLM service launcher for T02."""
+"""CPU demo startup settings, independent of the mixed tokenizer assets."""
 
 from __future__ import annotations
 
@@ -13,8 +13,46 @@ from .codec import canonical_json, load_json, require_keys
 from .deployment import build_tokenizer_deployment, file_digest, verify_deployment
 from .tiny_model import verify_tiny_model
 
+LEGACY_SERVICE_FORMAT = "mixed-vllm-service-v1"
+SERVICE_FORMAT = "mixed-vllm-service-v2"
 
-def build_service_bundle(model: Path, artifact: Path, output: Path) -> Path:
+
+def _validate_service_limits(
+    model_positions: int,
+    max_model_len: int,
+    max_num_batched_tokens: int,
+    max_num_seqs: int,
+) -> None:
+    """Validate startup resources, leaving request length rules to vLLM.
+
+    A batch token budget may be smaller than the service context because native
+    chunked prefill can consume a long prompt in multiple batches.  Conversely,
+    it may exceed one request's context when several requests share a batch.
+    Do not conflate this budget with the tokenizer or the prompt/output budget.
+    """
+    for name, value in (
+        ("model max_position_embeddings", model_positions),
+        ("max_model_len", max_model_len),
+        ("max_num_batched_tokens", max_num_batched_tokens),
+        ("max_num_seqs", max_num_seqs),
+    ):
+        if type(value) is not int or value <= 0:
+            raise ValueError(f"{name} must be a positive integer")
+    if max_model_len > model_positions:
+        raise ValueError("max_model_len exceeds the model position limit")
+    if max_num_batched_tokens < max_num_seqs:
+        raise ValueError("batch token budget must cover max_num_seqs")
+
+
+def build_service_bundle(
+    model: Path,
+    artifact: Path,
+    output: Path,
+    *,
+    max_model_len: int | None = None,
+    max_num_batched_tokens: int | None = None,
+    max_num_seqs: int = 4,
+) -> Path:
     """Package only runtime assets; original tokenizer stays in trusted storage.
 
     The model checkpoint is copied byte-for-byte, never regenerated between the
@@ -23,6 +61,14 @@ def build_service_bundle(model: Path, artifact: Path, output: Path) -> Path:
     """
     model, output = Path(model), Path(output)
     verify_tiny_model(model)
+    model_positions = load_json(model / "config.json")["max_position_embeddings"]
+    if max_model_len is None:
+        max_model_len = model_positions
+    if max_num_batched_tokens is None:
+        max_num_batched_tokens = max_model_len
+    _validate_service_limits(
+        model_positions, max_model_len, max_num_batched_tokens, max_num_seqs
+    )
     output.mkdir(parents=True, exist_ok=False)
     model_out = output / "model"
     model_out.mkdir()
@@ -30,14 +76,15 @@ def build_service_bundle(model: Path, artifact: Path, output: Path) -> Path:
         shutil.copyfile(model / name, model_out / name)
     build_tokenizer_deployment(artifact, output / "tokenizer")
     launch = {
-        "format": "mixed-vllm-service-v1",
+        "format": SERVICE_FORMAT,
         "model": "model",
         "tokenizer": "tokenizer",
         "tokenizer_mode": "mixed_bytes",
         "served_model_name": "mixed-tiny",
-        "max_model_len": 512,
+        "max_model_len": max_model_len,
+        "max_num_batched_tokens": max_num_batched_tokens,
         "dtype": "float32",
-        "max_num_seqs": 4,
+        "max_num_seqs": max_num_seqs,
         "model_files_sha256": {
             name: file_digest(model_out / name)
             for name in ("config.json", "generation_config.json", "model.safetensors")
@@ -47,38 +94,52 @@ def build_service_bundle(model: Path, artifact: Path, output: Path) -> Path:
     return output
 
 
-def service_command(directory: Path, port: int) -> list[str]:
-    """Resolve offline paths and verify all files before native server startup."""
+def service_command(
+    directory: Path,
+    port: int,
+    *,
+    max_model_len: int | None = None,
+    max_num_batched_tokens: int | None = None,
+    max_num_seqs: int | None = None,
+) -> list[str]:
+    """Validate a bundle and resolve per-process native startup parameters.
+
+    Overrides affect only the returned argv.  They never rewrite the tokenizer,
+    profile, model configuration or launch file.  Multiple service instances can
+    therefore share exactly one tokenizer directory with different contexts.
+    The native renderer and engine still enforce request-level length checks.
+    """
     directory = Path(directory).resolve()
-    launch = require_keys(
-        load_json(directory / "launch.json"),
-        {
-            "format",
-            "model",
-            "tokenizer",
-            "tokenizer_mode",
-            "served_model_name",
-            "max_model_len",
-            "dtype",
-            "max_num_seqs",
-            "model_files_sha256",
-        },
-        "launch configuration",
-    )
-    if (
-        launch["format"] != "mixed-vllm-service-v1"
-        or launch["tokenizer_mode"] != "mixed_bytes"
-    ):
+    launch = load_json(directory / "launch.json")
+    if not isinstance(launch, dict):
+        raise ValueError("launch configuration must be an object")  # noqa: TRY004 -- invalid JSON document
+    launch_format = launch.get("format")
+    if launch_format not in (LEGACY_SERVICE_FORMAT, SERVICE_FORMAT):
+        raise ValueError("unsupported launch configuration")
+    fields = {
+        "format",
+        "model",
+        "tokenizer",
+        "tokenizer_mode",
+        "served_model_name",
+        "max_model_len",
+        "dtype",
+        "max_num_seqs",
+        "model_files_sha256",
+    }
+    if launch_format == SERVICE_FORMAT:
+        fields.add("max_num_batched_tokens")
+    launch = require_keys(launch, fields, "launch configuration")
+    if launch["tokenizer_mode"] != "mixed_bytes":
         raise ValueError("unsupported launch configuration")
     if launch["model"] != "model" or launch["tokenizer"] != "tokenizer":
         raise ValueError("unexpected deployment paths")
-    if (
-        launch["dtype"] != "float32"
-        or launch["max_model_len"] != 512
-        or launch["max_num_seqs"] != 4
-        or launch["served_model_name"] != "mixed-tiny"
+    if launch["dtype"] != "float32" or launch["served_model_name"] != "mixed-tiny":
+        raise ValueError("launch configuration differs from the CPU demo contract")
+    if launch_format == LEGACY_SERVICE_FORMAT and (
+        launch["max_model_len"] != 512 or launch["max_num_seqs"] != 4
     ):
-        raise ValueError("launch configuration differs from the T02 reference")
+        raise ValueError("legacy launch configuration differs from the T02 reference")
     hashes = require_keys(
         launch["model_files_sha256"],
         {
@@ -91,6 +152,26 @@ def service_command(directory: Path, port: int) -> list[str]:
     for name, digest in hashes.items():
         if file_digest(directory / "model" / name) != digest:
             raise ValueError("model file checksum mismatch")
+    model_positions = load_json(directory / "model/config.json")[
+        "max_position_embeddings"
+    ]
+    launch_batch_tokens = launch.get("max_num_batched_tokens", 512)
+    # Validate recorded defaults before applying overrides.  An override must
+    # not hide malformed startup metadata or widen the model's capability.
+    _validate_service_limits(
+        model_positions,
+        launch["max_model_len"],
+        launch_batch_tokens,
+        launch["max_num_seqs"],
+    )
+    context = launch["max_model_len"] if max_model_len is None else max_model_len
+    batch_tokens = (
+        launch_batch_tokens
+        if max_num_batched_tokens is None
+        else max_num_batched_tokens
+    )
+    sequences = launch["max_num_seqs"] if max_num_seqs is None else max_num_seqs
+    _validate_service_limits(model_positions, context, batch_tokens, sequences)
     verify_deployment(directory / "tokenizer")
     if type(port) is not int or not 0 < port < 65536:
         raise ValueError("invalid service port")
@@ -115,11 +196,11 @@ def service_command(directory: Path, port: int) -> list[str]:
         "--dtype",
         launch["dtype"],
         "--max-model-len",
-        str(launch["max_model_len"]),
+        str(context),
         "--max-num-seqs",
-        str(launch["max_num_seqs"]),
+        str(sequences),
         "--max-num-batched-tokens",
-        "512",
+        str(batch_tokens),
         "--enforce-eager",
     ]
 
@@ -148,12 +229,29 @@ def main() -> None:
     serve = sub.add_parser("serve")
     serve.add_argument("--deployment", required=True, type=Path)
     serve.add_argument("--port", type=int, default=8127)
+    for command in (build, serve):
+        command.add_argument("--max-model-len", type=int)
+        command.add_argument("--max-num-batched-tokens", type=int)
+        command.add_argument("--max-num-seqs", type=int)
     args = parser.parse_args()
     if args.command == "build":
-        build_service_bundle(args.model, args.artifact, args.output)
+        build_service_bundle(
+            args.model,
+            args.artifact,
+            args.output,
+            max_model_len=args.max_model_len,
+            max_num_batched_tokens=args.max_num_batched_tokens,
+            max_num_seqs=4 if args.max_num_seqs is None else args.max_num_seqs,
+        )
         print(json.dumps({"deployment": str(args.output), "status": "BUILT"}))
     else:
-        cmd = service_command(args.deployment, args.port)
+        cmd = service_command(
+            args.deployment,
+            args.port,
+            max_model_len=args.max_model_len,
+            max_num_batched_tokens=args.max_num_batched_tokens,
+            max_num_seqs=args.max_num_seqs,
+        )
         os.execve(cmd[0], cmd, service_environment())
 
 

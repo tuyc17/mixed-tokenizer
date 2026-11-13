@@ -1,0 +1,216 @@
+{
+  "task": "T04-A_CONTEXT_INDEPENDENT_TOKENIZER",
+  "status": "FAIL",
+  "created_utc": "2026-11-13T04:31:59.282722+00:00",
+  "engine": {
+    "vllm": {
+      "commit": "5df63a7203cdb9328d824a27b682e77c7b9928be",
+      "checkout": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/vllm",
+      "source_sha256": {
+        "vllm/sampling_params.py": "96734ca72aea04361525df8c00ab8fb9457d6f23808636a18d0d7dbed557627b",
+        "vllm/utils/cpu_triton_utils.py": "c4acb37217c2a111eb892c9f82040052d2dac0c6416cb5e362f9879689302627",
+        "vllm/v1/structured_output/backend_types.py": "53be5c94cf8ae9504f5b5d8ab38864ee6c2f6bc0e63d01821ff700d08762ee91",
+        "vllm/v1/structured_output/backend_xgrammar.py": "c702832ff1b6de3d8696e7552ab9dbfe1370e92cfe4a8e5e0bf6b7a7f6fe79c8",
+        "vllm/v1/structured_output/request.py": "e80d296900675bae20e9e1bc35eb3480528f6ad223f7e62463e1259af717d81f"
+      }
+    },
+    "xgrammar": {
+      "commit": "97787376faee5ed8466cfad57c99855e4ce2f6aa",
+      "checkout": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar",
+      "source_sha256": {
+        "cpp/byte_compilation_plan.cc": "87cda88e14609eb819e81f42150b35515d67f6d900c0a2009db875142c1d6c25",
+        "cpp/byte_compilation_plan.h": "4700a8a4059bed77a126cc57338bac645bbcc9ec51e69b053e060aef96ff9918",
+        "cpp/grammar_compiler.cc": "4d6b8f6df07d9b4e531615dc62023bc4dae4d29d051016ea4d437d228145e1b6",
+        "cpp/grammar_functor.cc": "038e0fac738735a34fbf850543131e40379ba0f6558886eb25ab160712a97297",
+        "cpp/grammar_functor.h": "4eb4f11836104d40452951ed071a25d1b8aff354ad0d9e79cdd872a160be1f4a",
+        "cpp/support/container.h": "3ea92bf9284fcac70384646761e39bc36c19e79fde52fd328e9c143ae79bcbfa",
+        "cpp/tvm_ffi/tvm_ffi.cc": "7ec2a65b8ab2e29521b90f41067aab241fce66c5a5f1dcd7c1aed8a3309217ee",
+        "include/xgrammar/compiler.h": "e9e60b795a0b93608c1b2cdcde7efb9e5052c5e0f3341fb4ac94615ab1801672",
+        "python/xgrammar/compiler.py": "388a6890bf8ad1de3849da3f0999f45d1a09dea0dcb54892b0e1ee5a9b1a5a6a"
+      }
+    },
+    "versions": {
+      "vllm": "0.32.0+cpu",
+      "xgrammar": "0.2.9.dev0+g97787376f.d20261111",
+      "torch": "2.13.0",
+      "transformers": "5.19.0",
+      "tokenizers": "0.23.2"
+    }
+  },
+  "actual_native_library": {
+    "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+    "sha256": "853d473de84263522d4105d5e8d5427b40a41f87c58c0cd86de6342c65ddfd28"
+  },
+  "source_sha256": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/run_task04a_e2e.py": "f259c1c1f50cfa738ed437eef43fbc7d4e2bf2f5fb5eb31b4d0d069eab4beb9a",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/__init__.py": "9ceb3f4e1574be7e67957e8e7ebb4b35a2bdb9b35e005204727a194ef6fa5614",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/__main__.py": "6d8b7d7846a845059d7a3107143f11131f63c5511d669b44085b15ec5e3d2279",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/bpe.py": "c1d639d00962333419185abc76bde1b92867a0368f8080607210ac54d0774641",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/build.py": "e2d2906ad5b197c2b0b210316015d51a24cbeac0b214b7ade8aa37dd8444169a",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/bytelevel.py": "1abb6492d69765a4c00a85ee716e63054decd985f7589d1d084cf61ecbb71cc0",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/cli.py": "47d7283f44fae222947fdd143d4b069d4b6fc38cb709c5edeaefec222986cc07",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/client.py": "67ab20f5f2c217e1ca5a1cf6977e26575a8be39a94c74f1e2fbc65c4b3052549",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/codec.py": "f2da5a6d92422c16e5b046e191cc64173576fc5331c50bc828664c8ee509ea73",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/deployment.py": "f9e88d600e71bac237876a57cb7a5720efe5d1425cb47fc7703d2d9cfb2fbae0",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/frontend.py": "4c1ee204e4b468362fb3810d8a3ed25e4bb6006405482796fc624f84e42314f1",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/grammar_build.py": "3e1173db1d6d9db370efa9dbb45a50ff4a4340c767433b24babfc83bd07825e5",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/grammar_gate.py": "52ffa45cd5d8f35cbd3663caebdc2e5e9ae45c32da7b9008756c90ba190cee26",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/grammar_ir.py": "c3a02bd074b2b453977be7bbd64c57396ece368df168611c2de826ca675e5dcd",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/grammar_runtime.py": "ee09632e3e9d0891a2d5e54a3578c197ecaf43e0922428a4fcfc7248e8992800",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/permutation.py": "eae70146224cc507c7edc5e26f6820f794fe382dd5abc48980bea5747f1b62cc",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/reference.py": "e1ff11d088b5e6fa17729c06492f5879e217518c7a9c769083bb7c86f4c4a22b",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/runtime.py": "b328706f78f312a06f4c99f3262a6d372eeb51d0df06b7120fc757c7067f61ab",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/service.py": "a2c37e6e653dad683c80b8e1ea69a100d69b06d90854ca3a7498330dc9312607",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/service_guard.py": "8608315c1aee8e3bbc18d0ac9a7ac01d1f758614fe39ebfb0554b0352f8bee1b",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/tiny_model.py": "f0a775017132a1b2a7089183445bd6604f71d38a8de9ae395a02083e41f8d727",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/transport.py": "1e22e15b4c272400b0bafeda08ce63cd19dac594fa24ed15074183f328990ef5",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/vllm_plugin.py": "948bc437f23046ea68e2630f03418a9721b8a89ce8a630a9c4dad580d8e63880",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/vllm_renderer.py": "e30965edec447ac04ed1cb0428601f573b88079d69a54db3259cfd633fddf46a",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/vllm_tokenizer.py": "fa62072665c4b638fbcb14bd2c78455cb56c0caed83644c4ad5081988863714a",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/run_task02_e2e.py": "68029a24e6019bb2928e3034710f935ad923735ad9f17f2be3c052447853cfe1",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/run_task03_e2e.py": "6ff32f470a841a2cb6689b8e65f53f59738f6c272ef4a2033659a597fbe7b64f",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/benchmark_task03_rule_cache.py": "bd1cba31bd03464fc610fcec955480d534714115ca9599983789a1520637c954"
+  },
+  "input_manifest_sha256": "e5d8bfb2ed3fc1b70d0986d8c143f511f8976e3f7c65cd7c1a6a39380c5c510c",
+  "original_artifacts_sha256": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P4/service/tokenizer/deployment.json": "278989c9e22f7d96a40efaef4303745a1ab26a10263962f714894d3317a764a0",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P4/service/tokenizer/grammar_profile.json": "045f50ab30b4f39930dedfdc20c99cf2410e7e9593b72e49ab995fea4f275bac",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P4/service/tokenizer/mixed_tokenizer.json": "aadc40e6c67dd34f524c57653df5840496563487d125a048a524495ce72a93e7",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P4/service/tokenizer/tokenizer.json": "16d6c9c6dc0f0b08d46dd3da3fe9412e671f641b3f622d1c23b58ed92e11503c",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P4/service/tokenizer/tokenizer_config.json": "11f017e292c2d7cabdb13e17f0d4dfeb7746dddbb2b7c242e142a3b48ad9e064",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P4/grammars/mgram_12fe90adc0292f7fc2a34357362060a8b9c6a88fed1c8b4a14ad8c125fc73449.json": "f0a5255312e29bf2296e3d7277485f5663a67cb3e79d72beccda04e79d520ff3",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P4/grammars/mgram_2a0f2925a1f1fd95d3fc6bad7bd80af7797b2935f9532bdf009bcd1c112f7894.json": "fba1039b5873c8248500b2ae50e553dc3d2aaeb9820707c28c8d1569b3652d9d",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P4/grammars/mgram_45ca1301d60bca25bc0ffaf1b3a23789c4f8035a1def074f8ccb2d1034173ae4.json": "0dfb7eb9affb1334ba4804c915a15504133f87fafc55434b991fd8398504f97e",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P4/grammars/mgram_7cb07fc1477cb111b896d013c8814b2796c91654b9d69d5ccaa65e02ffb70e9e.json": "a3c74f80f2c8dc9b46487f9fa57fdf4d54a5d0a68e2814d3c83e9b01bb52ba0c",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P4/grammars/mgram_80583333ce7ab7b764004df3e77933133d8740a3acc24e8584493c200d16de6d.json": "f694c604f682fbcb896632fd92f53fe64f2ff715cf9c152bcef4dd40dc666cd4",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P4/grammars/mgram_f7e7b908652dc3f5f30a5dfd819ee90a4054a3d073334f4e8737a93072fe2cd8.json": "e4edd3c20610548c03ba029250d46fb870580c3dec0c4a67b00619e5e97e4fce",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P6/service/tokenizer/deployment.json": "5caacd589a47bc137058f2c1859d0f2e228a925756541b7d3662529075c8bec3",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P6/service/tokenizer/grammar_profile.json": "95edc7a36f0b4c4733e4d75c27f183cc9860ae19a101e104c7a789d7fd19bef8",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P6/service/tokenizer/mixed_tokenizer.json": "5ab0ced7adf266afaf9694d528db96929ff6176d878f4367c8e701c31b1061a7",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P6/service/tokenizer/tokenizer.json": "248b75d5f72bde88fc5db9af1182451dd335b3bb75e5073bc6c17035cef69f83",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P6/service/tokenizer/tokenizer_config.json": "97540ff9efcbafb2afd5465a54ab87323e94fdcf02fbd20379d9fca60be0cf28",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P6/grammars/mgram_17750cc52e0f4ab6072a8c3e65b3882adf56374a0858ecb730403f4752c38011.json": "c0a2adb09310a1e6f9609649054482a47035d8d4389b4cc4b23b9d82b93405a5",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P6/grammars/mgram_36410207e0fb3a6718e8cf9e1c8cc27ca91c2115e1b44c3a77d18964274bac1b.json": "945409bc9586d887e3505a926ed6dfb00341db290e0f88d3138ce2f171726a49",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P6/grammars/mgram_3a2d35f4f188f4df6f3a20b43acc70438fef166e337fa2ac6f862e11a70e5530.json": "da3f62ffe447f992be5a473346bfb9cea821fbe6060fbce358aecea40fb42c20",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P6/grammars/mgram_749d2c1cfb50934c42bb9e20ddb9d395562b4747cf149642eb4fe18f57751184.json": "eef094f78864758d504c68004b003a19b01ef449dfc151f359b0c7ed3ed17ad5",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P6/grammars/mgram_d5baace173c9bd34d46d29dcdfa6527d251741b7ebc40839c29f7354a90268f7.json": "ac27d32c8c9fb238e771dc3d29b6bf4f42ce21e90cb110881408515bbf891e63",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P6/grammars/mgram_ea355d09a9cc2d5df437f80a714052a6fa1d888955868d0b5c0e9f204e237202.json": "da9d7916f597f5d30aed9cab8e4921a12231f1e99dbca0db2667c25cd21a14ea"
+  },
+  "model_sampler_or_http_mocked": false,
+  "precomputed_prompt_ids_submitted": false,
+  "async_inference_enabled": false,
+  "MTP_enabled": false,
+  "services": [],
+  "records": [],
+  "comparisons": [],
+  "scope": "CPU random model length acceptance; not T04-C 1000-step decode, async E2E, 27B or 910B acceptance",
+  "model": {
+    "added_token_count": 33,
+    "control_ids": {
+      "generation_bos": [
+        248044
+      ],
+      "generation_eos": [
+        248046,
+        248044
+      ],
+      "generation_pad": [
+        248044
+      ],
+      "model_eos": [
+        248044
+      ],
+      "tokenizer_eos": [
+        248046
+      ]
+    },
+    "dtype": "float32",
+    "files_sha256": {
+      "config.json": "6d393ae02b641634b73d446ec1acee8f12f3a840ece6195b7104c204ee11aeff",
+      "generation_config.json": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e",
+      "model.safetensors": "160210b9333bd9c516c3d3828fcdb20f95889cf5b583260d53b722072f12a50c",
+      "tokenizer.json": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+      "tokenizer_config.json": "b11349aafa7cdc6a320767cf7ceb29ed82f7eda5d65e8e0819e76f0ce947bf27"
+    },
+    "format": "qwen-full-vocab-random-attention-v2",
+    "max_position_embeddings": 8192,
+    "model_vocab_size": 248320,
+    "not_validated_by_build": [
+      "vLLM loading or inference",
+      "model quality",
+      "27B trained weights",
+      "hybrid linear-attention layers",
+      "vision",
+      "MTP",
+      "910B3"
+    ],
+    "ordinary_token_count": 248044,
+    "parameter_count": 15903904,
+    "purpose": "random full-vocabulary Qwen full-attention subpath test only",
+    "safetensors_version": "0.8.0",
+    "seed": 20261111,
+    "source_model": "Qwen/Qwen3.8-27B",
+    "source_revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+    "tensor_bytes": 63615616,
+    "tensor_shapes": {
+      "lm_head.weight": [
+        248320,
+        32
+      ],
+      "model.embed_tokens.weight": [
+        248320,
+        32
+      ],
+      "model.layers.0.input_layernorm.weight": [
+        32
+      ],
+      "model.layers.0.mlp.down_proj.weight": [
+        32,
+        64
+      ],
+      "model.layers.0.mlp.gate_proj.weight": [
+        64,
+        32
+      ],
+      "model.layers.0.mlp.up_proj.weight": [
+        64,
+        32
+      ],
+      "model.layers.0.post_attention_layernorm.weight": [
+        32
+      ],
+      "model.layers.0.self_attn.k_norm.weight": [
+        32
+      ],
+      "model.layers.0.self_attn.k_proj.weight": [
+        32,
+        32
+      ],
+      "model.layers.0.self_attn.o_proj.weight": [
+        32,
+        32
+      ],
+      "model.layers.0.self_attn.q_norm.weight": [
+        32
+      ],
+      "model.layers.0.self_attn.q_proj.weight": [
+        64,
+        32
+      ],
+      "model.layers.0.self_attn.v_proj.weight": [
+        32,
+        32
+      ],
+      "model.norm.weight": [
+        32
+      ]
+    },
+    "torch_version": "2.13.0",
+    "vllm_commit": "5df63a7203cdb9328d824a27b682e77c7b9928be",
+    "weights_file_bytes": 63617096,
+    "weights_sha256": "160210b9333bd9c516c3d3828fcdb20f95889cf5b583260d53b722072f12a50c"
+  },
+  "same_weights_as_T03": true,
+  "error_type": "PermissionError",
+  "error": "[Errno 1] Operation not permitted"
+}

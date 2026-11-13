@@ -9,7 +9,7 @@ from tokenizers import Tokenizer
 from transformers import BatchEncoding, TokenizersBackend
 
 from .codec import parse_json, require_keys
-from .deployment import load_deployment
+from .deployment import LEGACY_DEPLOYMENT_FORMAT, load_deployment
 from .runtime import MixedTokenizer
 from .transport import MAX_INPUT_BYTES, bytes_to_carrier, encode_envelope
 
@@ -50,24 +50,8 @@ class MixedVllmTokenizer(TokenizersBackend):
         )
         if mixed.profile_id != manifest["profile_id"]:
             raise ValueError("deployment profile mismatch")
-        config = require_keys(
-            parse_json(blobs["tokenizer_config.json"]),
-            {
-                "tokenizer_class",
-                "model_max_length",
-                "clean_up_tokenization_spaces",
-                "input_contract",
-                "output_contract",
-                "profile_id",
-                "bos_token_id",
-                "eos_token_id",
-                "pad_token_id",
-            },
-            "tokenizer configuration",
-        )
         expected_config = {
             "tokenizer_class": "MixedVllmTokenizer",
-            "model_max_length": 512,
             "clean_up_tokenization_spaces": False,
             "input_contract": "mixed-input-v1",
             "output_contract": "mixed-pua-byte-carrier-v1",
@@ -76,6 +60,19 @@ class MixedVllmTokenizer(TokenizersBackend):
             "eos_token_id": mixed.control_ids["tokenizer_eos"][0],
             "pad_token_id": mixed.control_ids["generation_pad"][0],
         }
+        # V1's 512 was test-model metadata, never a BPE limit. Retain its exact
+        # read-only format (and public attribute) so old checksummed bundles
+        # need not be rewritten. V2 must not acquire a model-specific length.
+        # Neither value controls encode(): vLLM provides the request's limit.
+        length_metadata = {}
+        if manifest["format"] == LEGACY_DEPLOYMENT_FORMAT:
+            expected_config["model_max_length"] = 512
+            length_metadata["model_max_length"] = 512
+        config = require_keys(
+            parse_json(blobs["tokenizer_config.json"]),
+            set(expected_config),
+            "tokenizer configuration",
+        )
         if config != expected_config:
             raise ValueError("tokenizer configuration differs from the bound profile")
         decoder_json = parse_json(blobs["tokenizer.json"])
@@ -109,7 +106,10 @@ class MixedVllmTokenizer(TokenizersBackend):
                 for tid in sorted(mixed.special_ids)
             ],
             clean_up_tokenization_spaces=False,
-            model_max_length=config["model_max_length"],
+            # For V2, omitting model_max_length uses Transformers' standard
+            # "unspecified" metadata. It is not a claim of infinite context;
+            # ModelConfig and native post-tokenization checks enforce limits.
+            **length_metadata,
             truncation_side=truncation_side,
         )
         self.mixed = mixed
@@ -149,18 +149,30 @@ class MixedVllmTokenizer(TokenizersBackend):
     def encode(
         self, text, truncation=None, max_length=None, add_special_tokens=True, **kwargs
     ):
+        """Encode fully, then apply only an explicitly requested ID slice.
+
+        ``max_length`` is a non-negative integer, never tokenizer state.
+        ``truncation=True`` requires it; False/None leaves all IDs intact.
+        Even a zero-length slice first validates the complete input envelope,
+        so service context limits cannot bypass the independent byte limit.
+        """
         if kwargs:
             raise ValueError(f"unsupported tokenizer options: {sorted(kwargs)}")
         if truncation is not None and type(truncation) is not bool:
             raise ValueError("truncation must be bool or None")
         if type(add_special_tokens) is not bool:
             raise ValueError("add_special_tokens must be bool")
+        if max_length is not None and (type(max_length) is not int or max_length < 0):
+            raise ValueError("invalid tokenizer max_length")
+        if truncation and max_length is None:
+            # Never fall back to V1's 512 or the V2 HF unspecified sentinel.
+            # Native vLLM's TokenizeParams always provides an explicit length
+            # when asking for truncation (including its L+1 rejection probe).
+            raise ValueError("explicit truncation requires max_length")
         ids = encode_envelope(text, self.mixed)
         # Its ByteLevel postprocessor changes offsets only and adds no BOS.
         # Trusted chat rendering already supplied explicit added-token events.
         if truncation and max_length is not None:
-            if type(max_length) is not int or max_length < 0:
-                raise ValueError("invalid tokenizer max_length")
             ids = (
                 ids[-max_length:]
                 if self.truncation_side == "left" and max_length

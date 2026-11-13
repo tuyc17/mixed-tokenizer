@@ -1,0 +1,72 @@
+{
+  "docx": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/output/混淆字节约束解码_方案3_T04A长度解耦实现与验证报告.docx",
+  "sha256": "ea435ca007620d77609e442be24b2b279fba57391c2248f8fb9982997973ebdd",
+  "source_evidence_sha256": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04a/e2e-run2/summary.json": "8e37aae10b5eb4c371f19fc920e309c2a23d7d105989f2a969316181facd3e2f",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04a/unit-console.log": "62e62ccf262eecc0818bc24d51f44c09593720f28977cca66a7e4fee6b787556",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04a/legacy-roundtrip-console.log": "affef51f0d6d15651b4452638fa24a6c19c6fecec27c7f430eeedec8255e948f"
+  },
+  "planned_pages": 7,
+  "status": "PASS",
+  "pages": 7,
+  "repository_copy": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/design/混淆字节约束解码_方案3_T04A长度解耦实现与验证报告.docx",
+  "repository_copy_identical": true,
+  "reference_unchanged": true,
+  "runtime_python": "/Users/chuwenjie/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+  "soffice": "/Users/chuwenjie/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/libreoffice-headless/libreoffice/LibreOfficeDev.app/Contents/MacOS/soffice",
+  "user_desktop_LibreOffice_used": false,
+  "fontconfig": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04a_context_length/fonts.conf",
+  "visual_review": "All seven pages inspected with Chinese glyphs in render-2. Final modified pages 4,5,7 reinspected; pages 1,2,3,6 are byte-identical to inspected render-2 PNGs.",
+  "layout_findings": "No clipping, overlap, missing glyphs, split rows, orphan pages or footer collisions. Initial default-font rendering was rejected and replaced using explicit fontconfig.",
+  "page_pngs": [
+    {
+      "page": 1,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04a_context_length/render-final/page-1.png",
+      "sha256": "fcf39742f3ff430499d7bddb16456a37768b48c4b8f5bb9baa2defaf0c12956f",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 2,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04a_context_length/render-final/page-2.png",
+      "sha256": "d8d63c62624ca3981521020d88711b7522472dce278ceafff8b2cd145a2b47f6",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 3,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04a_context_length/render-final/page-3.png",
+      "sha256": "23eeb5e19f05062c36f9fc117c94eadeb0590e7c317ebb53b613f54dcbea9b0c",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 4,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04a_context_length/render-final/page-4.png",
+      "sha256": "de56c04e684f8c9fe31627b0f6156dbded363886c99c6dc62824d115e7992c55",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 5,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04a_context_length/render-final/page-5.png",
+      "sha256": "5527465cd37f75d28754090db6c2a534685163eecfcf374120ec15d183af73c5",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 6,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04a_context_length/render-final/page-6.png",
+      "sha256": "c077a7a828342b84a6621288e7cd48de5d60ded8c6ddefe0d77ef8f082f4faf8",
+      "visual_status": "PASS"
+    },
+    {
+      "page": 7,
+      "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/t04a_context_length/render-final/page-7.png",
+      "sha256": "e027487a9507644047a73912e1235d6dfd29e888f5c4afde9a25fde8adce47c0",
+      "visual_status": "PASS"
+    }
+  ],
+  "unit_unique_passed": 163,
+  "e2e_services": 11,
+  "e2e_positive": 92,
+  "e2e_expected_rejections": 50,
+  "e2e_pair_comparisons": 104,
+  "mask_replay_comparisons": 208,
+  "mask_width": 248320
+}

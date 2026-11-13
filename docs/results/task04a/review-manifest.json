@@ -1,0 +1,108 @@
+{
+  "task": "T04-A",
+  "state": "COMPLETE_PENDING_USER_REVIEW",
+  "branch": "demo/scheme3",
+  "baseline_commit": "4b9b8076148c94ece0597e9fd2d6f3607739e932",
+  "new_commit": null,
+  "remote_push": false,
+  "unit_tests": {
+    "full_suite": 162,
+    "full_suite_seconds": 256.452,
+    "follow_up_module": 13,
+    "follow_up_seconds": 58.48,
+    "unique_passed": 163,
+    "failures": 0,
+    "skips": 0,
+    "added_after_full_collection": [
+      [
+        "test_LT10_legacy_copy_pickle_and_spawn_preserve_metadata_and_asset_hashes",
+        "test_task04_tokenizer_length.TokenizerContextLengthTests.test_LT10_legacy_copy_pickle_and_spawn_preserve_metadata_and_asset_hashes"
+      ]
+    ]
+  },
+  "e2e": {
+    "status": "PASS",
+    "positive_requests": 92,
+    "expected_rejections": 50,
+    "full_mask_comparisons": 208,
+    "all_frozen_inputs_unchanged": true
+  },
+  "successful_service_starts": 11,
+  "requests": 142,
+  "native_mixed_comparisons": 104,
+  "mask_width": 248320,
+  "constraint_requests": 38,
+  "constraint_completed_and_terminated": 38,
+  "profiles": [
+    "P4",
+    "P6"
+  ],
+  "service_contexts": [
+    512,
+    2048,
+    8192
+  ],
+  "model_positions": 8192,
+  "vocabulary_size": 248320,
+  "unchanged_weight_sha256": "160210b9333bd9c516c3d3828fcdb20f95889cf5b583260d53b722072f12a50c",
+  "original_T03_assets_unchanged": 22,
+  "additional_vendor_edits": {
+    "vllm": 0,
+    "xgrammar": 0
+  },
+  "new_production_modules_modified": [
+    "src/mixed_tokenizer/deployment.py",
+    "src/mixed_tokenizer/vllm_tokenizer.py",
+    "src/mixed_tokenizer/tiny_model.py",
+    "src/mixed_tokenizer/service.py"
+  ],
+  "source_sha256": {
+    "src/mixed_tokenizer/deployment.py": "f9e88d600e71bac237876a57cb7a5720efe5d1425cb47fc7703d2d9cfb2fbae0",
+    "src/mixed_tokenizer/vllm_tokenizer.py": "fa62072665c4b638fbcb14bd2c78455cb56c0caed83644c4ad5081988863714a",
+    "src/mixed_tokenizer/tiny_model.py": "f0a775017132a1b2a7089183445bd6604f71d38a8de9ae395a02083e41f8d727",
+    "src/mixed_tokenizer/service.py": "a2c37e6e653dad683c80b8e1ea69a100d69b06d90854ca3a7498330dc9312607",
+    "tests/test_service.py": "ead6f24e1c0d7200456889959c570e8f341add5aead7f208edbeae777b3564fa",
+    "tests/test_tiny_model.py": "4d13cfac82bfa98d66b93e0ee7dc56be107ee33df35cbf339a6b14d823bb4752",
+    "tests/test_task04_tokenizer_length.py": "5d909b12aaf993172827474f283ebb38b813f6989b7e49e7f70e16c854081253",
+    "scripts/run_task04a_e2e.py": "1eb0cbb076d470c9061bd621c977617f4d35fac2979905b07c91780669a97f2b"
+  },
+  "evidence_sha256": {
+    "e2e-console.log": "30e9ff646ec4c85613a48b381b961c9ddc7cef286b9ea9c39c78292044c74d88",
+    "e2e-summary.json": "8e37aae10b5eb4c371f19fc920e309c2a23d7d105989f2a969316181facd3e2f",
+    "environment-blocked-run1.json": "e9d4bc8be527cacace2203e9b6e1d109aab45411d5dc9e57979f40a12892d532",
+    "environment-blocked-run1.log": "4a3612bd81fccedbb40c0f25f6b9cadf6c70c834e94642821742a1f68a0fdd0c",
+    "unit-console.log": "62e62ccf262eecc0818bc24d51f44c09593720f28977cca66a7e4fee6b787556",
+    "legacy-roundtrip-console.log": "affef51f0d6d15651b4452638fa24a6c19c6fecec27c7f430eeedec8255e948f",
+    "docx-qa.json": "910f64e535837591c0171efe8ac51856c399b2b400a722092c65a74a1aeb4b10"
+  },
+  "environment": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "packages": {
+      "torch": "2.13.0",
+      "transformers": "5.19.0",
+      "tokenizers": "0.23.2",
+      "vllm": "0.32.0+cpu",
+      "xgrammar": "0.2.9.dev0+g97787376f.d20261111",
+      "apache-tvm-ffi": "0.1.15.post2"
+    }
+  },
+  "environment_run1": "Local socket binding was denied by the restricted execution environment before service startup; run2 used approved localhost access and completed the full matrix.",
+  "evidence_boundary": "Mask equality is full-word native/mixed Matcher replay on actual service output IDs, not interception of the online service bitmap. Elapsed request values are diagnostic, not a controlled performance benchmark.",
+  "not_executed": [
+    "T04-B async timing simulation",
+    "CPU async inference adaptation",
+    "1000-step output matrix",
+    "MTP",
+    "27B real weights",
+    "910B target device",
+    "edge-cloud split"
+  ],
+  "documentation_sha256": {
+    "docs/design/混淆字节约束解码_方案3_T04A长度解耦实现与验证报告.docx": "ea435ca007620d77609e442be24b2b279fba57391c2248f8fb9982997973ebdd",
+    "docs/task04a_context_length.md": "c953ded6a4276c9d86aa0b01a5ad5adcd92a12d1b4e31134b74f551968d1c6c8",
+    "docs/task04_local_plan.md": "e4b87e4a559ca8e85d4f300ea057a2f8f9f3423f64e7e8389276ffc521810f15",
+    "docs/SYSTEM_MODULE_MAP.md": "b5b3afe95824796582e0909c2705f8ba0eb2bb72e568bc7de01d0ab291f72c75",
+    "docs/CHECKPOINTS.md": "5a5b557b42a4ed0499ff2b7dc93fd15c5f350c09f4b09cb5f6de49493326aace",
+    "README.md": "ef4c6254b62ea516bca5677701a5f89de4b73be008db1000fd3af197417ed224"
+  }
+}

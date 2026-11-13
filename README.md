@@ -1,10 +1,12 @@
 # 混淆 tokenizer 与 vLLM 集中式 Demo
 
+2026-11-13 的 [T04 本地验证修订计划](docs/task04_local_plan.md)已获用户确认，**T04-A tokenizer制品与服务上下文长度解耦**已实现并完成本机验证，等待用户审阅。163个不同单元测试方法通过；11次真实小模型服务启动、142个请求符合预期。代码说明、S2论证、测试规格和复现命令见[长度解耦增补](docs/task04a_context_length.md)。确认后再commit；不推送远端。T04-B异步时序分析及后续检查点尚未启动，正式27B/910B3与MTP仍未验证。
+
 本仓库已确认并提交 **T01 离线 tokenizer 混淆**和 **T02 无约束文本真实 vLLM 推理及输出还原**。T02 在 macOS arm64 CPU 上完成 66 项分段回归、12 组真实服务端到端验证。
 
 当前仓库包含 **T03 方案3 Grammar 序列化转译与 vLLM 集成实现**，独立于方案3.1演进。用户已确认校验优化检查点，按 `demo-t03-validation` 固化基础实现和本项增补；多线程与跨规则缓存均已分别审阅确认。T03 的环境、两个业务补丁、离线制品、标准 API 和测试命令见 [T03 复现指南](docs/task03_reproduction.md)，实现原理见 [T03 设计增补](docs/task03_design.md)。**下文第 2–8 节仍用于固定 T02 复现，不会自动开启约束解码。910B、27B 正式权重及 MTP 尚未验证。**
 
-T03 按三个独立审阅项补充：制品校验优化 → 单 Grammar 多线程 → 原生跨规则缓存。第一项提交为 `05cb99a44d89eebbd1a18a6e9b5007cb2cc78ea5`（`demo-t03-validation`）；第二项已按 2026-11-12 的确认补齐报告并提交为 `6d50d84993358b716e098b352509a751ddd3e545`（`demo-t03-threading`）。两项均未推送。用户已确认 V3 及当前 T03 集中式方案，本次按 `demo-t03-rule-cache` 和 `demo-t03-grammar` 固化本地检查点；明确不推送。其设计、证明、测试和复现说明见 [跨规则缓存增补](docs/task03_rule_cache.md)，原始证据见 [审阅清单](docs/results/task03-rule-cache/review-manifest.json)。T04 尚未启动。历史多线程证据见 [多线程增补](docs/task03_multithreading.md)。
+T03 按三个独立审阅项补充：制品校验优化 → 单 Grammar 多线程 → 原生跨规则缓存。第一项提交为 `05cb99a44d89eebbd1a18a6e9b5007cb2cc78ea5`（`demo-t03-validation`）；第二项已按 2026-11-12 的确认补齐报告并提交为 `6d50d84993358b716e098b352509a751ddd3e545`（`demo-t03-threading`）。两项均未推送。用户已确认 V3 及当前 T03 集中式方案，按 `demo-t03-rule-cache` 和 `demo-t03-grammar` 固化本地检查点；明确不推送。其设计、证明、测试和复现说明见 [跨规则缓存增补](docs/task03_rule_cache.md)，原始证据见 [审阅清单](docs/results/task03-rule-cache/review-manifest.json)。历史多线程证据见 [多线程增补](docs/task03_multithreading.md)。
 
 V3 最终全量单元测试为 143 项通过。8 个真实小模型服务完成 100 个正例（52 个完整合法结果、48 个合法前缀截断）、32 个预期拒绝负例和 16 次恢复检查（8 次旧句柄、8 次全新 Grammar 编译）。跨 Grammar 缓存命中已实际发生，但本机大约束在 8 线程下编译仍比关闭缓存慢，因此默认不启用规则缓存；不能将功能一致性通过写成性能普遍提升。
 

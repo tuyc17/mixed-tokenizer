@@ -21,7 +21,9 @@ from .codec import (
 from .runtime import MixedTokenizer
 from .transport import bytes_to_carrier
 
-DEPLOYMENT_FORMAT = "mixed-vllm-deployment-v1"
+LEGACY_DEPLOYMENT_FORMAT = "mixed-vllm-deployment-v1"
+DEPLOYMENT_FORMAT = "mixed-vllm-deployment-v2"
+SUPPORTED_DEPLOYMENT_FORMATS = frozenset({LEGACY_DEPLOYMENT_FORMAT, DEPLOYMENT_FORMAT})
 DEPLOYMENT_FILES = ("mixed_tokenizer.json", "tokenizer.json", "tokenizer_config.json")
 
 
@@ -36,6 +38,11 @@ def build_tokenizer_deployment(artifact: Path, output: Path) -> Path:
     already happened in the trusted frontend. Padding slots receive explicit
     invalid-carrier sentinels: native DecodeStream must not silently drop them.
     The trusted output boundary rejects these sentinels as protocol errors.
+
+    Version 2 deliberately has no model context length. The same immutable
+    tokenizer is reusable by services with different model/engine limits; vLLM
+    supplies request-specific truncation parameters and checks the resulting
+    token count. A service length is therefore not an input to this builder.
     """
     from tokenizers import AddedToken, Tokenizer, decoders, models
 
@@ -71,7 +78,6 @@ def build_tokenizer_deployment(artifact: Path, output: Path) -> Path:
     roles = runtime.control_ids
     config = {
         "tokenizer_class": "MixedVllmTokenizer",
-        "model_max_length": 512,
         "clean_up_tokenization_spaces": False,
         "input_contract": "mixed-input-v1",
         "output_contract": "mixed-pua-byte-carrier-v1",
@@ -99,7 +105,10 @@ def load_deployment(directory: Path) -> tuple[dict, dict[str, bytes]]:
         {"format", "profile_id", "artifact_sha256", "files_sha256"},
         "deployment manifest",
     )
-    if manifest["format"] != DEPLOYMENT_FORMAT:
+    if (
+        not isinstance(manifest["format"], str)
+        or manifest["format"] not in SUPPORTED_DEPLOYMENT_FORMATS
+    ):
         raise ValueError("unsupported deployment format")
     hashes = require_keys(
         manifest["files_sha256"], set(DEPLOYMENT_FILES), "file hashes"

@@ -1,0 +1,12 @@
+{
+  "task": "T04-A",
+  "status": "USER_APPROVED",
+  "user_instruction": "确认T04-A结果，请先提交阶段commit并记录hash，再启动T04后续所有子任务，完成后汇总结果整体提交我检查；注意不新增CPU异步平台适配，不推送远端。",
+  "review_manifest_sha256": "e2cdf0d1ed4cfdde72970f96b5ace15181cc23b486c269f2ec7e884116ac224c",
+  "reviewed_baseline_commit": "4b9b8076148c94ece0597e9fd2d6f3607739e932",
+  "authorized_next": "T04-B through T04-F, combined review on completion",
+  "cpu_async_platform_adaptation": false,
+  "remote_push_authorized": false,
+  "checkpoint_tag": "demo-t04a-length",
+  "commit_hash_location": "docs/CHECKPOINTS.md after commit; external checkpoint record"
+}

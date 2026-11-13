@@ -15,8 +15,10 @@ from pathlib import Path
 from mixed_tokenizer.reference import SOURCE_SHA256
 from mixed_tokenizer.tiny_model import (
     DEFAULT_SEED,
+    FORMAT,
     HEAD_DIM,
     HIDDEN_SIZE,
+    LEGACY_FORMAT,
     MAX_POSITIONS,
     VOCAB_SIZE,
     build_tiny_model,
@@ -118,6 +120,58 @@ class TinyModelTests(unittest.TestCase):
                 build_tiny_model(
                     self.source_dir, Path(self.temporary.name) / "invalid", seed=invalid
                 )
+
+    def test_long_context_changes_config_without_changing_weights_or_tokenizer(self):
+        """A position limit is not a learned tensor or tokenizer capability."""
+        longer = build_tiny_model(
+            self.source_dir,
+            Path(self.temporary.name) / "long-context",
+            seed=DEFAULT_SEED,
+            max_position_embeddings=8192,
+        )
+        manifest = verify_tiny_model(longer.directory)
+        self.assertEqual(manifest["format"], FORMAT)
+        self.assertEqual(manifest["max_position_embeddings"], 8192)
+        self.assertEqual(longer.weights_sha256, self.build.weights_sha256)
+        self.assertEqual(longer.parameter_count, self.build.parameter_count)
+        self.assertEqual(longer.tensor_bytes, self.build.tensor_bytes)
+        for filename in ("tokenizer.json", "tokenizer_config.json"):
+            self.assertEqual(
+                (longer.directory / filename).read_bytes(),
+                (self.directory / filename).read_bytes(),
+            )
+        short_config = json.loads((self.directory / "config.json").read_bytes())
+        long_config = json.loads((longer.directory / "config.json").read_bytes())
+        self.assertEqual(long_config.pop("max_position_embeddings"), 8192)
+        self.assertEqual(short_config.pop("max_position_embeddings"), 512)
+        self.assertEqual(short_config, long_config)
+        self.assertNotEqual(
+            manifest["files_sha256"]["config.json"],
+            verify_tiny_model(self.directory)["files_sha256"]["config.json"],
+        )
+
+    def test_position_metadata_range_and_manifest_binding(self):
+        original = json.loads((self.source_dir / "config.json").read_bytes())
+        upper = original["text_config"]["max_position_embeddings"]
+        for invalid in (0, -1, True, 1.5, "8192", upper + 1):
+            with self.subTest(positions=invalid), self.assertRaises(ValueError):
+                make_config(original, max_position_embeddings=invalid)
+        path = self.directory / "tiny_model_manifest.json"
+        original_bytes = path.read_bytes()
+        try:
+            manifest = json.loads(original_bytes)
+            manifest["max_position_embeddings"] = 8192
+            path.write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError, "context binding"):
+                verify_tiny_model(self.directory)
+            # Exercise the historical implicit-512 schema without rewriting
+            # any historical model files; only this disposable manifest changes.
+            manifest["format"] = LEGACY_FORMAT
+            manifest.pop("max_position_embeddings")
+            path.write_text(json.dumps(manifest))
+            self.assertEqual(verify_tiny_model(self.directory)["format"], LEGACY_FORMAT)
+        finally:
+            path.write_bytes(original_bytes)
 
     def test_hf_checkpoint_load_and_forward_not_engine_evidence(self):
         import torch

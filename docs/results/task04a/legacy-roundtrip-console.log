@@ -1,0 +1,20 @@
+/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/.venv-t03/lib/python3.12/site-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+test_LT01_build_has_no_context_and_preserves_original_asset_bytes (test_task04_tokenizer_length.TokenizerContextLengthTests.test_LT01_build_has_no_context_and_preserves_original_asset_bytes) ... ok
+test_LT01_rebuilding_same_asset_is_deterministic (test_task04_tokenizer_length.TokenizerContextLengthTests.test_LT01_rebuilding_same_asset_is_deterministic) ... ok
+test_LT02_one_artifact_loads_and_renders_at_three_service_lengths (test_task04_tokenizer_length.TokenizerContextLengthTests.test_LT02_one_artifact_loads_and_renders_at_three_service_lengths) ... ok
+test_LT03_direct_encode_exceeds_all_test_service_lengths (test_task04_tokenizer_length.TokenizerContextLengthTests.test_LT03_direct_encode_exceeds_all_test_service_lengths) ... ok
+test_LT04_native_L_plus_one_branch_remains_rejecting (test_task04_tokenizer_length.TokenizerContextLengthTests.test_LT04_native_L_plus_one_branch_remains_rejecting) ... ok
+test_LT05_output_budget_uses_native_clamping_not_tokenizer_metadata (test_task04_tokenizer_length.TokenizerContextLengthTests.test_LT05_output_budget_uses_native_clamping_not_tokenizer_metadata) ... ok
+test_LT06_shared_renderer_tokenizer_does_not_cross_contaminate_limits (test_task04_tokenizer_length.TokenizerContextLengthTests.test_LT06_shared_renderer_tokenizer_does_not_cross_contaminate_limits) ... ok
+test_LT07_explicit_ID_slicing_and_invalid_parameter_contract (test_task04_tokenizer_length.TokenizerContextLengthTests.test_LT07_explicit_ID_slicing_and_invalid_parameter_contract) ... ok
+test_LT08_envelope_resource_limit_is_not_bypassed_by_ID_truncation (test_task04_tokenizer_length.TokenizerContextLengthTests.test_LT08_envelope_resource_limit_is_not_bypassed_by_ID_truncation) ... ok
+test_LT09_legacy_metadata_is_preserved_but_does_not_control_renderer (test_task04_tokenizer_length.TokenizerContextLengthTests.test_LT09_legacy_metadata_is_preserved_but_does_not_control_renderer) ... ok
+test_LT09_versioned_config_validation_remains_strict (test_task04_tokenizer_length.TokenizerContextLengthTests.test_LT09_versioned_config_validation_remains_strict) ... ok
+test_LT10_copy_pickle_and_spawn_preserve_length_neutral_identity (test_task04_tokenizer_length.TokenizerContextLengthTests.test_LT10_copy_pickle_and_spawn_preserve_length_neutral_identity) ... ok
+test_LT10_legacy_copy_pickle_and_spawn_preserve_metadata_and_asset_hashes (test_task04_tokenizer_length.TokenizerContextLengthTests.test_LT10_legacy_copy_pickle_and_spawn_preserve_metadata_and_asset_hashes) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 58.480s
+
+OK

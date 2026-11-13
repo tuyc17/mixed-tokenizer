@@ -1,0 +1,12 @@
+START native P4 L=512
+START native P4 L=2048
+START native P4 L=8192
+START mixed P4 L=512
+START mixed P4 L=2048
+START mixed P4 L=8192
+START mixed P6 L=512
+START mixed P6 L=2048
+START mixed P6 L=8192
+START legacy_v1 P4 L=8192
+START restart P4 L=8192
+{"status": "PASS", "positive_requests": 92, "expected_rejections": 50, "full_mask_comparisons": 208}
