@@ -1,8 +1,12 @@
 # 集中式Demo系统模块改动清单
 
-2026-11-13 T04-A已确认并提交为 `fa6a09498fd4bf6294622d7bd39d95556bd9744d`（`demo-t04a-length`），未推送。仅修改独立包中的 `deployment.py`、`vllm_tokenizer.py`、`tiny_model.py`、`service.py`，使新tokenizer制品不含服务长度，模型位置上限及启动长度单独配置；旧v1只读兼容。vLLM、XGrammar沿用下述T03累计补丁。实现及证据见[长度解耦增补](task04a_context_length.md)。
+2026-11-16 用户确认 T04 性能优化并授权三个仓库的提交与发布，当前正在完成交付。发布目标和配套版本见 [T04 交付说明](T04_HANDOFF.md)，本轮生产增量仅在独立包 `bpe.py`、`grammar_runtime.py`；vLLM、XGrammar 没有新增修改，发布的是下述既有累计实现。方案3.1不在本次范围内。
 
-T04-B至T04-F仅增加测试、测量与文档，没有新增独立生产模块、vLLM或XGrammar修改，也没有CPU异步平台适配。B调用真实主机调度类进行受控时序模拟；C/D运行真实同步CPU服务；E测量编译、HTTP、资源与制品；F汇总证据。文件入口见[T04汇总](task04_summary.md)，本轮结果待整体审阅，不提交或推送。
+T04-A已确认并提交为 `fa6a09498fd4bf6294622d7bd39d95556bd9744d`（`demo-t04a-length`）。该项修改独立包中的 `deployment.py`、`vllm_tokenizer.py`、`tiny_model.py`、`service.py`，使新tokenizer制品不含服务长度，模型位置上限及启动长度单独配置；旧v1只读兼容。实现及证据见[长度解耦增补](task04a_context_length.md)。
+
+T04-B至T04-F仅增加测试、测量与文档，没有新增独立生产模块、vLLM或XGrammar修改，也没有CPU异步平台适配。B调用真实主机调度类进行受控时序模拟；C/D运行真实同步CPU服务；E测量编译、HTTP、资源与制品；F汇总证据。文件入口见[T04汇总](task04_summary.md)，已纳入优化前基线 `ee648c7ced3be2679b978ab4312fda2c31d4b505`。
+
+后续性能优化在该基线上增加短段精确 BPE、有界结果缓存、规范化结果复用和冷热锁隔离。最终 219 项单元、180 条功能请求及 82 次生命周期调用按预期通过，验证仍限本地 CPU 和固定随机权重小模型。设计、等价论证、测试规格及性能代价分别见[输入优化](task04opt_input_design.md)、[冷导入与锁隔离](task04opt_grammar_design.md)和[时序归因](task04opt_trace_analysis.md)。
 
 下文记录方案3集中式Demo的T01、T02、T03及V1校验优化、V2多线程、V3跨规则缓存。主要业务逻辑在独立Python包；vLLM业务源码改4个文件，另有1个本机CPU环境补丁；XGrammar累计改动9个源码文件，其中2个新增文件。边云缓存讨论仅记录，未加入运行时代码。
 
@@ -34,7 +38,7 @@ flowchart LR
 | `permutation.py` | 可信离线生成256字节双射、正向/逆向应用及绑定摘要 |
 | `reference.py`、`bytelevel.py` | 校验固定模型原生资产，解读ByteLevel词表字节表示 |
 | `build.py` | 将词项及BPE merge字节应用同一映射，保留Token ID和merge rank；分开导出运行制品与可信映射 |
-| `bpe.py`、`runtime.py` | 混淆分段BPE和运行时tokenizer；编码保持原ID，解码返回混淆bytes，不导入逆表 |
+| `bpe.py`、`runtime.py` | 混淆分段BPE和运行时tokenizer；编码保持原ID，解码返回混淆bytes，不导入逆表。T04优化在`bpe.py`增加1/2字节精确路径和实例内有界完整结果缓存，仍按原merge规则计算 |
 | `codec.py` | JSON/base64无损表示、摘要、严格类型/结构校验及有界读取 |
 | `frontend.py` | 可信模板、正规化、预切分、added/control识别、输入混淆；输出逆映射及跨token UTF-8还原 |
 | `transport.py` | 混淆字节载体与显式输入envelope；普通分段在服务内BPE，控制事件保留ID |
@@ -47,11 +51,13 @@ flowchart LR
 | `grammar_build.py` | 可信原生schema前端，生成混淆TokenizerInfo共享profile及每schema的Grammar/Plan句柄制品；保留可信侧测量数据 |
 | `grammar_ir.py` | 类型化转译TokenizerInfo、优化Grammar与Plan；保持原sorted ID/trie，按集合像转译字节范围并清理原文AST负载 |
 | `grammar_gate.py` | 按实际结构拒绝已知原生语义缺陷族，区分兼容性与语义正确性 |
-| `grammar_runtime.py` | `validate_mixed_handle`入口绑定、不可变制品快照、完整CompiledGrammar LRU、反序列化和专用编译接口；冻结线程/缓存/诊断配置 |
+| `grammar_runtime.py` | `validate_mixed_handle`入口绑定、不可变制品快照、完整CompiledGrammar LRU、反序列化和专用编译接口；冻结线程/缓存/诊断配置。T04优化复用摘要计算中的规范化字符串，将LRU短锁与冷导入/冷构建锁分离 |
 | `tiny_model.py` | 仅用于验证的固定随机权重单层小模型构造，保留完整目标词表和ID；不是正式权重改造 |
 | `cli.py`、`__main__.py`、`__init__.py` | 独立包及命令行入口 |
 
 V1主要在`grammar_runtime.py`实现默认最小校验、快照复用和默认关闭的debug校验；V2在该模块配置原生工作线程；V3在该模块配置规则缓存预算与可选统计。完整句柄命中直接返回，规则缓存只参与真正的新编译。测试、复现和性能脚本位于`tests/`及`scripts/`，不进入正常服务推理链路。
+
+T04优化不改变制品格式、摘要算法、Token ID、编译输入或Matcher接口。BPE缓存仅复用同一不可变实例已成功计算的结果，返回新list；短段路径不以整词查表代替merge。Grammar加载保留严格解析、摘要、profile绑定和必要字段检查，只避免第二次规范化；冷构建仍串行，热上下文查询不再等待其他schema持有冷构建锁。缓存低命中和TPOT反向测量均保留在报告中，不承诺所有输入均加速。
 
 ## vLLM业务源码
 
@@ -102,7 +108,7 @@ V2复用原生线程池，只开放专用入口1–8线程并保护新增诊断�
 - 新环境使用累计[XGrammar字节编译补丁](../patches/xgrammar-0.2.8-scheme3-byte-grammar.patch)。
 - 已安装V2的环境只应用[规则缓存增量补丁](../patches/xgrammar-0.2.8-scheme3-rule-cache.patch)并重建；不能再重复应用累计补丁。
 - 已安装V1的环境依次应用[多线程增量](../patches/xgrammar-0.2.8-scheme3-threads.patch)和规则缓存增量。
-- vendor checkout和构建依赖留在被忽略的`artifacts/`，Git提交携带补丁、manifest和独立模块，不提交整份上游或模型权重/私有映射。
+- 本prototype仓库仍只携带补丁、manifest和独立模块；vendor checkout和构建依赖留在被忽略的`artifacts/`。vLLM/XGrammar源码按本次授权分别发布到独立fork分支，不将整份上游、构建产物、模型权重或私有映射加入prototype。已含累计修改的fork不得再重复应用同一补丁，精确版本见交付说明。
 
 当前默认线程数8，规则缓存默认关闭、可显式开启；深层验证和缓存统计默认关闭，快照及完整上下文LRU继续启用。缓存功能正确性与性能收益分别记录，详见[跨规则缓存报告说明](task03_rule_cache.md)。
 

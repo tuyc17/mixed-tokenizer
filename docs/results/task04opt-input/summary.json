@@ -1,0 +1,5021 @@
+{
+  "status": "PASS",
+  "scope": "Isolated CPU input processing; no HTTP, model, Grammar or scheduler",
+  "inputs_sha256": "ba30655d40cdc48e5ec2cb7d88d70b59e86c06f9da2c9f96085fb0a7a7ecd516",
+  "artifact_sha256": "aadc40e6c67dd34f524c57653df5840496563487d125a048a524495ce72a93e7",
+  "source_sha256": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/benchmark_input_acceleration.py": "22b0c89782535e4404ac3f9a82dce9a8c9e9f46e5fb8009abf50e55adb902d97",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/worktrees/scheme3-perf-baseline/src/mixed_tokenizer/bpe.py": "c1d639d00962333419185abc76bde1b92867a0368f8080607210ac54d0774641",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/bpe.py": "e6aed4c2ab37783ac8771bb2be91532e2bf7d9ed053ed408dbe1b35bfbc4d063",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/runtime.py": "b328706f78f312a06f4c99f3262a6d372eeb51d0df06b7120fc757c7067f61ab",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/transport.py": "1e22e15b4c272400b0bafeda08ce63cd19dac594fa24ed15074183f328990ef5",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/codec.py": "f2da5a6d92422c16e5b046e191cc64173576fc5331c50bc828664c8ee509ea73",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/frontend.py": "4c1ee204e4b468362fb3810d8a3ed25e4bb6006405482796fc624f84e42314f1"
+  },
+  "baseline_root": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/worktrees/scheme3-perf-baseline",
+  "trials": 7,
+  "job_order_seed": 20261114,
+  "timing": "One outer wall clock per complete function; correctness, memo clearing/priming and cache_info outside timer",
+  "memo_cold_definition": "Clear before each measured call; within-request repeated segments can still hit",
+  "memo_warm_definition": "Clear and run the same complete call once before timing; budget eviction still applies",
+  "scenarios": [
+    {
+      "name": "repeat_64",
+      "plain_utf8_bytes": 128,
+      "envelope_bytes": 2688,
+      "ordinary_segments": 64,
+      "distinct_segments": 1,
+      "max_segment_bytes": 2,
+      "input_tokens": 64,
+      "all_IDs_equal": true,
+      "samples": [
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 20000,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 123125,
+          "cache_after": null
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 60542,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 53666,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 14917,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 49625,
+          "cache_after": null
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 13750,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 54333,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 49375,
+          "cache_after": null
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 14292,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 54000,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 13625,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 53375,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 53250,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 90375,
+          "cache_after": null
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 13292,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 13333,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 53917,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 52833,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 13500,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 48791,
+          "cache_after": null
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 52750,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 14625,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 89875,
+          "cache_after": null
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 53416,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 89542,
+          "cache_after": null
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 14084,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 49167,
+          "cache_after": null
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 14791,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 13375,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 53750,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 53417,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 48834,
+          "cache_after": null
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 13542,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 13458,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 54333,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 91375,
+          "cache_after": null
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 55125,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 53584,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 14291,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 50042,
+          "cache_after": null
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 91584,
+          "cache_after": null
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 13750,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 54583,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 14167,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 13625,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 52750,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 52125,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 13625,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 13417,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 49125,
+          "cache_after": null
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 14500,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 53375,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 89917,
+          "cache_after": null
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 54042,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 52042,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        }
+      ],
+      "summary": [
+        {
+          "kind": "full_encode",
+          "mode": "baseline",
+          "count": 7,
+          "mean_ms": 0.0951132857142857,
+          "median_ms": 0.090375
+        },
+        {
+          "kind": "full_encode",
+          "mode": "short_only",
+          "count": 7,
+          "mean_ms": 0.05389271428571429,
+          "median_ms": 0.054042
+        },
+        {
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "count": 7,
+          "mean_ms": 0.05464285714285714,
+          "median_ms": 0.053917
+        },
+        {
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "count": 7,
+          "mean_ms": 0.05306557142857143,
+          "median_ms": 0.05325
+        },
+        {
+          "kind": "segments_only",
+          "mode": "baseline",
+          "count": 7,
+          "mean_ms": 0.049279857142857146,
+          "median_ms": 0.049167
+        },
+        {
+          "kind": "segments_only",
+          "mode": "short_only",
+          "count": 7,
+          "mean_ms": 0.013833428571428571,
+          "median_ms": 0.013625
+        },
+        {
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "count": 7,
+          "mean_ms": 0.015238,
+          "median_ms": 0.0145
+        },
+        {
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "count": 7,
+          "mean_ms": 0.013494142857142857,
+          "median_ms": 0.013417
+        }
+      ]
+    },
+    {
+      "name": "repeat_3500",
+      "plain_utf8_bytes": 7000,
+      "envelope_bytes": 136692,
+      "ordinary_segments": 3500,
+      "distinct_segments": 1,
+      "max_segment_bytes": 2,
+      "input_tokens": 3500,
+      "all_IDs_equal": true,
+      "samples": [
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 2728833,
+          "cache_after": null
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 806208,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 5006792,
+          "cache_after": null
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 3024250,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 771125,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 2966334,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 794166,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 2985000,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 3170875,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 3041541,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 4976208,
+          "cache_after": null
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 797375,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 802917,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 3739708,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 879625,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 2934625,
+          "cache_after": null
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 824042,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 12312458,
+          "cache_after": null
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 4208333,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 3185500,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 821458,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 2871375,
+          "cache_after": null
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 3018625,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 821792,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 2965458,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 6603917,
+          "cache_after": null
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 3356834,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 1069459,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 1147625,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 3231708,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 3626375,
+          "cache_after": null
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 1088583,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 2858667,
+          "cache_after": null
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 826041,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 7034125,
+          "cache_after": null
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 796333,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 2936125,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 3892334,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 6878000,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 940542,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 1423541,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 6993583,
+          "cache_after": null
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 2933458,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 2906166,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 4150292,
+          "cache_after": null
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 1565750,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 1562667,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 4428166,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 1109917,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 1284208,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 6612875,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 6750500,
+          "cache_after": null
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 3961250,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 3603916,
+          "cache_after": null
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 3920458,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 1048917,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        }
+      ],
+      "summary": [
+        {
+          "kind": "full_encode",
+          "mode": "baseline",
+          "count": 7,
+          "mean_ms": 7.096797571428572,
+          "median_ms": 6.7505
+        },
+        {
+          "kind": "full_encode",
+          "mode": "short_only",
+          "count": 7,
+          "mean_ms": 3.532113,
+          "median_ms": 3.739708
+        },
+        {
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "count": 7,
+          "mean_ms": 3.556987857142857,
+          "median_ms": 3.041541
+        },
+        {
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "count": 7,
+          "mean_ms": 3.962756,
+          "median_ms": 3.356834
+        },
+        {
+          "kind": "segments_only",
+          "mode": "baseline",
+          "count": 7,
+          "mean_ms": 3.2534404285714285,
+          "median_ms": 2.934625
+        },
+        {
+          "kind": "segments_only",
+          "mode": "short_only",
+          "count": 7,
+          "mean_ms": 1.0079342857142857,
+          "median_ms": 0.826041
+        },
+        {
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "count": 7,
+          "mean_ms": 1.016017857142857,
+          "median_ms": 0.879625
+        },
+        {
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "count": 7,
+          "mean_ms": 1.0020894285714286,
+          "median_ms": 0.940542
+        }
+      ]
+    },
+    {
+      "name": "repeat_7000",
+      "plain_utf8_bytes": 14000,
+      "envelope_bytes": 273192,
+      "ordinary_segments": 7000,
+      "distinct_segments": 1,
+      "max_segment_bytes": 2,
+      "input_tokens": 7000,
+      "all_IDs_equal": true,
+      "samples": [
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 12675042,
+          "cache_after": null
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5629417,
+          "cache_after": null
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 6279209,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 1673917,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 3800875,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 5947583,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 6032292,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 1644875,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 1647917,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 7596708,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 1649791,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5641750,
+          "cache_after": null
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 10028375,
+          "cache_after": null
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 5667834,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 5994041,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 1559042,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 5726917,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5438000,
+          "cache_after": null
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 1562375,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 5664833,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 1593541,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 9899333,
+          "cache_after": null
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 5666583,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 1814667,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 9877583,
+          "cache_after": null
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 1561000,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 1617750,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 5916000,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5522125,
+          "cache_after": null
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 5855666,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 2263292,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 5737333,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 5757375,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 5669083,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 5881167,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5528083,
+          "cache_after": null
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 1651167,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 1564417,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 10024541,
+          "cache_after": null
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 1530125,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5484750,
+          "cache_after": null
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 1606959,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 1654750,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 9828042,
+          "cache_after": null
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 1631084,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 5674084,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 5617292,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 5799666,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 1584625,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 5541334,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 5680875,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 1531042,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 5601041,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 1568125,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 9892084,
+          "cache_after": null
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5363333,
+          "cache_after": null
+        }
+      ],
+      "summary": [
+        {
+          "kind": "full_encode",
+          "mode": "baseline",
+          "count": 7,
+          "mean_ms": 10.317857142857143,
+          "median_ms": 9.899333
+        },
+        {
+          "kind": "full_encode",
+          "mode": "short_only",
+          "count": 7,
+          "mean_ms": 5.797476142857143,
+          "median_ms": 5.799666
+        },
+        {
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "count": 7,
+          "mean_ms": 5.828666857142857,
+          "median_ms": 5.726917
+        },
+        {
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "count": 7,
+          "mean_ms": 5.989130714285714,
+          "median_ms": 5.737333
+        },
+        {
+          "kind": "segments_only",
+          "mode": "baseline",
+          "count": 7,
+          "mean_ms": 5.515351142857143,
+          "median_ms": 5.522125
+        },
+        {
+          "kind": "segments_only",
+          "mode": "short_only",
+          "count": 7,
+          "mean_ms": 1.6949345714285715,
+          "median_ms": 1.593541
+        },
+        {
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "count": 7,
+          "mean_ms": 1.6102085714285714,
+          "median_ms": 1.606959
+        },
+        {
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "count": 7,
+          "mean_ms": 1.9393334285714285,
+          "median_ms": 1.631084
+        }
+      ]
+    },
+    {
+      "name": "coding_agent",
+      "plain_utf8_bytes": 9720,
+      "envelope_bytes": 109552,
+      "ordinary_segments": 2640,
+      "distinct_segments": 40,
+      "max_segment_bytes": 9,
+      "input_tokens": 2760,
+      "all_IDs_equal": true,
+      "samples": [
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 2428375,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 6873792,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 4970875,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 2205625,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 6885667,
+          "cache_after": null
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 753250,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 626000,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5014667,
+          "cache_after": null
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 6758125,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 629959,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 2217750,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 742792,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 6879750,
+          "cache_after": null
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 4960500,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 2402625,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5095750,
+          "cache_after": null
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 734083,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 6860458,
+          "cache_after": null
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 2276042,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 626291,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 4986209,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 6758667,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 2451125,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5149042,
+          "cache_after": null
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 718166,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 2360500,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 633125,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 2231125,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 7004541,
+          "cache_after": null
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 4946542,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 6815917,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5144875,
+          "cache_after": null
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 628541,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 2211167,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 721625,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 5002792,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 6927458,
+          "cache_after": null
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 2362458,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 6765084,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5065583,
+          "cache_after": null
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 2293583,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 2392958,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 5722458,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 732458,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5130792,
+          "cache_after": null
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 7096416,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 804625,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 6950708,
+          "cache_after": null
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 6882542,
+          "cache_after": null
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 6828834,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5106791,
+          "cache_after": null
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 2208666,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 4975584,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 621500,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 2393042,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 740250,
+          "cache_after": {
+            "entries": 29,
+            "resident_bytes": 5045,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        }
+      ],
+      "summary": [
+        {
+          "kind": "full_encode",
+          "mode": "baseline",
+          "count": 7,
+          "mean_ms": 6.913017714285714,
+          "median_ms": 6.885667
+        },
+        {
+          "kind": "full_encode",
+          "mode": "short_only",
+          "count": 7,
+          "mean_ms": 6.842404999999999,
+          "median_ms": 6.815917
+        },
+        {
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "count": 7,
+          "mean_ms": 2.398726142857143,
+          "median_ms": 2.393042
+        },
+        {
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "count": 7,
+          "mean_ms": 2.234851142857143,
+          "median_ms": 2.21775
+        },
+        {
+          "kind": "segments_only",
+          "mode": "baseline",
+          "count": 7,
+          "mean_ms": 5.101071428571428,
+          "median_ms": 5.106791
+        },
+        {
+          "kind": "segments_only",
+          "mode": "short_only",
+          "count": 7,
+          "mean_ms": 5.080708571428572,
+          "median_ms": 4.975584
+        },
+        {
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "count": 7,
+          "mean_ms": 0.7449701428571428,
+          "median_ms": 0.74025
+        },
+        {
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "count": 7,
+          "mean_ms": 0.6425534285714286,
+          "median_ms": 0.628541
+        }
+      ]
+    },
+    {
+      "name": "multilingual_agent",
+      "plain_utf8_bytes": 11440,
+      "envelope_bytes": 76272,
+      "ordinary_segments": 1680,
+      "distinct_segments": 20,
+      "max_segment_bytes": 36,
+      "input_tokens": 2640,
+      "all_IDs_equal": true,
+      "samples": [
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 405334,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 7004625,
+          "cache_after": null
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 519458,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5583292,
+          "cache_after": null
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 1424292,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 1589625,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 6894375,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 5601250,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 5758875,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 1634791,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5664000,
+          "cache_after": null
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 6855417,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 6877542,
+          "cache_after": null
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 522833,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 1415917,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 400833,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 6854750,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 491791,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 1514250,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5595166,
+          "cache_after": null
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 6776458,
+          "cache_after": null
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 5679500,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 1423500,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 408583,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 5639542,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 485500,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5804209,
+          "cache_after": null
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 1564417,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 6817125,
+          "cache_after": null
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 1437375,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 6895458,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 409875,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 481709,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 1511167,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5616458,
+          "cache_after": null
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 1506958,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 391333,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 6824209,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 5602250,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 6904209,
+          "cache_after": null
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 1427333,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 6778250,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 489750,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 401667,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 5696166,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 1578458,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 6823625,
+          "cache_after": null
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5777500,
+          "cache_after": null
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 1554958,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 397708,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 5604375,
+          "cache_after": null
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 481625,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 5581209,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 1419083,
+          "cache_after": {
+            "entries": 16,
+            "resident_bytes": 2864,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 6701791,
+          "cache_after": null
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 6739250,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        }
+      ],
+      "summary": [
+        {
+          "kind": "full_encode",
+          "mode": "baseline",
+          "count": 7,
+          "mean_ms": 6.843625,
+          "median_ms": 6.823625
+        },
+        {
+          "kind": "full_encode",
+          "mode": "short_only",
+          "count": 7,
+          "mean_ms": 6.834529857142857,
+          "median_ms": 6.85475
+        },
+        {
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "count": 7,
+          "mean_ms": 1.5639522857142858,
+          "median_ms": 1.564417
+        },
+        {
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "count": 7,
+          "mean_ms": 1.436351142857143,
+          "median_ms": 1.424292
+        },
+        {
+          "kind": "segments_only",
+          "mode": "baseline",
+          "count": 7,
+          "mean_ms": 5.663571428571428,
+          "median_ms": 5.616458
+        },
+        {
+          "kind": "segments_only",
+          "mode": "short_only",
+          "count": 7,
+          "mean_ms": 5.651256,
+          "median_ms": 5.639542
+        },
+        {
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "count": 7,
+          "mean_ms": 0.49609514285714285,
+          "median_ms": 0.48975
+        },
+        {
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "count": 7,
+          "mean_ms": 0.40219042857142856,
+          "median_ms": 0.401667
+        }
+      ]
+    },
+    {
+      "name": "distinct_3500_words",
+      "plain_utf8_bytes": 52499,
+      "envelope_bytes": 192692,
+      "ordinary_segments": 3500,
+      "distinct_segments": 3500,
+      "max_segment_bytes": 15,
+      "input_tokens": 11902,
+      "all_IDs_equal": true,
+      "samples": [
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 918208,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 34302042,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 36085750,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 3261583,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 34858459,
+          "cache_after": null
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 32413083,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 37523625,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 32031875,
+          "cache_after": null
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 35414666,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 37678834,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 34834167,
+          "cache_after": null
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 32455666,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 34505958,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 3264166,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 934334,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 32261917,
+          "cache_after": null
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 38089750,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 33011000,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 3213916,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 946583,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 34143792,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 35892583,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 36149709,
+          "cache_after": null
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 31421417,
+          "cache_after": null
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 38129167,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 36527917,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 32589417,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 34715166,
+          "cache_after": null
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 960292,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 3204167,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 34234541,
+          "cache_after": null
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 37035541,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 36174542,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 36665833,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 38635583,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 3299792,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 1013083,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 32342000,
+          "cache_after": null
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 35285083,
+          "cache_after": null
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 33069000,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 40688000,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 965209,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 3429542,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 36710500,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 32965417,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 35087334,
+          "cache_after": null
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 35478458,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 32319167,
+          "cache_after": null
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 38943583,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 36629625,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 32696542,
+          "cache_after": null
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 33883333,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 35994583,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 3205667,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 36385833,
+          "cache_after": null
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 1043583,
+          "cache_after": {
+            "entries": 3500,
+            "resident_bytes": 728231,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        }
+      ],
+      "summary": [
+        {
+          "kind": "full_encode",
+          "mode": "baseline",
+          "count": 7,
+          "mean_ms": 35.33082157142857,
+          "median_ms": 35.087334
+        },
+        {
+          "kind": "full_encode",
+          "mode": "short_only",
+          "count": 7,
+          "mean_ms": 36.34778542857143,
+          "median_ms": 36.629625
+        },
+        {
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "count": 7,
+          "mean_ms": 38.52693457142857,
+          "median_ms": 38.129167
+        },
+        {
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "count": 7,
+          "mean_ms": 3.2684047142857144,
+          "median_ms": 3.261583
+        },
+        {
+          "kind": "segments_only",
+          "mode": "baseline",
+          "count": 7,
+          "mean_ms": 32.472494142857144,
+          "median_ms": 32.319167
+        },
+        {
+          "kind": "segments_only",
+          "mode": "short_only",
+          "count": 7,
+          "mean_ms": 32.91241657142857,
+          "median_ms": 32.965417
+        },
+        {
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "count": 7,
+          "mean_ms": 35.303898857142855,
+          "median_ms": 35.478458
+        },
+        {
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "count": 7,
+          "mean_ms": 0.968756,
+          "median_ms": 0.960292
+        }
+      ]
+    },
+    {
+      "name": "over_cache_segment",
+      "plain_utf8_bytes": 2048,
+      "envelope_bytes": 2959,
+      "ordinary_segments": 1,
+      "distinct_segments": 1,
+      "max_segment_bytes": 2048,
+      "input_tokens": 256,
+      "all_IDs_equal": true,
+      "samples": [
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 1929375,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 1725041,
+          "cache_after": null
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 1724833,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 1710709,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 1713125,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 1834667,
+          "cache_after": null
+        },
+        {
+          "trial": 0,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 1785750,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 0,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 1740417,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 1740167,
+          "cache_after": null
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 1758584,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 1755083,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 1749083,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 1751459,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 1753584,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 1733458,
+          "cache_after": null
+        },
+        {
+          "trial": 1,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 1750834,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 1754708,
+          "cache_after": null
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 1704250,
+          "cache_after": null
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 1756375,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 1739500,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 1817709,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 1762834,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 1749167,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 2,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 1747083,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 1760375,
+          "cache_after": null
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 1769166,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 1784916,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 1767250,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 2162500,
+          "cache_after": null
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 1742000,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 1728667,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 3,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 1744292,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 1735667,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 1734916,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 1737833,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 1883125,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 1929500,
+          "cache_after": null
+        },
+        {
+          "trial": 4,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 1788084,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 1764000,
+          "cache_after": null
+        },
+        {
+          "trial": 4,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 1762000,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 1732167,
+          "cache_after": null
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 1819041,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 1759541,
+          "cache_after": null
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 1891458,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 1788917,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 1765417,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 1745417,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 5,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 1730125,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "short_only",
+          "elapsed_ns": 1760416,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "elapsed_ns": 1755333,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "elapsed_ns": 1742583,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "baseline",
+          "elapsed_ns": 1717208,
+          "cache_after": null
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "elapsed_ns": 1720541,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "elapsed_ns": 1763959,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 4096,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "segments_only",
+          "mode": "short_only",
+          "elapsed_ns": 1727417,
+          "cache_after": {
+            "entries": 0,
+            "resident_bytes": 0,
+            "max_entries": 0,
+            "max_bytes": 1048576,
+            "max_segment_bytes": 512
+          }
+        },
+        {
+          "trial": 6,
+          "kind": "full_encode",
+          "mode": "baseline",
+          "elapsed_ns": 1734875,
+          "cache_after": null
+        }
+      ],
+      "summary": [
+        {
+          "kind": "full_encode",
+          "mode": "baseline",
+          "count": 7,
+          "mean_ms": 1.7483867142857143,
+          "median_ms": 1.754708
+        },
+        {
+          "kind": "full_encode",
+          "mode": "short_only",
+          "count": 7,
+          "mean_ms": 1.7912082857142857,
+          "median_ms": 1.760416
+        },
+        {
+          "kind": "full_encode",
+          "mode": "memo_cold",
+          "count": 7,
+          "mean_ms": 1.7777798571428571,
+          "median_ms": 1.76725
+        },
+        {
+          "kind": "full_encode",
+          "mode": "memo_warm",
+          "count": 7,
+          "mean_ms": 1.7533512857142857,
+          "median_ms": 1.755333
+        },
+        {
+          "kind": "segments_only",
+          "mode": "baseline",
+          "count": 7,
+          "mean_ms": 1.8305357142857144,
+          "median_ms": 1.733458
+        },
+        {
+          "kind": "segments_only",
+          "mode": "short_only",
+          "count": 7,
+          "mean_ms": 1.7669585714285714,
+          "median_ms": 1.745417
+        },
+        {
+          "kind": "segments_only",
+          "mode": "memo_cold",
+          "count": 7,
+          "mean_ms": 1.7487262857142858,
+          "median_ms": 1.749083
+        },
+        {
+          "kind": "segments_only",
+          "mode": "memo_warm",
+          "count": 7,
+          "mean_ms": 1.7454105714285715,
+          "median_ms": 1.742583
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "docx": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/docs/design/混淆字节约束解码_方案3_T04性能归因与优化回归报告.docx",
+  "docx_sha256": "22fd83dbbb9a708d92e9eed57cb4eb40a615cbf996fdb3b3ef5411a3b43ec667",
+  "rendered_pages": 13,
+  "visual_review": {
+    "pages_1_to_8": "Root inspected each final page image; no clipping, overlap, missing glyphs or orphan continuation pages.",
+    "pages_9_to_13": "Independent agent inspected each final page image; tables and reproduction commands readable; no defects."
+  },
+  "page_sha256": {
+    "page-1.png": "cfc3652613faf781cb25654e71402f86e0ef0fe7eacd6cd60fe932384429c080",
+    "page-2.png": "097724f7e35a06050fc98d913a7581ecfd9551e009912c3304d7268d35a5bce8",
+    "page-3.png": "95f63bf782db6da39eae92ac861e914fc9f0b1e61657529109dfd564ab507a91",
+    "page-4.png": "0873d6bc833688655d304459a66448a9cd9cdc348b1d92fa297deff287903797",
+    "page-5.png": "94990d99e4a5e99dc21bcf7abce0658fcd5425320a7c9cdf4dcab448a6fe06c0",
+    "page-6.png": "c310cf101a6fb9790e6ab050ca3ce5d6700d28f7cc5ad0c39801e6b157821eed",
+    "page-7.png": "b7cc1b4743ef08f54a86ffe0804d7a2f343c8cfd66b24119b16b849907b29b29",
+    "page-8.png": "ca332bfa02323a21ab119e14f05bb1c60fd30ad320740a61246c26743d430870",
+    "page-9.png": "f4910fd21bd7ee4c65b5403949567f7e38c5dc9742cbd48fb24224016d0f931d",
+    "page-10.png": "a087e331ca73be65b1d833f98b15507a8daa7276cc7665a8bc389ce958ce0aca",
+    "page-11.png": "099ee0a312b50152c7fc89f5e65ad8dd171eb27c2d2837a2d64ebf6babe869af",
+    "page-12.png": "62cbcd8ccad323021eb9451d9269eb0723739c1b785b48c29833811133b5494c",
+    "page-13.png": "c0efd5fe20429ef6369019bb61c3d453274bdf710e2632de0f8c921f82584a47"
+  },
+  "baseline_commit": "ee648c7ced3be2679b978ab4312fda2c31d4b505",
+  "production_source_files_changed": [
+    "src/mixed_tokenizer/bpe.py",
+    "src/mixed_tokenizer/grammar_runtime.py"
+  ],
+  "checks": {
+    "regression_source_and_tests_unchanged": true,
+    "native_library_unchanged": true,
+    "evidence_hashes_match": true,
+    "ruff": true,
+    "git_diff_check": true,
+    "test_services_exited": true
+  },
+  "optimization_committed": false,
+  "pushed": false,
+  "latency_exclusion": "prepared-v1 raw evidence is retained but excluded from latency benefit claims; prepared-v2 is reported separately."
+}

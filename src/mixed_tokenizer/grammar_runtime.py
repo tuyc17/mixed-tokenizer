@@ -11,6 +11,7 @@ signature; artifact publication remains a trusted deployment operation.
 
 from __future__ import annotations
 
+import hashlib
 import hmac
 import logging
 import os
@@ -129,7 +130,41 @@ def _same_digest(value: object, expected: str, label: str) -> None:
         raise ValueError(f"{label} mismatch")
 
 
-def _read_envelope(path: Path, *, no_follow: bool = False) -> tuple[dict, str]:
+def _digest_and_retain_fields(payload: dict, fields: dict[str, str]) -> str:
+    """Hash the canonical payload while retaining the two compiler inputs.
+
+    Canonical JSON sorts object keys and joins encoded key/value pairs with
+    comma and colon. Applying that rule at the payload's top level produces
+    exactly the bytes hashed by ``digest_json(payload)``. Each nested value is
+    still encoded by the existing strict canonical serializer. Keeping the
+    Grammar/Plan strings here avoids encoding their large arrays a second time
+    when publishing the immutable snapshot; it does not trust raw file spelling
+    or skip the checksum, duplicate-key parser, or later semantic checks.
+
+    ``fields`` is a new call-local dictionary. A caller must publish it only
+    after all envelope and Grammar validation succeeds.
+    """
+    digest = hashlib.sha256()
+    digest.update(b"{")
+    for index, name in enumerate(sorted(payload)):
+        if index:
+            digest.update(b",")
+        digest.update(canonical_json(name))
+        digest.update(b":")
+        encoded = canonical_json(payload[name])
+        digest.update(encoded)
+        if name in ("grammar_json", "plan_json"):
+            fields[name] = encoded.decode("ascii")
+    digest.update(b"}")
+    return digest.hexdigest()
+
+
+def _read_envelope(
+    path: Path,
+    *,
+    no_follow: bool = False,
+    retained_fields: dict[str, str] | None = None,
+) -> tuple[dict, str]:
     # Parse and hash one buffer, not two file reads. A replaced handle can never
     # inherit a previously validated payload merely because its path is equal.
     if no_follow:
@@ -148,7 +183,11 @@ def _read_envelope(path: Path, *, no_follow: bool = False) -> tuple[dict, str]:
     payload = envelope["payload"]
     if not isinstance(payload, dict):
         raise ValueError("invalid grammar payload")
-    checksum = digest_json(payload)
+    checksum = (
+        digest_json(payload)
+        if retained_fields is None
+        else _digest_and_retain_fields(payload, retained_fields)
+    )
     _same_digest(envelope["sha256"], checksum, "grammar envelope checksum")
     return payload, checksum
 
@@ -481,9 +520,12 @@ def _load_grammar(
     *,
     debug_validation: bool = True,
     directory: str | None = None,
+    retained_fields: dict[str, str] | None = None,
 ) -> tuple[dict, dict]:
     path, expected_checksum = _handle_path(handle, directory)
-    payload, checksum = _read_envelope(path, no_follow=True)
+    payload, checksum = _read_envelope(
+        path, no_follow=True, retained_fields=retained_fields
+    )
     _same_digest(checksum, expected_checksum, "serialized grammar handle")
     require_keys(payload, _GRAMMAR_KEYS, "mixed grammar payload")
     _validate_version(payload, GRAMMAR_FORMAT)
@@ -647,7 +689,12 @@ class _ArtifactRegistry:
             self._mixed.model_vocab_size,
         )
         self._snapshots: OrderedDict[str, _GrammarSnapshot] = OrderedDict()
+        # This short lock protects the LRU only. A resident snapshot must not
+        # wait for an unrelated cold file parse/hash under the load lock.
         self._lock = threading.Lock()
+        # Cold imports remain serialized, including same-handle publication.
+        # Never acquire this lock while holding the short LRU lock.
+        self._load_lock = threading.Lock()
 
     def assert_binding(self, tokenizer: Any) -> None:
         """Constant-size checks; no filesystem access or vocabulary traversal."""
@@ -679,39 +726,56 @@ class _ArtifactRegistry:
     def snapshot(self, tokenizer: Any, handle: str) -> _GrammarSnapshot:
         _handle_checksum(handle)
         self.assert_binding(tokenizer)
-        with self._lock:
+        if not self.debug_validation:
+            with self._lock:
+                existing = self._snapshots.get(handle)
+                if existing is not None:
+                    self._snapshots.move_to_end(handle)
+                    return existing
+        with self._load_lock:
+            # Another cold caller may have filled this entry while we waited.
+            # Debug deliberately bypasses both hit paths and rechecks disk.
+            self.assert_binding(tokenizer)
+            if not self.debug_validation:
+                with self._lock:
+                    existing = self._snapshots.get(handle)
+                    if existing is not None:
+                        self._snapshots.move_to_end(handle)
+                        return existing
             if self.debug_validation:
                 current = _load_profile(tokenizer, debug_validation=True)
                 _same_digest(
                     current.checksum, self.profile.checksum, "active grammar profile"
                 )
-            else:
-                existing = self._snapshots.get(handle)
-                if existing is not None:
-                    self._snapshots.move_to_end(handle)
-                    return existing
-            grammar, plan = _load_grammar(
+            retained_fields: dict[str, str] = {}
+            _load_grammar(
                 handle,
                 self.profile,
                 debug_validation=self.debug_validation,
                 directory=self._directory,
+                retained_fields=retained_fields,
             )
             snapshot = _GrammarSnapshot(
                 handle,
                 self.profile.checksum,
-                canonical_json(grammar).decode("ascii"),
-                canonical_json(plan).decode("ascii"),
+                retained_fields["grammar_json"],
+                retained_fields["plan_json"],
             )
-            # Publish only a complete validated input. Failures above leave
-            # neither partial data nor a negative cache entry behind.
-            self._snapshots[handle] = snapshot
-            self._snapshots.move_to_end(handle)
-            if len(self._snapshots) > _MAX_CONTEXTS:
-                self._snapshots.popitem(last=False)
+            # Only complete, validated strings become visible. Holding a
+            # returned snapshot keeps it alive after another request evicts it.
+            with self._lock:
+                self._snapshots[handle] = snapshot
+                self._snapshots.move_to_end(handle)
+                if len(self._snapshots) > _MAX_CONTEXTS:
+                    self._snapshots.popitem(last=False)
             return snapshot
 
     def discard(self, handle: str) -> None:
-        with self._lock:
+        # Wait for any in-flight import before removing a failed input. Without
+        # this ordering, a concurrent cold importer could republish after the
+        # failure cleanup. Hot reads of unrelated snapshots still take only the
+        # short lock, so this failure path cannot make them wait for file I/O.
+        with self._load_lock, self._lock:
             self._snapshots.pop(handle, None)
 
 
@@ -756,7 +820,7 @@ class MixedGrammarCompiler:
     """Reuse immutable compiled inputs; request-local Matcher stays in vLLM.
 
     A default cache hit performs only constant-size identity/handle checks and
-    an LRU lookup. The lock still serializes builds for different schemas.
+    an LRU lookup. Cold builds are serialized independently from hot lookups.
     Within one build the native compiler can distribute
     independent state-cache calculations over its fixed worker budget.
     """
@@ -797,7 +861,14 @@ class MixedGrammarCompiler:
             cache_limit_bytes=self._registry.cache_limit_bytes,
         )
         self._contexts: OrderedDict[str, _CompiledContext] = OrderedDict()
+        # Context references and LRU order are protected only for short lookups
+        # and publication. No file import, native compilation or registry call
+        # happens under this lock.
         self._lock = threading.Lock()
+        # Keep the previous one-build-at-a-time policy for the native compiler,
+        # its rule cache, diagnostics and worker budget. This is not a new form
+        # of concurrent native compilation; only completed hits bypass it.
+        self._build_lock = threading.Lock()
         # Startup evidence contains only configuration/identity, never schema
         # or token bytes. It verifies the actual engine setting in E2E runs.
         logger.info(
@@ -821,17 +892,12 @@ class MixedGrammarCompiler:
     def get_rule_cache_stats(self) -> dict:
         """Explicit diagnostics only; normal requests never call this method."""
         self._registry.assert_binding(self._tokenizer)
-        with self._lock:
+        with self._build_lock:
             return parse_json(self._compiler.get_byte_cache_stats())
 
-    def compile_handle(self, handle: str) -> xgrammar.CompiledGrammar:
-        _handle_checksum(handle)
-        self._registry.assert_binding(self._tokenizer)
+    def _cached_context(self, handle: str) -> _CompiledContext | None:
+        """Return a strong reference; eviction cannot destroy active consumers."""
         with self._lock:
-            snapshot = None
-            if self._registry.debug_validation:
-                # Debug must examine disk even when a compiled result exists.
-                snapshot = self._registry.snapshot(self._tokenizer, handle)
             context = self._contexts.get(handle)
             if context is not None:
                 if (
@@ -840,6 +906,23 @@ class MixedGrammarCompiler:
                 ):
                     raise ValueError("compiled context binding mismatch")
                 self._contexts.move_to_end(handle)
+            return context
+
+    def compile_handle(self, handle: str) -> xgrammar.CompiledGrammar:
+        _handle_checksum(handle)
+        self._registry.assert_binding(self._tokenizer)
+        if not self._registry.debug_validation:
+            context = self._cached_context(handle)
+            if context is not None:
+                return context.compiled_grammar
+        with self._build_lock:
+            self._registry.assert_binding(self._tokenizer)
+            snapshot = None
+            if self._registry.debug_validation:
+                # Debug must examine disk even when a compiled result exists.
+                snapshot = self._registry.snapshot(self._tokenizer, handle)
+            context = self._cached_context(handle)
+            if context is not None:
                 return context.compiled_grammar
             if snapshot is None:
                 snapshot = self._registry.snapshot(self._tokenizer, handle)
@@ -870,7 +953,8 @@ class MixedGrammarCompiler:
                 # Do not leave it resident after an unsuccessful build.
                 self._registry.discard(handle)
                 raise
-            self._contexts[handle] = _CompiledContext(snapshot, grammar, compiled)
-            if len(self._contexts) > _MAX_CONTEXTS:
-                self._contexts.popitem(last=False)
+            with self._lock:
+                self._contexts[handle] = _CompiledContext(snapshot, grammar, compiled)
+                if len(self._contexts) > _MAX_CONTEXTS:
+                    self._contexts.popitem(last=False)
             return compiled

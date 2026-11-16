@@ -1,16 +1,20 @@
 # 混淆 tokenizer 与 vLLM 集中式 Demo
 
-当前进展：用户授权将T04-B至T04-F及性能拆解补充保存为本地检查点 `demo-t04-performance-baseline`，然后继续性能归因、代码优化和回归；不推送远端。T04-A为 `fa6a09498fd4bf6294622d7bd39d95556bd9744d`（`demo-t04a-length`）。当前结果入口为[T04集中式验证汇总](docs/task04_summary.md)。异步仅分析与时序模拟，不新增CPU异步平台代码。
+当前交付：2026-11-16 用户已确认 T04 性能优化，授权先本地 commit，再发布至远端默认分支 `demo/schema3`。当前正在完成发布，T04 检查点以 `demo-t04-optimized` 标记；实际 commit、推送结果及三个仓库的配套版本见 [T04 交付说明](docs/T04_HANDOFF.md)。原远端分支 `demo/scheme3` 保留，本地历史开发分支仍为 `demo/scheme3`；两者不是同一分支名。旧 Word/JSON 中的待审或未推送状态保留为生成时记录。
+
+优化前基线为 `ee648c7ced3be2679b978ab4312fda2c31d4b505`（`demo-t04-performance-baseline`）。本轮优化的生产改动仅在独立模块 `bpe.py` 和 `grammar_runtime.py`，没有新增 vLLM/XGrammar 补丁。最终回归为 219 项单元、180 条功能请求和 82 次生命周期调用均按预期通过。结果入口为[性能归因与优化回归报告](docs/design/混淆字节约束解码_方案3_T04性能归因与优化回归报告.docx)和[本轮证据清单](docs/results/task04opt/review-manifest.json)。异步模型调度仍仅分析与时序模拟，不新增 CPU 异步平台代码。
+
+本轮实现包括短段精确BPE与有界结果复用、冷制品规范化字符串复用、完整文法热查询与冷构建锁隔离。设计、等价证明和测试规格分别见[输入优化](docs/task04opt_input_design.md)及[冷导入与锁隔离](docs/task04opt_grammar_design.md)，性能原因见[逐请求时序分析](docs/task04opt_trace_analysis.md)。已有固定T03环境继续使用同一vLLM/XGrammar及动态库，本轮无需重建第三方库；测试探针只在显式测试配置中启用。
 
 针对性能批注的结果见[TTFT与TPOT归因补充](docs/task04_latency_analysis.md)和[组件测量](docs/task04_latency_components.md)。旧T04-E长请求主组混合了首次冷导入与后续热请求；补充组42.953/118.507ms对应相同3500输入、并发1/4。固定schema显式预热的补测已完成，旧样本保持冻结；该检查点仅新增测试和报告，没有相对T04-A的生产源码修改。后续优化以此为基线，历史报告中的未提交状态不重写。
 
-已确认的[长度解耦增补](docs/task04a_context_length.md)包含163个不同单元测试方法、11次真实小模型服务启动和142个请求。新v2制品不绑定上下文长度，同一制品已在512/2048/8192服务配置加载。B–F不新增生产源码修改；最终统一回归200项通过。正式27B/910B3、设备异步与MTP仍未验证；本机数据不能判定目标硬件性能达标。
+已确认的[长度解耦增补](docs/task04a_context_length.md)包含163个不同单元测试方法、11次真实小模型服务启动和142个请求。新v2制品不绑定上下文长度，同一制品已在512/2048/8192服务配置加载。B–F不新增生产源码修改，其优化前统一回归200项通过；本轮优化后的统一回归为上文219项。正式27B/910B3、设备异步与MTP仍未验证；本机数据不能判定目标硬件性能达标。
 
 本仓库已确认并提交 **T01 离线 tokenizer 混淆**和 **T02 无约束文本真实 vLLM 推理及输出还原**。T02 在 macOS arm64 CPU 上完成 66 项分段回归、12 组真实服务端到端验证。
 
 当前仓库包含 **T03 方案3 Grammar 序列化转译与 vLLM 集成实现**，独立于方案3.1演进。用户已确认校验优化检查点，按 `demo-t03-validation` 固化基础实现和本项增补；多线程与跨规则缓存均已分别审阅确认。T03 的环境、两个业务补丁、离线制品、标准 API 和测试命令见 [T03 复现指南](docs/task03_reproduction.md)，实现原理见 [T03 设计增补](docs/task03_design.md)。**下文第 2–8 节仍用于固定 T02 复现，不会自动开启约束解码。910B、27B 正式权重及 MTP 尚未验证。**
 
-T03 按三个独立审阅项补充：制品校验优化 → 单 Grammar 多线程 → 原生跨规则缓存。第一项提交为 `05cb99a44d89eebbd1a18a6e9b5007cb2cc78ea5`（`demo-t03-validation`）；第二项已按 2026-11-12 的确认补齐报告并提交为 `6d50d84993358b716e098b352509a751ddd3e545`（`demo-t03-threading`）。两项均未推送。用户已确认 V3 及当前 T03 集中式方案，按 `demo-t03-rule-cache` 和 `demo-t03-grammar` 固化本地检查点；明确不推送。其设计、证明、测试和复现说明见 [跨规则缓存增补](docs/task03_rule_cache.md)，原始证据见 [审阅清单](docs/results/task03-rule-cache/review-manifest.json)。历史多线程证据见 [多线程增补](docs/task03_multithreading.md)。
+T03 按三个独立审阅项补充：制品校验优化 → 单 Grammar 多线程 → 原生跨规则缓存。第一项提交为 `05cb99a44d89eebbd1a18a6e9b5007cb2cc78ea5`（`demo-t03-validation`）；第二项已按 2026-11-12 的确认补齐报告并提交为 `6d50d84993358b716e098b352509a751ddd3e545`（`demo-t03-threading`）。用户随后确认 V3 及累计 T03，以 `demo-t03-rule-cache` 和 `demo-t03-grammar` 固化本地检查点。这些历史阶段当时仅获本地提交授权；本次 T04 发布包含其累计实现。设计、证明、测试和复现说明见 [跨规则缓存增补](docs/task03_rule_cache.md)，原始证据见 [审阅清单](docs/results/task03-rule-cache/review-manifest.json)。历史多线程证据见 [多线程增补](docs/task03_multithreading.md)。
 
 V3 最终全量单元测试为 143 项通过。8 个真实小模型服务完成 100 个正例（52 个完整合法结果、48 个合法前缀截断）、32 个预期拒绝负例和 16 次恢复检查（8 次旧句柄、8 次全新 Grammar 编译）。跨 Grammar 缓存命中已实际发生，但本机大约束在 8 线程下编译仍比关闭缓存慢，因此默认不启用规则缓存；不能将功能一致性通过写成性能普遍提升。
 
@@ -25,10 +29,10 @@ V3 最终全量单元测试为 143 项通过。8 个真实小模型服务完成 
 | T01 | `fc1e3b4e463709d2fc26c3a7e3ae93d46d891c41` | `demo-t01-tokenizer` |
 | T02 | `9b1aa25b6954b49e2985ed7b7963af797a7c25b1` | `demo-t02-unconstrained` |
 
-T02 tag 保存审阅通过的代码和证据；本 README、辅助脚本和文档归档由后续交付提交补齐。**只复现原T02时使用交付标签 `demo-t02-handoff`**；T03/T04使用本地 `demo/scheme3` 及其对应审阅快照，尚未推送远端。历史报告中的“待审”是生成时状态，当前批准情况见 [CHECKPOINTS](docs/CHECKPOINTS.md)。
+T02 tag 保存审阅通过的代码和证据；本 README、辅助脚本和文档归档由后续交付提交补齐。**只复现原 T02 时使用交付标签 `demo-t02-handoff`**。当前 T04 的远端发布分支为 `demo/schema3`，版本固定与交付进度见 [T04 交付说明](docs/T04_HANDOFF.md)。历史报告中的“待审”是生成时状态，当前批准情况见 [CHECKPOINTS](docs/CHECKPOINTS.md)。
 
 ```sh
-git clone --branch demo/scheme3 git@github.com:Catherine-Chu/vllm-mixed-tokenizer-demo.git
+git clone --branch demo/schema3 git@github.com:Catherine-Chu/vllm-mixed-tokenizer-demo.git
 cd vllm-mixed-tokenizer-demo
 git checkout demo-t02-handoff
 ```
@@ -40,7 +44,7 @@ git checkout demo-t02-handoff
 ## 1. 选择运行路径
 
 - **完整复现原 T02**：按 [CPU 环境准备](docs/CPU_REPRODUCTION.md)安装固定 vLLM，再执行第 2–7 节。
-- **复现当前T04**：先按[T03指南](docs/task03_reproduction.md)准备固定补丁环境，再按[T04-A](docs/task04a_context_length.md)生成长度中性部署与8192模型配置；B–F逐项命令和证据见[T04汇总](docs/task04_summary.md)。远端T02标签不包含这些本地改动。
+- **复现当前 T04**：先按 [T04 交付说明](docs/T04_HANDOFF.md)固定三个仓库版本；补丁方式仍见 [T03 指南](docs/task03_reproduction.md)，已包含修改的 fork 不能重复应用同一补丁。再按 [T04-A](docs/task04a_context_length.md)生成长度中性部署与 8192 模型配置；B–F 命令见 [T04 汇总](docs/task04_summary.md)，本轮性能优化见上方报告。T02 标签不包含 T03/T04 改动。
 - **910B 接入验证**：保留现场匹配 vLLM 0.32.0 的 Ascend 环境，执行第 2–4 节准备制品，按第 8 节启动。不要使用 CPU 启动器、CPU 依赖或 CPU 补丁。
 
 以下命令从仓库根目录执行，使用 Bash/Zsh；`PY` 和其他变量均为绝对路径。新开终端时重新设置。参考环境为 Python 3.12.14；T01 核心要求 Python ≥ 3.10。
