@@ -1,6 +1,6 @@
 # T04 集中式验证汇总与审阅入口
 
-状态：T04-B 至 T04-F 及后续性能分析已纳入优化前提交 `ee648c7ced3be2679b978ab4312fda2c31d4b505`（`demo-t04-performance-baseline`）；T04-A 为 `fa6a09498fd4bf6294622d7bd39d95556bd9744d`（`demo-t04a-length`）。2026-11-16 用户确认性能优化并授权本地提交、远端发布，当前正在完成 `demo-t04-optimized` 交付；实际提交与推送状态见 [T04 交付说明](T04_HANDOFF.md)。本地实现及证据仍独立来自 `demo/scheme3`，远端发布分支为 `demo/schema3`，不引入方案3.1、不启动 T05/T06 或边云开发。
+状态：T04-B 至 T04-F 及后续性能分析已纳入优化前提交 `ee648c7ced3be2679b978ab4312fda2c31d4b505`（`demo-t04-performance-baseline`）；T04-A 为 `fa6a09498fd4bf6294622d7bd39d95556bd9744d`（`demo-t04a-length`）。2026-11-16 用户确认性能优化并授权本地提交、远端发布，实现已提交为 `695014e937988d3ab8d2e9a345a1b5c03fdb506c`（`demo-t04-optimized`），完整交付为 `demo-t04-handoff`；配套版本见 [T04 交付说明](T04_HANDOFF.md)。本地实现及证据独立来自 `demo/scheme3`，直接推送同名既有远端默认分支，不引入方案3.1、不启动 T05/T06 或边云开发。
 
 本文保留 B–F 的验证内容；其后新增优化和最终回归见 [性能归因与优化报告](design/混淆字节约束解码_方案3_T04性能归因与优化回归报告.docx)。本轮生产增量只在 `bpe.py`、`grammar_runtime.py`，最终 219 项单元、180 条功能请求及 82 次生命周期调用均按预期通过。该结果仍不代表 27B 正式权重、910B3、设备异步或 MTP 已验证。
 

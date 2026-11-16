@@ -1,6 +1,6 @@
 # 混淆 tokenizer 与 vLLM 集中式 Demo
 
-当前交付：2026-11-16 用户已确认 T04 性能优化，授权先本地 commit，再发布至远端默认分支 `demo/schema3`。当前正在完成发布，T04 检查点以 `demo-t04-optimized` 标记；实际 commit、推送结果及三个仓库的配套版本见 [T04 交付说明](docs/T04_HANDOFF.md)。原远端分支 `demo/scheme3` 保留，本地历史开发分支仍为 `demo/scheme3`；两者不是同一分支名。旧 Word/JSON 中的待审或未推送状态保留为生成时记录。
+当前交付：2026-11-16 用户已确认 T04 性能优化，授权先本地 commit，再发布至既有远端默认分支 `demo/scheme3`。T04 实现已提交为 `695014e937988d3ab8d2e9a345a1b5c03fdb506c`（`demo-t04-optimized`），完整交付固定为 `demo-t04-handoff`；三个仓库的配套版本及安装关系见 [T04 交付说明](docs/T04_HANDOFF.md)。本地与远端继续使用 `demo/scheme3`，不新建 prototype 分支或更改默认分支。旧 Word/JSON 中的待审或未推送状态保留为生成时记录。
 
 优化前基线为 `ee648c7ced3be2679b978ab4312fda2c31d4b505`（`demo-t04-performance-baseline`）。本轮优化的生产改动仅在独立模块 `bpe.py` 和 `grammar_runtime.py`，没有新增 vLLM/XGrammar 补丁。最终回归为 219 项单元、180 条功能请求和 82 次生命周期调用均按预期通过。结果入口为[性能归因与优化回归报告](docs/design/混淆字节约束解码_方案3_T04性能归因与优化回归报告.docx)和[本轮证据清单](docs/results/task04opt/review-manifest.json)。异步模型调度仍仅分析与时序模拟，不新增 CPU 异步平台代码。
 
@@ -29,10 +29,10 @@ V3 最终全量单元测试为 143 项通过。8 个真实小模型服务完成 
 | T01 | `fc1e3b4e463709d2fc26c3a7e3ae93d46d891c41` | `demo-t01-tokenizer` |
 | T02 | `9b1aa25b6954b49e2985ed7b7963af797a7c25b1` | `demo-t02-unconstrained` |
 
-T02 tag 保存审阅通过的代码和证据；本 README、辅助脚本和文档归档由后续交付提交补齐。**只复现原 T02 时使用交付标签 `demo-t02-handoff`**。当前 T04 的远端发布分支为 `demo/schema3`，版本固定与交付进度见 [T04 交付说明](docs/T04_HANDOFF.md)。历史报告中的“待审”是生成时状态，当前批准情况见 [CHECKPOINTS](docs/CHECKPOINTS.md)。
+T02 tag 保存审阅通过的代码和证据；本 README、辅助脚本和文档归档由后续交付提交补齐。**只复现原 T02 时使用交付标签 `demo-t02-handoff`**。当前 T04 的远端发布分支为 `demo/scheme3`，版本固定与交付进度见 [T04 交付说明](docs/T04_HANDOFF.md)。历史报告中的“待审”是生成时状态，当前批准情况见 [CHECKPOINTS](docs/CHECKPOINTS.md)。
 
 ```sh
-git clone --branch demo/schema3 git@github.com:Catherine-Chu/vllm-mixed-tokenizer-demo.git
+git clone --branch demo/scheme3 git@github.com:Catherine-Chu/vllm-mixed-tokenizer-demo.git
 cd vllm-mixed-tokenizer-demo
 git checkout demo-t02-handoff
 ```

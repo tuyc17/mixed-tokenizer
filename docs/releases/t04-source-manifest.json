@@ -1,0 +1,64 @@
+{
+  "status": "PASS",
+  "date": "2026-11-16",
+  "prototype_implementation_commit": "695014e937988d3ab8d2e9a345a1b5c03fdb506c",
+  "repositories": {
+    "vllm": {
+      "native_base": "5df63a7203cdb9328d824a27b682e77c7b9928be",
+      "branch": "demo/scheme3-structured-output",
+      "commit": "5ebdc2eb1555c42bac75a60dc99422bf74895608",
+      "source_sha256": {
+        "vllm/sampling_params.py": "96734ca72aea04361525df8c00ab8fb9457d6f23808636a18d0d7dbed557627b",
+        "vllm/v1/structured_output/backend_types.py": "53be5c94cf8ae9504f5b5d8ab38864ee6c2f6bc0e63d01821ff700d08762ee91",
+        "vllm/v1/structured_output/backend_xgrammar.py": "c702832ff1b6de3d8696e7552ab9dbfe1370e92cfe4a8e5e0bf6b7a7f6fe79c8",
+        "vllm/v1/structured_output/request.py": "e80d296900675bae20e9e1bc35eb3480528f6ad223f7e62463e1259af717d81f",
+        "vllm/utils/cpu_triton_utils.py": "c4acb37217c2a111eb892c9f82040052d2dac0c6416cb5e362f9879689302627"
+      },
+      "patch_sha256": {
+        "vllm-0.32.0-scheme3-grammar-handle.patch": "c2e8856676887f9f0f045c399d70c9ddf8052e03e3325826122fab69a18bf1cc",
+        "vllm-0.32.0-cpu-slot-mapping.patch": "69bc7cd96b8d1eb21e01de009633b0a6c7690e40b7a81169f3a554197613e800"
+      },
+      "source_identical_to_approved_vendor": true,
+      "clean_release_checkout": true,
+      "grammar_commit": "0f784cdf9677056fda3bc131678e1b25a486f15e",
+      "implementation_commit": "36517e4d5ed5cff09c7f924fefee20bc03794571",
+      "repository": "https://github.com/Catherine-Chu/vllm",
+      "cpu_commit": "36517e4d5ed5cff09c7f924fefee20bc03794571"
+    },
+    "xgrammar": {
+      "native_base": "97787376faee5ed8466cfad57c99855e4ce2f6aa",
+      "branch": "demo/scheme3-grammar",
+      "commit": "155231ea3d2a62f7847c02b0f2fc62552b44eb98",
+      "source_sha256": {
+        "cpp/byte_compilation_plan.cc": "87cda88e14609eb819e81f42150b35515d67f6d900c0a2009db875142c1d6c25",
+        "cpp/byte_compilation_plan.h": "4700a8a4059bed77a126cc57338bac645bbcc9ec51e69b053e060aef96ff9918",
+        "cpp/grammar_compiler.cc": "4d6b8f6df07d9b4e531615dc62023bc4dae4d29d051016ea4d437d228145e1b6",
+        "cpp/grammar_functor.cc": "038e0fac738735a34fbf850543131e40379ba0f6558886eb25ab160712a97297",
+        "cpp/grammar_functor.h": "4eb4f11836104d40452951ed071a25d1b8aff354ad0d9e79cdd872a160be1f4a",
+        "cpp/support/container.h": "3ea92bf9284fcac70384646761e39bc36c19e79fde52fd328e9c143ae79bcbfa",
+        "cpp/tvm_ffi/tvm_ffi.cc": "7ec2a65b8ab2e29521b90f41067aab241fce66c5a5f1dcd7c1aed8a3309217ee",
+        "include/xgrammar/compiler.h": "e9e60b795a0b93608c1b2cdcde7efb9e5052c5e0f3341fb4ac94615ab1801672",
+        "python/xgrammar/compiler.py": "388a6890bf8ad1de3849da3f0999f45d1a09dea0dcb54892b0e1ee5a9b1a5a6a"
+      },
+      "patch_sha256": {
+        "xgrammar-0.2.8-scheme3-byte-grammar.patch": "a4bb28436f8e17f6ea6c67048d63f555d422a538c0e06ec54f498ab1684b8347"
+      },
+      "source_identical_to_approved_vendor": true,
+      "clean_release_checkout": true,
+      "implementation_commit": "57eea8be21889bb0c2a3d7d8a408b7e5b7ea6af3",
+      "repository": "https://github.com/Catherine-Chu/xgrammar"
+    }
+  },
+  "verification": "14 published source files match the approved vendor exactly; approved prototype source/tests unchanged. No rebuild or new E2E run for publication.",
+  "prototype_repository": "https://github.com/Catherine-Chu/vllm-mixed-tokenizer-demo",
+  "prototype_branch": "demo/scheme3",
+  "prototype_release_tag": "demo-t04-handoff",
+  "prototype_implementation_tag": "demo-t04-optimized",
+  "approved_regression": {
+    "unit_tests": 219,
+    "functional_requests": 180,
+    "lifecycle_calls": 82,
+    "evidence": "docs/results/task04opt/review-manifest.json"
+  },
+  "source_validation_scope": "Local source publication verification; not a fresh fork package build, E2E run or target-device validation."
+}

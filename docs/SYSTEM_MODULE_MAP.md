@@ -1,6 +1,6 @@
 # 集中式Demo系统模块改动清单
 
-2026-11-16 用户确认 T04 性能优化并授权三个仓库的提交与发布，当前正在完成交付。发布目标和配套版本见 [T04 交付说明](T04_HANDOFF.md)，本轮生产增量仅在独立包 `bpe.py`、`grammar_runtime.py`；vLLM、XGrammar 没有新增修改，发布的是下述既有累计实现。方案3.1不在本次范围内。
+2026-11-16 用户确认 T04 性能优化并授权三个仓库的提交与发布，T04 实现已提交为 `695014e937988d3ab8d2e9a345a1b5c03fdb506c`，完整交付使用 `demo-t04-handoff`。发布目标和配套版本见 [T04 交付说明](T04_HANDOFF.md)，本轮生产增量仅在独立包 `bpe.py`、`grammar_runtime.py`；vLLM、XGrammar 没有新增修改，发布的是下述既有累计实现。方案3.1不在本次范围内。
 
 T04-A已确认并提交为 `fa6a09498fd4bf6294622d7bd39d95556bd9744d`（`demo-t04a-length`）。该项修改独立包中的 `deployment.py`、`vllm_tokenizer.py`、`tiny_model.py`、`service.py`，使新tokenizer制品不含服务长度，模型位置上限及启动长度单独配置；旧v1只读兼容。实现及证据见[长度解耦增补](task04a_context_length.md)。
 

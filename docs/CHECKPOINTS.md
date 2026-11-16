@@ -2,7 +2,7 @@
 
 每项执行顺序固定为：实现/必要验证 → 交付代码逻辑、差异与证据 → 用户检查 → 检查通过后阶段 commit → 记录完整 hash 和 tag → 下一项。
 
-2026-11-16 用户已确认 T04 性能优化，授权先本地 commit 当前版本，再推送至远端默认分支 `demo/schema3`；vLLM 和 XGrammar 的累计修改分别发布到独立 fork 分支。当前正在完成发布，T04 检查点使用 `demo-t04-optimized`，实际 hash 和推送结果见 [T04 交付说明](T04_HANDOFF.md)。本地历史分支保持 `demo/scheme3`，原同名远端分支保留。以下历史小节里的不推送要求只描述当时授权，不再限制本次已获批准的发布。
+2026-11-16 用户已确认 T04 性能优化，授权先本地 commit 当前版本，再推送至既有远端默认分支 `demo/scheme3`；vLLM 和 XGrammar 的累计修改分别发布到独立 fork 分支。T04 实现检查点 `demo-t04-optimized` 为 `695014e937988d3ab8d2e9a345a1b5c03fdb506c`，配套交付使用 `demo-t04-handoff`，三个仓库的精确版本见 [T04 交付说明](T04_HANDOFF.md)。prototype 继续使用现有本地和远端分支，不新建或更改默认分支。以下历史小节里的不推送要求只描述当时授权，不再限制本次已获批准的发布。
 
 | 子任务 | 内容 | 计划 tag | 状态 / commit |
 |---|---|---|---|
@@ -40,7 +40,7 @@
 
 ### T04 优化确认与三仓库发布
 
-用户于 2026-11-16 确认性能优化及回归结果，授权本地提交 `demo-t04-optimized` 并发布 prototype、vLLM、XGrammar。prototype 目标分支为 `demo/schema3`；vLLM 为 `demo/schema3-structured-output`；XGrammar 为 `demo/schema3-grammar`。实际仓库、开发起点、最终提交及安装关系集中记录在 [T04 交付说明](T04_HANDOFF.md)，本节不预先填写尚未生成的 commit hash。
+用户于 2026-11-16 确认性能优化及回归结果，授权本地提交 `demo-t04-optimized` 并发布 prototype、vLLM、XGrammar。prototype 使用既有默认分支 `demo/scheme3`；vLLM 为 `demo/scheme3-structured-output`；XGrammar 为 `demo/scheme3-grammar`。实际仓库、开发起点、最终提交及安装关系集中记录在 [T04 交付说明](T04_HANDOFF.md)，T04 实现 commit 为 `695014e937988d3ab8d2e9a345a1b5c03fdb506c`；后续交付提交只补充说明与版本绑定。
 
 相对优化前基线，生产源码只修改 `bpe.py` 与 `grammar_runtime.py`：短段精确 BPE、有界结果缓存、规范化字符串复用、冷热锁隔离。vLLM 和 XGrammar 沿用既有累计改动。本次统一回归为 219 项单元、180 条功能请求及 82 次生命周期调用，完整 mask 比较分别为 21,216 次和 252 次；预期拒绝、主动断流及 Engine 退出后的预期失败按对应规格判定，不能计作全部请求成功生成。实测仍限本地 CPU 和固定随机权重小模型。
 

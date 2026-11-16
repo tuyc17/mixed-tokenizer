@@ -1,16 +1,38 @@
 # T04 当前版本交付说明
 
-2026年11月16日，用户确认性能优化结果，并授权本地提交和发布三个仓库。T04 功能与优化检查点使用标签 `demo-t04-optimized`；优化前基线为 `ee648c7ced3be2679b978ab4312fda2c31d4b505`（`demo-t04-performance-baseline`）。旧报告和结果 JSON 中的“待审、未提交、未推送”属于测量时状态，保留原字节和校验和；本说明记录后续批准与发布关系。
+2026年11月16日，用户确认性能优化结果，并授权本地提交和发布三个仓库。T04 功能与优化已提交为 `695014e937988d3ab8d2e9a345a1b5c03fdb506c`（`demo-t04-optimized`）；完整交付使用 `demo-t04-handoff`，其后续提交只补充版本绑定、交付说明和用户更正的分支名。优化前基线为 `ee648c7ced3be2679b978ab4312fda2c31d4b505`（`demo-t04-performance-baseline`）。旧报告和结果 JSON 中的“待审、未提交、未推送”属于测量时状态，保留原字节和校验和。
 
 ## 三个仓库的职责
 
 | 仓库与发布分支 | 内容 | 原生开发起点 |
 | --- | --- | --- |
-| [vllm-mixed-tokenizer-demo](https://github.com/Catherine-Chu/vllm-mixed-tokenizer-demo)，`demo/schema3` | 独立混淆模块、插件、离线程序、测试、累计补丁、设计与验证证据 | 项目自己的 T01–T04 提交历史 |
-| [vllm](https://github.com/Catherine-Chu/vllm)，`demo/schema3-structured-output` | 4 个文法接入文件；另以独立 commit 保存历史 CPU 修复 | `5df63a7203cdb9328d824a27b682e77c7b9928be`，v0.32.0 |
-| [xgrammar](https://github.com/Catherine-Chu/xgrammar)，`demo/schema3-grammar` | 9 个字节编译、Plan、多线程与原生跨规则缓存源码文件 | `97787376faee5ed8466cfad57c99855e4ce2f6aa` |
+| [vllm-mixed-tokenizer-demo](https://github.com/Catherine-Chu/vllm-mixed-tokenizer-demo)，`demo/scheme3` | 独立混淆模块、插件、离线程序、测试、累计补丁、设计与验证证据 | 项目自己的 T01–T04 提交历史 |
+| [vllm](https://github.com/Catherine-Chu/vllm)，`demo/scheme3-structured-output` | 4 个文法接入文件；另以独立 commit 保存历史 CPU 修复 | `5df63a7203cdb9328d824a27b682e77c7b9928be`，v0.32.0 |
+| [xgrammar](https://github.com/Catherine-Chu/xgrammar)，`demo/scheme3-grammar` | 9 个字节编译、Plan、多线程与原生跨规则缓存源码文件 | `97787376faee5ed8466cfad57c99855e4ce2f6aa` |
 
-prototype 发布目标默认分支为 `demo/schema3`。本地历史工作分支 `demo/scheme3` 和远端旧同名分支保留，不合并方案3.1。vLLM/XGrammar 的分支说明链接本仓库中的测试，避免复制一个缺少完整词表和跨仓库 fixtures 的测试集合。
+prototype 直接发布到现有默认分支 `demo/scheme3`，不新建 prototype 分支，不更改默认分支，不合并方案3.1。vLLM/XGrammar 的分支说明链接本仓库中的测试，避免复制一个缺少完整词表和跨仓库 fixtures 的测试集合。
+
+## 精确版本与安装选择
+
+| 检查点 | 完整 commit 或固定引用 |
+| --- | --- |
+| prototype 已批准实现 | `695014e937988d3ab8d2e9a345a1b5c03fdb506c` |
+| prototype 完整交付 | `demo-t04-handoff`，解析该 tag 获得包含本说明的提交 |
+| vLLM 配套分支最终提交 | `5ebdc2eb1555c42bac75a60dc99422bf74895608` |
+| vLLM 文法业务独立提交 | `0f784cdf9677056fda3bc131678e1b25a486f15e` |
+| vLLM 历史 CPU 修复独立提交 | `36517e4d5ed5cff09c7f924fefee20bc03794571` |
+| XGrammar 配套分支最终提交 | `155231ea3d2a62f7847c02b0f2fc62552b44eb98` |
+| XGrammar 累计功能提交 | `57eea8be21889bb0c2a3d7d8a408b7e5b7ea6af3` |
+
+配套分支最后的文档提交修正链接与分支名，不改变功能源码。机器清单见 [t04-source-manifest.json](releases/t04-source-manifest.json)，包含原生基点、补丁摘要及 14 份依赖源码的 SHA256。已逐文件核验发布内容与原运行副本一致，原运行副本 HEAD 保持原生基点。vLLM fork 来自 `vllm-project/vllm`，本次新建的 XGrammar fork 来自 `mlc-ai/xgrammar`；两个 fork 均为公开仓库，prototype 继续为私有仓库。
+
+```bash
+git clone --branch demo/scheme3 git@github.com:Catherine-Chu/vllm-mixed-tokenizer-demo.git
+cd vllm-mixed-tokenizer-demo
+git checkout demo-t04-handoff
+```
+
+依赖 fork 用于源码审阅、部署集成与选取提交；下面的来源检查说明区分了直接使用 fork 和精确复现历史验收两种入口。
 
 ## 当前可检查的内容
 
