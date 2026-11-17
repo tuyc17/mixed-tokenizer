@@ -1,5 +1,13 @@
 # 六子任务与提交检查点
 
+## 字符预算修复发布检查点
+
+2026-11-17用户明确要求修复max_chars=5反例后提交并推送。实现与证据commit为 `670da3b0b7056ba3b0a6e4d0b90c7001661e9c3a`，配套XGrammar为 `47bd5ed57a5dc8f646e1dd3c617cf3af7fac9793`；vLLM仍为 `5ebdc2eb1555c42bac75a60dc99422bf74895608`，本轮没有新增修改。prototype使用 `demo/scheme3`，XGrammar使用 `demo/scheme3-grammar`。本节之后的提交仅记录版本绑定，不修改已验证源码。
+
+本次同时纳入前轮空白配置对齐和未证明范围实际编译入口。247项全量单元、最终库原生18项、85例×2profile和45次HTTP均完成；80例业务及诊断样本一致，5例原生CR缺陷独立保留。此前9组字符预算位图差异全部消除，计数子系统证明及测试规格已更新。HTTP中33次完整EOS、12次合法前缀截断；不得把截断写作完整JSON。详细数据与复现见[最新交付](CHAR_BUDGET_HANDOFF.md)及[审阅清单](results/task04-char-budget/review-manifest.json)。
+
+旧字符预算混淆Grammar需重新prepare，tokenizer与共享profile可复用；升级需重建XGrammar并重启。实验模式继续关闭原生跨规则缓存。方案3.1、MTP、910B3及边云实现均不在本轮范围。
+
 每项执行顺序固定为：实现/必要验证 → 交付代码逻辑、差异与证据 → 用户检查 → 检查通过后阶段 commit → 记录完整 hash 和 tag → 下一项。
 
 2026-11-16 用户已确认 T04 性能优化，授权先本地 commit 当前版本，再推送至既有远端默认分支 `demo/scheme3`；vLLM 和 XGrammar 的累计修改分别发布到独立 fork 分支。T04 实现检查点 `demo-t04-optimized` 为 `695014e937988d3ab8d2e9a345a1b5c03fdb506c`，配套交付使用 `demo-t04-handoff`，三个仓库的精确版本见 [T04 交付说明](T04_HANDOFF.md)。prototype 继续使用现有本地和远端分支，不新建或更改默认分支。以下历史小节里的不推送要求只描述当时授权，不再限制本次已获批准的发布。

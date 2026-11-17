@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-17",
+  "prototype_repository": "https://github.com/Catherine-Chu/vllm-mixed-tokenizer-demo",
+  "prototype_branch": "demo/scheme3",
+  "implementation_commit": "670da3b0b7056ba3b0a6e4d0b90c7001661e9c3a",
+  "xgrammar_repository": "https://github.com/Catherine-Chu/xgrammar",
+  "xgrammar_branch": "demo/scheme3-grammar",
+  "xgrammar_commit": "47bd5ed57a5dc8f646e1dd3c617cf3af7fac9793",
+  "vllm_commit": "5ebdc2eb1555c42bac75a60dc99422bf74895608",
+  "vllm_changed_this_release": false,
+  "review_manifest_sha256": "9cfd6434ac72e9a1b146c37cbdac42d11b2949667d9b352a33a3a569568ade45",
+  "note": "Implementation and evidence are fixed in implementation_commit; this release record is a separate documentation-only commit. Remote refs are verified after push."
+}

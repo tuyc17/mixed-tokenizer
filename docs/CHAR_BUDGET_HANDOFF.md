@@ -6,7 +6,7 @@
 
 | 仓库 | 分支 | 本轮配套提交 |
 |---|---|---|
-| prototype | `demo/scheme3` | 本文件所在发布提交；实施检查点在CHECKPOINTS记录 |
+| prototype | `demo/scheme3` | 实现及证据 `670da3b0b7056ba3b0a6e4d0b90c7001661e9c3a`；后续提交仅记录版本绑定 |
 | XGrammar | `demo/scheme3-grammar` | `47bd5ed57a5dc8f646e1dd3c617cf3af7fac9793` |
 | vLLM | `demo/scheme3-structured-output` | `5ebdc2eb1555c42bac75a60dc99422bf74895608`，本轮无新增修改 |
 
