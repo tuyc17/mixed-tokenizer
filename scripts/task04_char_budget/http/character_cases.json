@@ -1,0 +1,104 @@
+[
+  {
+    "id": "CHAR01",
+    "category": "unicode_character_budget",
+    "scenario": "英文修复状态最多五个 Unicode 码点",
+    "native_kind": "lark",
+    "source": "start: summary \"!\"\nsummary[max_chars=5]: /[a-z]*/",
+    "witness": "fixed!",
+    "scheme_kind": "lark",
+    "population": "unproved_native",
+    "native_contract": "普通字节文本路径按 Unicode 码点而非 Token 或 UTF-8 字节计数；该例正好5码点。",
+    "invalid_witness": "fixedx!",
+    "witness_ids": [
+      21343,
+      0
+    ]
+  },
+  {
+    "id": "CHAR02",
+    "category": "unicode_character_budget",
+    "scenario": "中文修复状态最多三个 Unicode 码点",
+    "native_kind": "lark",
+    "source": "start: summary \"!\"\nsummary[max_chars=3]: TEXT\nTEXT: /(.|\\n)*/",
+    "witness": "已修复!",
+    "scheme_kind": "lark",
+    "population": "unproved_native",
+    "native_contract": "中文每字是一个Unicode码点；该例3码点、9个UTF-8字节。",
+    "invalid_witness": "已修复好!",
+    "witness_ids": [
+      96221,
+      103833,
+      0
+    ]
+  },
+  {
+    "id": "CHAR03",
+    "category": "unicode_character_budget",
+    "scenario": "Agent 状态图标最多两个 Unicode 码点",
+    "native_kind": "lark",
+    "source": "start: summary \"!\"\nsummary[max_chars=2]: TEXT\nTEXT: /(.|\\n)*/",
+    "witness": "✅🦋!",
+    "scheme_kind": "lark",
+    "population": "unproved_native",
+    "native_contract": "计数单位是Unicode码点；四字节标量可跨Token但仍算一个；此例不采用显式原子Token终结符。",
+    "invalid_witness": "✅🦋A!",
+    "witness_ids": [
+      169286,
+      9008,
+      99,
+      233,
+      0
+    ]
+  },
+  {
+    "id": "CHAR04",
+    "category": "unicode_character_budget",
+    "scenario": "Agent 本地化标签包含组合重音",
+    "native_kind": "lark",
+    "source": "start: label \"!\"\nlabel[max_chars=2]: TEXT\nTEXT: /(.|\\n)*/",
+    "witness": "x́!",
+    "scheme_kind": "lark",
+    "population": "unproved_native",
+    "native_contract": "x加组合重音是2个Unicode码点（目标tokenizer的NFC不合成为单码点）、一个常见视觉字素；max_chars并非字素计数。",
+    "invalid_witness": "x́y!",
+    "witness_ids": [
+      87,
+      52033,
+      0
+    ]
+  },
+  {
+    "id": "CHAR05",
+    "category": "unicode_character_budget",
+    "scenario": "Agent 标签说明采用 AnyTextFormat 字符预算",
+    "native_kind": "structural_tag",
+    "source": {
+      "type": "structural_tag",
+      "format": {
+        "type": "tag",
+        "begin": "<summary>",
+        "content": {
+          "type": "any_text",
+          "max_chars": 3
+        },
+        "end": "</summary>"
+      }
+    },
+    "witness": "<summary>OK中</summary>",
+    "scheme_kind": "structural_tag",
+    "population": "unproved_native",
+    "native_contract": "max_chars仅限制AnyTextFormat内容，不计外层标签；ASCII与中文混合共3码点。",
+    "invalid_witness": "<summary>OK中文</summary>",
+    "witness_ids": [
+      27,
+      1648,
+      29,
+      3793,
+      95789,
+      510,
+      1648,
+      29
+    ]
+  }
+]

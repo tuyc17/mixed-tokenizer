@@ -1,933 +1,8 @@
-diff --git a/cpp/grammar_compiler.cc b/cpp/grammar_compiler.cc
-index dcd6264..0dd2cc9 100644
---- a/cpp/grammar_compiler.cc
-+++ b/cpp/grammar_compiler.cc
-@@ -18,6 +18,7 @@
- #include <variant>
- #include <vector>
- 
-+#include "byte_compilation_plan.h"
- #include "compiled_grammar_impl.h"
- #include "earley_parser.h"
- #include "fsm.h"
-@@ -35,6 +36,43 @@
- 
- namespace xgrammar {
- 
-+// Opt-in diagnostics contain reference indices and branch choices, never token text.
-+struct ByteStateTrace {
-+  int64_t rule_id = -1;
-+  int64_t state_id = -1;
-+  int64_t possible_token_num = 0;
-+  std::vector<std::pair<int32_t, int32_t>> ranges;
-+  bool fill_reject_initial = false;
-+  bool fill_reject_final = false;
-+  std::vector<int32_t> fast_accepted_indices;
-+  std::vector<int32_t> fallback_indices;
-+  std::vector<int32_t> trie_skip_visits;
-+  std::vector<std::vector<int64_t>> lookahead_probes;
-+};
-+XGRAMMAR_MEMBER_TABLE(
-+    ByteStateTrace,
-+    "rule_id",
-+    &ByteStateTrace::rule_id,
-+    "state_id",
-+    &ByteStateTrace::state_id,
-+    "possible_token_num",
-+    &ByteStateTrace::possible_token_num,
-+    "ranges",
-+    &ByteStateTrace::ranges,
-+    "fill_reject_initial",
-+    &ByteStateTrace::fill_reject_initial,
-+    "fill_reject_final",
-+    &ByteStateTrace::fill_reject_final,
-+    "fast_accepted_indices",
-+    &ByteStateTrace::fast_accepted_indices,
-+    "fallback_indices",
-+    &ByteStateTrace::fallback_indices,
-+    "trie_skip_visits",
-+    &ByteStateTrace::trie_skip_visits,
-+    "lookahead_probes",
-+    &ByteStateTrace::lookahead_probes
-+);
-+
- /************** AdaptiveTokenMaskCache Generator **************/
- 
- /*! \brief The concrete implementation of GrammarMatcherNode. */
-@@ -46,7 +84,9 @@ class GrammarMatcherForTokenMaskCache : public EarleyParser {
-       const std::unordered_map<int32_t, DynamicBitset>&
-           tag_dispatch_rule_id_to_second_slicing_bitset,
-       const TokenizerInfo& tokenizer_info,
--      std::optional<RuleLevelCache>& rule_level_cache
-+      std::optional<RuleLevelCache>& rule_level_cache,
-+      std::shared_ptr<const ByteCompilationPlan> byte_plan = nullptr,
-+      ByteStateTrace* trace = nullptr
-   )
-       : EarleyParser(grammar, init_state),
-         init_rule_id_(init_state.rule_id),
-@@ -54,7 +94,9 @@ class GrammarMatcherForTokenMaskCache : public EarleyParser {
-         tag_dispatch_rule_id_to_second_slicing_bitset_(tag_dispatch_rule_id_to_second_slicing_bitset
-         ),
-         tokenizer_info_(tokenizer_info),
--        rule_level_cache_(rule_level_cache) {}
-+        rule_level_cache_(rule_level_cache),
-+        byte_plan_(std::move(byte_plan)),
-+        trace_(trace) {}
-   /*!
-    * \brief Get the adaptive token mask for the given ParserState.
-    * \param is_root_rule Whether to consider the parent rule. If false, there will be
-@@ -132,6 +174,10 @@ class GrammarMatcherForTokenMaskCache : public EarleyParser {
- 
-   std::optional<RuleLevelCache> rule_level_cache_;
- 
-+  // Present only while rebuilding mixed-byte caches; no inverse map is used.
-+  std::shared_ptr<const ByteCompilationPlan> byte_plan_;
-+  ByteStateTrace* trace_;
-+
-   // Temporary data for GetAdaptiveTokenMask.
-   std::vector<int32_t> tmp_accepted_indices_;
-   std::vector<int32_t> tmp_rejected_indices_;
-@@ -318,6 +364,9 @@ std::pair<bool, bool> GrammarMatcherForTokenMaskCache::IsTokenPassLookaheadAsser
-   if (lookahead_assertion_id == -1) {
-     return {accepted, can_reach_end};
-   }
-+  if (byte_plan_) {
-+    return byte_plan_->Probe(lookahead_assertion_id, token, can_reach_end_stack);
-+  }
-   auto lookahead_state =
-       ParserState(/*rule_id*/ -1, lookahead_assertion_id, 0, ParserState::kNoPrevInputPos, 0);
-   PushStateAndExpand(lookahead_state);
-@@ -504,14 +553,28 @@ bool GrammarMatcherForTokenMaskCache::GetTokenMaskWithFirstCharacterCheck(
-   const auto& subtree_nodes_range = tokenizer_info_.GetTrieSubtreeNodesRange();
-   // the pair (a, b) means [a, b). Intialize the possible intervals.
-   std::vector<std::pair<int32_t, int32_t>> possible_intervals;
--  int possible_token_num =
--      GetPossibleTokenIntervals(sorted_decoded_vocab, first_char_mask, possible_intervals);
-+  int possible_token_num;
-+  if (byte_plan_) {
-+    // Mixed bytes retain reference index order: native lower_bound is invalid.
-+    const auto& plan = byte_plan_->GetIntervals(init_rule_id_, initial_state_.element_id);
-+    possible_token_num = static_cast<int>(plan.possible_token_num);
-+    possible_intervals.assign(plan.ranges.begin(), plan.ranges.end());
-+  } else {
-+    possible_token_num =
-+        GetPossibleTokenIntervals(sorted_decoded_vocab, first_char_mask, possible_intervals);
-+  }
- 
-   // Check if the type of the mask can be rejected.
-   tmp_accepted_indices_.reserve(possible_token_num);
-   bool fill_reject_indices =
-       (sorted_decoded_vocab.size() - possible_token_num) < AdaptiveTokenMask::USE_BITSET_THRESHOLD;
- 
-+  if (trace_) {
-+    trace_->possible_token_num = possible_token_num;
-+    trace_->ranges = possible_intervals;
-+    trace_->fill_reject_initial = fill_reject_indices;
-+  }
-+
-   XGRAMMAR_DCHECK(possible_intervals.size() > 0)
-       << "There should be at least one possible interval for the first character mask.";
- 
-@@ -552,6 +615,7 @@ bool GrammarMatcherForTokenMaskCache::GetTokenMaskWithFirstCharacterCheck(
-       // Check if the current token is in the rejected range. i.e. check if the current token
-       // is on the subtree of the rejected token.
-       if (i < last_rejected_range) {
-+        if (trace_) trace_->trie_skip_visits.push_back(i);
-         if (fill_reject_indices) {
-           tmp_rejected_indices_.push_back(i);
-           fill_reject_indices =
-@@ -586,17 +650,21 @@ bool GrammarMatcherForTokenMaskCache::GetTokenMaskWithFirstCharacterCheck(
-           for (char ch : token) {
-             // If the first character is not the ascii character or can't be accepted by the
-             // first character mask, we need to check them in the parser.
--            if (isascii(ch) == 0 || !speculative_mask[static_cast<uint8_t>(ch)]) {
-+            const bool is_reference_ascii =
-+                byte_plan_ ? byte_plan_->ascii_mask[static_cast<uint8_t>(ch)] : isascii(ch) != 0;
-+            if (!is_reference_ascii || !speculative_mask[static_cast<uint8_t>(ch)]) {
-               all_accepted = false;
-               break;
-             }
-           }
-           if (all_accepted) {
-+            if (trace_) trace_->fast_accepted_indices.push_back(i);
-             tmp_accepted_indices_.push_back(i);
-             continue;
-           }
-         }
-       }
-+      if (trace_) trace_->fallback_indices.push_back(i);
-       // Many tokens may contain the same prefix, so we will avoid unnecessary matching
-       // by finding the longest common prefix with the previous token.
-       bool accepted = true;
-@@ -653,6 +721,8 @@ bool GrammarMatcherForTokenMaskCache::GetTokenMaskWithFirstCharacterCheck(
-       } else if (can_reach_end && prev_matched_size > 0) {
-         auto [lookahead_accepted, lookahead_completed] =
-             IsTokenPassLookaheadAssertion(token, tmp_can_reach_end_stack_);
-+        if (trace_)
-+          trace_->lookahead_probes.push_back({i, lookahead_accepted, lookahead_completed});
-         if ((!is_root_rule) && lookahead_accepted) {
-           if (lookahead_completed || !is_exact_lookahead) {
-             tmp_uncertain_indices_.push_back(i);
-@@ -702,6 +772,7 @@ bool GrammarMatcherForTokenMaskCache::GetTokenMaskWithFirstCharacterCheck(
-     }
-   }
- 
-+  if (trace_) trace_->fill_reject_final = fill_reject_indices;
-   return fill_reject_indices;
- }
- 
-@@ -1046,9 +1117,17 @@ class GrammarCompilerSub {
- 
-   CompiledGrammar CompileGrammar(const std::string& ebnf_str, std::string root_rule_name);
- 
-+  std::string PrepareByteGrammar(const Grammar& grammar, int64_t max_observer_nodes);
-+  CompiledGrammar CompileOptimizedByteGrammar(const Grammar& grammar, const std::string& plan_json);
-+  std::string InspectCompilation(const Grammar& grammar, const std::string& plan_json);
-+
-  private:
-   /*! \brief The main logic. Compile the grammar with multi-threading. */
--  CompiledGrammar MultiThreadCompileGrammar(Grammar grammar);
-+  CompiledGrammar MultiThreadCompileGrammar(
-+      Grammar grammar,
-+      std::shared_ptr<const ByteCompilationPlan> byte_plan = nullptr,
-+      std::vector<ByteStateTrace>* traces = nullptr
-+  );
-   /*! \brief Optimization for TagDispatch.
-    *  \param compiled_grammar_impl the compiled_grammar to be optimized.
-    *  \param tag_dispatch_rule_id_to_second_slicing_bitset Return value. Mapping from the rule_id to
-@@ -1091,9 +1170,15 @@ static void CheckTokenIdsInVocab(const Grammar& grammar, int vocab_size) {
-   }
- }
- 
--CompiledGrammar GrammarCompilerSub::MultiThreadCompileGrammar(Grammar grammar_unoptimized) {
-+CompiledGrammar GrammarCompilerSub::MultiThreadCompileGrammar(
-+    Grammar grammar_unoptimized,
-+    std::shared_ptr<const ByteCompilationPlan> byte_plan,
-+    std::vector<ByteStateTrace>* traces
-+) {
-   auto compiled_grammar_impl = std::make_shared<CompiledGrammar::Impl>();
--  compiled_grammar_impl->grammar = GrammarOptimizer::Apply(grammar_unoptimized);
-+  // Sanitized byte-mode ASTs must never be reoptimized or printed/reparsed.
-+  compiled_grammar_impl->grammar =
-+      byte_plan ? grammar_unoptimized : GrammarOptimizer::Apply(grammar_unoptimized);
-   compiled_grammar_impl->tokenizer_info = tokenizer_info_;
-   CheckTokenIdsInVocab(compiled_grammar_impl->grammar, tokenizer_info_.GetVocabSize());
-   if (tokenizer_info_.GetVocabSize() == 0) {
-@@ -1103,9 +1188,19 @@ CompiledGrammar GrammarCompilerSub::MultiThreadCompileGrammar(Grammar grammar_un
-   TagDispatchOptimization(compiled_grammar_impl, &tag_dispatch_rule_id_to_second_slicing_bitset);
- 
-   // If the compiler is cache-enabled, then we hash the grammars for crossing-grammar caching.
--  if (rule_level_cache_.has_value()) {
-+  if (rule_level_cache_.has_value() && !byte_plan) {
-     GrammarFSMHasher().Apply(&compiled_grammar_impl->grammar);
-   }
-+  const bool use_byte_cache = byte_plan && rule_level_cache_.has_value() && !traces;
-+  std::vector<ByteRuleCacheContext> byte_contexts;
-+  if (use_byte_cache) {
-+    byte_contexts = BuildByteRuleCacheContexts(compiled_grammar_impl->grammar, *byte_plan);
-+  }
-+  // The native basic-mask/lookahead re-adaptation optimization depends on the
-+  // original AST and may change representation. Mixed-byte compilation instead
-+  // reuses an exact FINAL mask; its cold computation always bypasses that path.
-+  std::optional<RuleLevelCache> matcher_rule_cache = byte_plan ? std::nullopt : rule_level_cache_;
-+  std::vector<ParserState> pending_byte_cache;
-   // Step 3. Compute the adaptive token mask cache
-   // The token mask cache is computed for these positions in the grammar:
-   // 1. All character class or character class star (with last_utf8_bytes=0, 1, 2, 3)
-@@ -1123,19 +1218,46 @@ CompiledGrammar GrammarCompilerSub::MultiThreadCompileGrammar(Grammar grammar_un
-   }
- 
-   auto add_adaptive_token_mask = [&](const ParserState& state, bool is_root_rule) {
-+    if (use_byte_cache) {
-+      auto key = MakeByteRuleCacheKey(
-+          byte_contexts[state.rule_id], *byte_plan, state.rule_id, state.element_id, is_root_rule
-+      );
-+      auto hit = rule_level_cache_->GetByteCache(key);
-+      if (hit.has_value()) {
-+        if (max_threads_ > 1) {
-+          std::lock_guard<std::mutex> lock(adaptive_token_mask_cache_mutex.value());
-+          compiled_grammar_impl->adaptive_token_mask_cache[state] = std::move(*hit);
-+        } else {
-+          compiled_grammar_impl->adaptive_token_mask_cache[state] = std::move(*hit);
-+        }
-+        return;
-+      }
-+    }
-+    ByteStateTrace trace;
-+    trace.rule_id = state.rule_id;
-+    trace.state_id = state.element_id;
-     auto grammar_matcher = GrammarMatcherForTokenMaskCache(
-         compiled_grammar_impl->grammar,
-         state,
-         tag_dispatch_rule_id_to_second_slicing_bitset,
-         tokenizer_info_,
--        rule_level_cache_
-+        matcher_rule_cache,
-+        byte_plan,
-+        traces ? &trace : nullptr
-     );
-     auto cur_adaptive_token_mask_cache = grammar_matcher.GetAdaptiveTokenMask(is_root_rule);
-     if (max_threads_ > 1) {
-       std::lock_guard<std::mutex> lock(adaptive_token_mask_cache_mutex.value());
-       compiled_grammar_impl->adaptive_token_mask_cache[state] = cur_adaptive_token_mask_cache;
-+      // Each worker owns its trace while computing. Publish it under the same
-+      // lock as the cache entry: sorting after Join cannot repair a concurrent
-+      // vector::push_back race. Production builds pass traces=nullptr.
-+      if (traces) traces->push_back(std::move(trace));
-+      if (use_byte_cache) pending_byte_cache.push_back(state);
-     } else {
-       compiled_grammar_impl->adaptive_token_mask_cache[state] = cur_adaptive_token_mask_cache;
-+      if (traces) traces->push_back(std::move(trace));
-+      if (use_byte_cache) pending_byte_cache.push_back(state);
-     }
-   };
- 
-@@ -1174,9 +1296,73 @@ CompiledGrammar GrammarCompilerSub::MultiThreadCompileGrammar(Grammar grammar_un
-     thread_pool->Join();
-   }
- 
-+  // A validation/worker failure publishes no new entries. Only complete masks
-+  // survive a successful Join. Rebuild tiny state suffixes here instead of
-+  // retaining one large key or a duplicate mask for every pending task.
-+  for (const auto& state : pending_byte_cache) {
-+    auto key = MakeByteRuleCacheKey(
-+        byte_contexts[state.rule_id],
-+        *byte_plan,
-+        state.rule_id,
-+        state.element_id,
-+        state.rule_id == root_rule_id
-+    );
-+    rule_level_cache_->AddByteCache(
-+        key, compiled_grammar_impl->adaptive_token_mask_cache.at(state)
-+    );
-+  }
-+
-   return CompiledGrammar(compiled_grammar_impl);
- }
- 
-+std::string GrammarCompilerSub::PrepareByteGrammar(
-+    const Grammar& grammar, int64_t max_observer_nodes
-+) {
-+  XGRAMMAR_CHECK(max_threads_ >= 1 && max_threads_ <= 8 && !rule_level_cache_.has_value())
-+      << "mixed byte compilation requires max_threads in [1, 8] and cache_enabled=False";
-+  // Thread count is a resource setting for later per-state cache construction.
-+  // Preparation stays sequential and exports exactly the same immutable plan.
-+  Grammar optimized = GrammarOptimizer::Apply(grammar);
-+  auto plan = BuildByteCompilationPlan(optimized, tokenizer_info_, max_observer_nodes);
-+  picojson::object result;
-+  result["grammar_json"] = picojson::value(optimized.SerializeJSON());
-+  result["plan_json"] = picojson::value(plan.SerializeJSON());
-+  return picojson::value(result).serialize();
-+}
-+
-+CompiledGrammar GrammarCompilerSub::CompileOptimizedByteGrammar(
-+    const Grammar& grammar, const std::string& plan_json
-+) {
-+  XGRAMMAR_CHECK(max_threads_ >= 1 && max_threads_ <= 8)
-+      << "mixed byte compilation requires max_threads in [1, 8]";
-+  auto plan = ByteCompilationPlan::DeserializeJSON(plan_json);
-+  // Complete all derived indexes before workers receive the const shared plan.
-+  // Worker matchers and scratch vectors remain private to each state task.
-+  plan->ValidateAndIndex(grammar, tokenizer_info_);
-+  return MultiThreadCompileGrammar(grammar, std::move(plan));
-+}
-+
-+std::string GrammarCompilerSub::InspectCompilation(
-+    const Grammar& grammar, const std::string& plan_json
-+) {
-+  XGRAMMAR_CHECK(max_threads_ >= 1 && max_threads_ <= 8 && !rule_level_cache_.has_value())
-+      << "compiler diagnostics require max_threads in [1, 8] and cache_enabled=False";
-+  std::shared_ptr<ByteCompilationPlan> plan;
-+  if (!plan_json.empty()) {
-+    plan = ByteCompilationPlan::DeserializeJSON(plan_json);
-+    plan->ValidateAndIndex(grammar, tokenizer_info_);
-+  }
-+  std::vector<ByteStateTrace> traces;
-+  auto compiled = MultiThreadCompileGrammar(grammar, plan, &traces);
-+  std::sort(traces.begin(), traces.end(), [](const auto& lhs, const auto& rhs) {
-+    return std::tie(lhs.rule_id, lhs.state_id) < std::tie(rhs.rule_id, rhs.state_id);
-+  });
-+  picojson::object output;
-+  output["compiled_grammar_json"] = picojson::value(compiled.SerializeJSON());
-+  output["trace"] = AutoSerializeJSONValue(traces);
-+  return picojson::value(output).serialize();
-+}
-+
- CompiledGrammar GrammarCompilerSub::CompileBuiltinJSONGrammar() {
-   return MultiThreadCompileGrammar(Grammar::BuiltinJSONGrammar());
- }
-@@ -1471,7 +1657,27 @@ class GrammarCompiler::Impl {
- 
-   CompiledGrammar CompileGrammar(const std::string& ebnf_str, std::string root_rule_name);
- 
-+  std::string PrepareByteGrammar(const Grammar& grammar, int64_t max_observer_nodes) {
-+    XGRAMMAR_CHECK(!cache_enabled_) << "mixed byte compilation requires cache_enabled=False";
-+    return no_cache_compiler_.PrepareByteGrammar(grammar, max_observer_nodes);
-+  }
-+
-+  CompiledGrammar CompileOptimizedByteGrammar(
-+      const Grammar& grammar, const std::string& plan_json
-+  ) {
-+    return no_cache_compiler_.CompileOptimizedByteGrammar(grammar, plan_json);
-+  }
-+
-+  std::string InspectCompilation(const Grammar& grammar, const std::string& plan_json) {
-+    XGRAMMAR_CHECK(!cache_enabled_) << "compiler diagnostics require cache_enabled=False";
-+    return no_cache_compiler_.InspectCompilation(grammar, plan_json);
-+  }
-+
-   void ClearCache();
-+  std::string GetByteCacheStats() const {
-+    if (rule_level_cache_) return rule_level_cache_->GetByteCacheStats();
-+    return R"({"enabled":false,"lookups":0,"hits":0,"misses":0,"inserts":0,"evictions":0,"entries":0,"rejected_inserts":0,"bytes":0,"key_bytes":0,"limit_bytes":0})";
-+  }
- 
-   int64_t GetCacheSizeBytes() const;
- 
-@@ -1716,8 +1922,28 @@ CompiledGrammar GrammarCompiler::CompileGrammar(
-   return pimpl_->CompileGrammar(ebnf_str, root_rule_name);
- }
- 
-+std::string GrammarCompiler::PrepareByteGrammar(
-+    const Grammar& grammar, int64_t max_observer_nodes
-+) {
-+  return pimpl_->PrepareByteGrammar(grammar, max_observer_nodes);
-+}
-+
-+CompiledGrammar GrammarCompiler::CompileOptimizedByteGrammar(
-+    const Grammar& grammar, const std::string& plan_json
-+) {
-+  return pimpl_->CompileOptimizedByteGrammar(grammar, plan_json);
-+}
-+
-+std::string GrammarCompiler::InspectCompilation(
-+    const Grammar& grammar, const std::string& plan_json
-+) {
-+  return pimpl_->InspectCompilation(grammar, plan_json);
-+}
-+
- void GrammarCompiler::ClearCache() { pimpl_->ClearCache(); }
- 
-+std::string GrammarCompiler::GetByteCacheStats() const { return pimpl_->GetByteCacheStats(); }
-+
- int64_t GrammarCompiler::GetCacheSizeBytes() const { return pimpl_->GetCacheSizeBytes(); }
- 
- int64_t GrammarCompiler::CacheLimitBytes() const { return pimpl_->CacheLimitBytes(); }
-diff --git a/cpp/grammar_functor.cc b/cpp/grammar_functor.cc
-index d014bdc..40a5dfb 100644
---- a/cpp/grammar_functor.cc
-+++ b/cpp/grammar_functor.cc
-@@ -28,6 +28,7 @@
- #include "suffix_automata.h"
- #include "support/container.h"
- #include "support/encoding.h"
-+#include "support/json_serializer.h"
- #include "support/logging.h"
- #include "xgrammar/grammar.h"
- 
-@@ -3684,11 +3685,31 @@ std::optional<uint64_t> GrammarFSMHasherImpl::HashSequence(
- 
- class RuleLevelCache::Impl {
-  public:
--  using NodeKey = std::tuple<
-+  using NativeKey = std::tuple<
-       uint64_t /*The hash value of the FSM*/,
-       int32_t /* The normalized node id*/,
-       int32_t /*The number of states*/,
-       int32_t /* The number of edges*/>;
-+  struct NodeKey {
-+    NativeKey native;
-+    std::shared_ptr<const std::string> context;
-+    std::string state;
-+    bool operator==(const NodeKey& rhs) const {
-+      if (native != rhs.native || static_cast<bool>(context) != static_cast<bool>(rhs.context))
-+        return false;
-+      return !context ||
-+             (state == rhs.state && (context == rhs.context || *context == *rhs.context));
-+    }
-+  };
-+  struct NodeHash {
-+    size_t operator()(const NodeKey& key) const {
-+      return HashCombine(
-+          std::hash<NativeKey>{}(key.native),
-+          key.context ? std::hash<std::string>{}(key.state) : 0,
-+          static_cast<bool>(key.context)
-+      );
-+    }
-+  };
-   using NodeType = std::pair<NodeKey, AdaptiveTokenMask>;
- 
-   explicit Impl(size_t max_cache_memory_size) : max_cache_memory_size_(max_cache_memory_size) {}
-@@ -3717,10 +3738,18 @@ class RuleLevelCache::Impl {
-   );
- 
-   void ClearCache();
-+  std::optional<AdaptiveTokenMask> GetByteCache(const ByteKey& key) {
-+    return Get({{key.context_hash, 0, 0, 0}, key.context, key.state});
-+  }
-+  bool AddByteCache(const ByteKey& key, const AdaptiveTokenMask& value) {
-+    return Add({{key.context_hash, 0, 0, 0}, key.context, key.state}, AdaptiveTokenMask(value));
-+  }
-+  std::string GetByteCacheStats() const;
- 
-   friend size_t MemorySize(const Impl* impl) {
-     int64_t total = 0;
-     for (const auto& shard : impl->shards_) {
-+      std::lock_guard<std::mutex> lock(shard.mutex);
-       total += shard.current_cache_memory_size;
-     }
-     return total;
-@@ -3737,15 +3766,36 @@ class RuleLevelCache::Impl {
-   static constexpr size_t kNumShards = 16;
- 
-   struct Shard {
--    std::mutex mutex;
-+    mutable std::mutex mutex;
-     int64_t current_cache_memory_size = 0;
-     // The cache map: (fsm_hash, node_id, ...) -> index in cache_list
-     List<NodeType> cache_list;
--    std::unordered_map<NodeKey, int> cache;
-+    std::unordered_map<NodeKey, int, NodeHash> cache;
-+    std::unordered_map<const std::string*, size_t> context_references;
-+    int64_t hits = 0, misses = 0, inserts = 0, evictions = 0, rejected_inserts = 0;
-+    int64_t byte_entries = 0, byte_memory = 0, key_memory = 0;
-   };
- 
-   Shard& GetShard(const NodeKey& key) {
--    return shards_[HashCombine(std::get<0>(key), std::get<1>(key)) % kNumShards];
-+    if (!key.context) {
-+      return shards_[HashCombine(std::get<0>(key.native), std::get<1>(key.native)) % kNumShards];
-+    }
-+    return shards_[NodeHash{}(key) % kNumShards];
-+  }
-+
-+  std::optional<AdaptiveTokenMask> Get(const NodeKey& key);
-+  bool Add(const NodeKey& key, AdaptiveTokenMask&& value);
-+  static size_t StateKeySize(const NodeKey& key) {
-+    // The list and hash index each own a small state suffix/shared pointer.
-+    return key.context ? 2 * (sizeof(NodeKey) + key.state.size()) : 0;
-+  }
-+  static size_t ContextSize(const NodeKey& key) {
-+    return sizeof(std::string) + key.context->capacity() + sizeof(void*) + sizeof(size_t);
-+  }
-+  static size_t AddedKeySize(const Shard& shard, const NodeKey& key) {
-+    if (!key.context) return 0;
-+    return StateKeySize(key) +
-+           (shard.context_references.count(key.context.get()) ? 0 : ContextSize(key));
-   }
- 
-   /*! \brief The memory budget of one shard. Eviction is performed per shard. */
-@@ -3791,20 +3841,32 @@ void RuleLevelCache::ClearCache() { pimpl_->ClearCache(); }
- 
- size_t RuleLevelCache::GetMaxSize() const { return pimpl_->GetMaxSize(); }
- 
-+std::optional<AdaptiveTokenMask> RuleLevelCache::GetByteCache(const ByteKey& key) {
-+  return pimpl_->GetByteCache(key);
-+}
-+bool RuleLevelCache::AddByteCache(const ByteKey& key, const AdaptiveTokenMask& value) {
-+  return pimpl_->AddByteCache(key, value);
-+}
-+std::string RuleLevelCache::GetByteCacheStats() const { return pimpl_->GetByteCacheStats(); }
-+
- std::optional<AdaptiveTokenMask> RuleLevelCache::Impl::GetCache(
-     const uint64_t& fsm_hash,
-     int32_t fsm_new_node_id,
-     const int32_t& state_cnt,
-     const int32_t edge_cnt
- ) {
--  // Find in the cache.
--  NodeKey key = std::make_tuple(fsm_hash, fsm_new_node_id, state_cnt, edge_cnt);
-+  return Get({{fsm_hash, fsm_new_node_id, state_cnt, edge_cnt}, nullptr, {}});
-+}
-+
-+std::optional<AdaptiveTokenMask> RuleLevelCache::Impl::Get(const NodeKey& key) {
-   Shard& shard = GetShard(key);
-   std::lock_guard<std::mutex> lock(shard.mutex);
-   auto it = shard.cache.find(key);
-   if (it == shard.cache.end()) {
-+    if (key.context) ++shard.misses;
-     return std::nullopt;
-   }
-+  if (key.context) ++shard.hits;
- 
-   // Move the node to the back of the list.
-   shard.cache_list.MoveBack(it->second);
-@@ -3828,13 +3890,21 @@ bool RuleLevelCache::Impl::AddCache(
-     const int32_t edge_cnt,
-     AdaptiveTokenMask&& token_mask
- ) {
--  // Check if we can add to the cache.
--  NodeKey key = std::make_tuple(fsm_hash, fsm_new_node_id, state_cnt, edge_cnt);
-+  return Add(
-+      {{fsm_hash, fsm_new_node_id, state_cnt, edge_cnt}, nullptr, {}}, std::move(token_mask)
-+  );
-+}
-+
-+bool RuleLevelCache::Impl::Add(const NodeKey& key, AdaptiveTokenMask&& token_mask) {
-   Shard& shard = GetShard(key);
-   const size_t shard_max_size = ShardMaxSize();
-   std::lock_guard<std::mutex> lock(shard.mutex);
--  if (shard_max_size != kUnlimitedSize && MemorySize(token_mask) > shard_max_size) {
--    // The token mask is too large to be cached.
-+  size_t mask_size = MemorySize(token_mask);
-+  // A shared context is charged once per shard that retains it. Persistent
-+  // exact-key bytes are included in the same native LRU budget as mask bytes.
-+  size_t isolated_size = mask_size + StateKeySize(key) + (key.context ? ContextSize(key) : 0);
-+  if (shard_max_size != kUnlimitedSize && isolated_size > shard_max_size) {
-+    if (key.context) ++shard.rejected_inserts;
-     return false;
-   }
-   if (shard.cache.find(key) != shard.cache.end()) {
-@@ -3844,25 +3914,70 @@ bool RuleLevelCache::Impl::AddCache(
- 
-   // Evict old entries if needed.
-   if (shard_max_size != kUnlimitedSize) {
--    size_t new_item_size = MemorySize(token_mask);
--    while ((shard.current_cache_memory_size) > static_cast<int64_t>(shard_max_size - new_item_size)
--    ) {
-+    while (shard.current_cache_memory_size >
-+           static_cast<int64_t>(shard_max_size - mask_size - AddedKeySize(shard, key))) {
-       auto oldest_it = shard.cache_list.begin();
-       if (oldest_it == shard.cache_list.end()) {
-         // This should not happen if the size of the new item is smaller than
-         // the shard budget, but this is a safeguard.
-         break;
-       }
--      shard.current_cache_memory_size -= MemorySize(oldest_it->second);
-+      size_t removed = MemorySize(oldest_it->second);
-+      const auto& old_key = oldest_it->first;
-+      if (old_key.context) {
-+        size_t key_size = StateKeySize(old_key);
-+        auto reference = shard.context_references.find(old_key.context.get());
-+        if (--reference->second == 0) {
-+          key_size += ContextSize(old_key);
-+          shard.context_references.erase(reference);
-+        }
-+        removed += key_size;
-+        shard.key_memory -= key_size;
-+        shard.byte_memory -= removed;
-+        --shard.byte_entries;
-+        ++shard.evictions;
-+      }
-+      shard.current_cache_memory_size -= removed;
-       shard.cache.erase(oldest_it->first);
-+      // List's node pool reuses slots without destroying their values. Release
-+      // the old context/mask now, otherwise eviction would retain large keys
-+      // outside the accounted budget until the slot happened to be reused.
-+      oldest_it->first = NodeKey{};
-+      oldest_it->second = AdaptiveTokenMask{};
-       shard.cache_list.Erase(oldest_it);
-     }
-   }
- 
-   // Add to the cache.
--  auto new_it = shard.cache_list.PushBack(NodeType(key, std::move(token_mask)));
--  shard.current_cache_memory_size += MemorySize(new_it->second);
--  shard.cache[key] = new_it.Index();
-+  size_t key_size = AddedKeySize(shard, key);
-+  // Allocate all index/context bookkeeping before publishing the list node.
-+  // A failure rolls those reservations back; stats are changed only after the
-+  // list, lookup index and context reference count form one complete entry.
-+  NodeType item(key, std::move(token_mask));
-+  auto slot = shard.cache.emplace(key, -1).first;
-+  bool new_context = false;
-+  decltype(shard.context_references)::iterator context_ref;
-+  try {
-+    if (key.context) {
-+      auto inserted = shard.context_references.emplace(key.context.get(), 0);
-+      context_ref = inserted.first;
-+      new_context = inserted.second;
-+    }
-+    auto new_it = shard.cache_list.PushBackNoThrowMove(std::move(item));
-+    slot->second = new_it.Index();
-+  } catch (...) {
-+    if (new_context) shard.context_references.erase(key.context.get());
-+    shard.cache.erase(slot);
-+    throw;
-+  }
-+  shard.current_cache_memory_size += mask_size + key_size;
-+  if (key.context) {
-+    ++context_ref->second;
-+    ++shard.inserts;
-+    ++shard.byte_entries;
-+    shard.key_memory += key_size;
-+    shard.byte_memory += mask_size + key_size;
-+  }
-   return true;
- }
- 
-@@ -3875,9 +3990,47 @@ void RuleLevelCache::Impl::ClearCache() {
-     shard.cache_list.Clear();
-     shard.cache.clear();
-     shard.current_cache_memory_size = 0;
-+    shard.context_references.clear();
-+    shard.hits = shard.misses = shard.inserts = shard.evictions = shard.rejected_inserts = 0;
-+    shard.byte_entries = shard.byte_memory = shard.key_memory = 0;
-   }
- }
- 
-+std::string RuleLevelCache::Impl::GetByteCacheStats() const {
-+  int64_t hits = 0, misses = 0, inserts = 0, evictions = 0, rejected = 0;
-+  int64_t entries = 0, bytes = 0, key_bytes = 0;
-+  for (const auto& shard : shards_) {
-+    std::lock_guard<std::mutex> lock(shard.mutex);
-+    hits += shard.hits;
-+    misses += shard.misses;
-+    inserts += shard.inserts;
-+    evictions += shard.evictions;
-+    rejected += shard.rejected_inserts;
-+    entries += shard.byte_entries;
-+    bytes += shard.byte_memory;
-+    key_bytes += shard.key_memory;
-+  }
-+  picojson::object out;
-+  out["enabled"] = picojson::value(true);
-+  for (const auto& [name, value] : std::vector<std::pair<std::string, int64_t>>{
-+           {"lookups", hits + misses},
-+           {"hits", hits},
-+           {"misses", misses},
-+           {"inserts", inserts},
-+           {"evictions", evictions},
-+           {"rejected_inserts", rejected},
-+           {"entries", entries},
-+           {"bytes", bytes},
-+           {"key_bytes", key_bytes},
-+           {"limit_bytes",
-+            max_cache_memory_size_ == kUnlimitedSize ? -1
-+                                                     : static_cast<int64_t>(max_cache_memory_size_)}
-+       }) {
-+    out[name] = picojson::value(value);
-+  }
-+  return picojson::value(out).serialize();
-+}
-+
- size_t MemorySize(const RuleLevelCache& manager) { return MemorySize(manager.ImplPtr()); }
- 
- /*************************** Forward grammar constructors to their impl ***************************/
-diff --git a/cpp/grammar_functor.h b/cpp/grammar_functor.h
-index e7871ca..435a74f 100644
---- a/cpp/grammar_functor.h
-+++ b/cpp/grammar_functor.h
-@@ -484,6 +484,18 @@ class RuleLevelCache {
-  public:
-   static const size_t kUnlimitedSize = static_cast<size_t>(-1);
- 
-+  // Scheme-3 uses final masks and an exact, byte-only context, rather than the
-+  // native AST hash/base-mask adaptation shortcut. Context storage is shared
-+  // by all states of a rule; hashes choose buckets, never establish equality.
-+  struct ByteKey {
-+    std::shared_ptr<const std::string> context;
-+    uint64_t context_hash;
-+    std::string state;
-+  };
-+  std::optional<AdaptiveTokenMask> GetByteCache(const ByteKey& key);
-+  bool AddByteCache(const ByteKey& key, const AdaptiveTokenMask& token_mask);
-+  std::string GetByteCacheStats() const;
-+
-   std::optional<AdaptiveTokenMask> GetCache(
-       const uint64_t& fsm_hash,
-       int32_t fsm_new_node_id,
-diff --git a/cpp/support/container.h b/cpp/support/container.h
-index 2ca660e..a1301e8 100644
---- a/cpp/support/container.h
-+++ b/cpp/support/container.h
-@@ -5,6 +5,8 @@
-  */
- #ifndef XGRAMMAR_SUPPORT_CONTAINER_H_
- #define XGRAMMAR_SUPPORT_CONTAINER_H_
-+#include <type_traits>
-+#include <utility>
- #include <vector>
- 
- #include "logging.h"
-@@ -112,6 +114,17 @@ class List {
-     return iterator(node, *this);
-   }
- 
-+  // Prepare allocation-owning values before publishing their list/index entry.
-+  // If pool allocation fails the list is unchanged; the remaining move and
-+  // link cannot throw. Used by exact rule-cache keys and their mask payloads.
-+  iterator PushBackNoThrowMove(Value&& value) {
-+    static_assert(std::is_nothrow_move_assignable_v<Value>);
-+    int node = node_pool_.Allocate();
-+    node_pool_[node].value = std::move(value);
-+    LinkBefore(node, 0);
-+    return iterator(node, *this);
-+  }
-+
-   void MoveBack(int node) {
-     XGRAMMAR_DCHECK(0 < node && node < node_pool_.Size());
-     Unlink(node);
-diff --git a/cpp/tvm_ffi/tvm_ffi.cc b/cpp/tvm_ffi/tvm_ffi.cc
-index 3025b72..705e5cc 100644
---- a/cpp/tvm_ffi/tvm_ffi.cc
-+++ b/cpp/tvm_ffi/tvm_ffi.cc
-@@ -586,12 +586,50 @@ TVM_FFI_STATIC_INIT_BLOCK() {
-       .def(
-           "compile_grammar_from_strings",
-           [](GrammarCompilerObj* o, ffi::String ebnf_str, ffi::String root_rule_name) {
--            return ffi::ObjectRef(ffi::make_object<CompiledGrammarObj>(
--                o->value.CompileGrammar(ebnf_str, root_rule_name)
--            ));
-+            return ffi::ObjectRef(
-+                ffi::make_object<CompiledGrammarObj>(
-+                    o->value.CompileGrammar(ebnf_str, root_rule_name)
-+                )
-+            );
-+          }
-+      )
-+      .def(
-+          "prepare_byte_grammar",
-+          [](GrammarCompilerObj* o, O grammar_ref, int64_t max_nodes) {
-+            XGRAMMAR_FFI_TRY_BEGIN();
-+            return ffi::String(
-+                o->value.PrepareByteGrammar(grammar_ref.as<GrammarObj>()->value, max_nodes)
-+            );
-+            XGRAMMAR_FFI_TRY_END();
-+          }
-+      )
-+      .def(
-+          "compile_optimized_byte_grammar",
-+          [](GrammarCompilerObj* o, O grammar_ref, ffi::String plan_json) {
-+            XGRAMMAR_FFI_TRY_BEGIN();
-+            return ffi::ObjectRef(
-+                ffi::make_object<CompiledGrammarObj>(o->value.CompileOptimizedByteGrammar(
-+                    grammar_ref.as<GrammarObj>()->value, plan_json
-+                ))
-+            );
-+            XGRAMMAR_FFI_TRY_END();
-+          }
-+      )
-+      .def(
-+          "inspect_compilation",
-+          [](GrammarCompilerObj* o, O grammar_ref, ffi::String plan_json) {
-+            XGRAMMAR_FFI_TRY_BEGIN();
-+            return ffi::String(
-+                o->value.InspectCompilation(grammar_ref.as<GrammarObj>()->value, plan_json)
-+            );
-+            XGRAMMAR_FFI_TRY_END();
-           }
-       )
-       .def("clear_cache", [](GrammarCompilerObj* o) { o->value.ClearCache(); })
-+      .def(
-+          "get_byte_cache_stats",
-+          [](GrammarCompilerObj* o) { return ffi::String(o->value.GetByteCacheStats()); }
-+      )
-       .def(
-           "get_cache_size_bytes",
-           [](const GrammarCompilerObj* o) { return o->value.GetCacheSizeBytes(); }
-diff --git a/include/xgrammar/compiler.h b/include/xgrammar/compiler.h
-index 2609e4b..9466d48 100644
---- a/include/xgrammar/compiler.h
-+++ b/include/xgrammar/compiler.h
-@@ -108,9 +108,28 @@ class GrammarCompiler {
-   /*! \brief Get the compiled grammar for a regex. */
-   CompiledGrammar CompileRegex(const std::string& regex);
- 
-+  /*! \brief Trusted scheme-3 export: optimized Grammar and native observations.
-+   * No token mask/cache is transported. Requires cache disabled and max_threads in [1, 8].
-+   * Export stays sequential; max_threads controls only later per-state cache construction.
-+   */
-+  std::string PrepareByteGrammar(const Grammar& grammar, int64_t max_observer_nodes = 2000000);
-+
-+  /*! \brief Rebuild caches directly from a validated byte-translated optimized Grammar.
-+   * The plan has reference indices/intervals and mapped helper observers, no inverse map.
-+   * Requires max_threads in [1, 8]. When cache is enabled, exact final state masks
-+   * are reused through RuleLevelCache; ordinary compile APIs are unchanged.
-+   */
-+  CompiledGrammar CompileOptimizedByteGrammar(const Grammar& grammar, const std::string& plan_json);
-+
-+  /*! \brief Test-only actual compilation and index-only trace; empty plan selects native mode. */
-+  std::string InspectCompilation(const Grammar& grammar, const std::string& plan_json = "");
-+
-   /*! \brief Clear the internal cache of compiled grammars. */
-   void ClearCache();
- 
-+  /*! \brief Scheme-3 exact rule-cache counters and accounted memory, as JSON. */
-+  std::string GetByteCacheStats() const;
-+
-   /*! \brief Return the approximate memory usage of the compiler in bytes. */
-   int64_t GetCacheSizeBytes() const;
- 
-diff --git a/python/xgrammar/compiler.py b/python/xgrammar/compiler.py
-index b696f33..5d9fcbc 100644
---- a/python/xgrammar/compiler.py
-+++ b/python/xgrammar/compiler.py
-@@ -371,10 +371,68 @@ class GrammarCompiler(XGRObject):
-         else:
-             raise ValueError("Invalid grammar type. Please pass a string or a Grammar object.")
- 
-+    def prepare_byte_grammar(self, grammar: Grammar, *, max_observer_nodes: int = 2000000) -> str:
-+        """Export optimized Grammar and native scheme-3 compilation sidecars as JSON.
-+
-+        This trusted preprocessing creates no final mask cache. The caller translates
-+        byte fields and binds the result to an immutable model/profile. Cache must be
-+        disabled, and max_threads must be in [1, 8]. Preparation itself stays
-+        sequential; the thread setting does not change its serialized output.
-+        """
-+        if not isinstance(grammar, Grammar):
-+            raise TypeError("prepare_byte_grammar requires a Grammar object")
-+        if type(max_observer_nodes) is not int or not 1 <= max_observer_nodes <= 10000000:
-+            raise ValueError("max_observer_nodes must be in [1, 10000000]")
-+        return str(self._handle.prepare_byte_grammar(grammar._handle, max_observer_nodes))
-+
-+    def compile_optimized_byte_grammar(self, grammar: Grammar, plan_json: str) -> CompiledGrammar:
-+        """Build native caches without reoptimizing a translated, sanitized Grammar.
-+
-+        Sidecars supply reference intervals, the permuted ASCII predicate and finite
-+        native lookahead observations; they are not precomputed final token masks.
-+        With max_threads in [1, 8], state tasks may run in
-+        parallel over the same immutable inputs. The returned cache is complete;
-+        worker exceptions are propagated before a result can be returned.
-+        cache_enabled=True reuses exact final state masks across compatible
-+        rules, after validating each new plan. Native AST/base-mask lookahead
-+        adaptation is deliberately bypassed for this byte-only entry.
-+        """
-+        if not isinstance(grammar, Grammar) or not isinstance(plan_json, str):
-+            raise TypeError("expected a Grammar and byte-plan JSON string")
-+        return CompiledGrammar._create_from_handle(
-+            self._handle.compile_optimized_byte_grammar(grammar._handle, plan_json)
-+        )
-+
-+    def inspect_compilation(self, grammar: Grammar, plan_json: Optional[str] = None) -> str:
-+        """Test-only actual compilation and index/branch trace, without token text.
-+
-+        None selects native optimization and cache construction. A plan selects the
-+        optimized byte entry. Production compile calls collect no diagnostic trace.
-+        This diagnostic entry requires cache disabled and max_threads in [1, 8].
-+        Traces are published safely and sorted by rule/state after all workers join,
-+        so thread completion order is not part of the comparison contract.
-+        """
-+        if not isinstance(grammar, Grammar) or (
-+            plan_json is not None and not isinstance(plan_json, str)
-+        ):
-+            raise TypeError("expected a Grammar and optional byte-plan JSON string")
-+        if plan_json is not None and not plan_json.strip():
-+            raise ValueError("an explicit byte plan must not be empty")
-+        return str(self._handle.inspect_compilation(grammar._handle, plan_json or ""))
-+
-     def clear_cache(self) -> None:
-         """Clear all cached compiled grammars."""
-         self._handle.clear_cache()
- 
-+    def get_byte_cache_stats(self) -> str:
-+        """Return actual scheme-3 cache counters and accounted memory as JSON.
-+
-+        This opt-in diagnostic is not needed on production cache hits. clear_cache
-+        resets both entries and counters. Memory includes persistent key bytes;
-+        temporary compiler/key-building allocations are outside the LRU budget.
-+        """
-+        return str(self._handle.get_byte_cache_stats())
-+
-     def get_cache_size_bytes(self) -> int:
-         """The approximate memory usage of the cache in bytes."""
-         return self._handle.get_cache_size_bytes()
 diff --git a/cpp/byte_compilation_plan.cc b/cpp/byte_compilation_plan.cc
 new file mode 100644
-index 0000000..132a48c
 --- /dev/null
 +++ b/cpp/byte_compilation_plan.cc
-@@ -0,0 +1,467 @@
+@@ -0,0 +1,537 @@
 +/*!
 + * Copyright (c) 2026 by Contributors
 + * \file byte_compilation_plan.cc
@@ -1055,11 +130,15 @@ index 0000000..132a48c
 +}
 +}  // namespace
 +
-+void ValidateOptimizedByteGrammar(const Grammar& grammar) {
++void ValidateOptimizedByteGrammar(const Grammar& grammar, bool experimental_unproven) {
 +  Require(!grammar.IsNull(), "missing grammar");
 +  if (auto error = grammar->Validate()) throw std::invalid_argument(*error);
 +  Require(grammar->optimized, "an already optimized grammar is required");
 +  for (int32_t rule_id = 0; rule_id < grammar->NumRules(); ++rule_id) {
++    // These exclusions delimit the proved serving subset, not the native
++    // grammar representation. Diagnostic compilation retains all metadata and
++    // exercises the actual compiler so unsupported behavior remains observable.
++    if (experimental_unproven) continue;
 +    const auto& rule = grammar->GetRule(rule_id);
 +    Require(
 +        grammar->GetSuffixStopInfo(rule_id) == nullptr, "suffix/capture metadata is unsupported"
@@ -1080,12 +159,12 @@ index 0000000..132a48c
 +    for (int32_t state = 0; state < fsm.NumStates(); ++state) {
 +      for (const auto& edge : fsm.GetEdges(state)) {
 +        Require(
-+            !edge.IsToken() && !edge.IsExcludeToken(),
++            experimental_unproven || (!edge.IsToken() && !edge.IsExcludeToken()),
 +            "explicit Token/ExcludeToken edges are unsupported"
 +        );
 +        Require(
 +            edge.IsCharRange() || edge.IsEpsilon() || edge.IsRuleRef() || edge.IsRepeatRef() ||
-+                edge.IsEOS(),
++                edge.IsEOS() || edge.IsToken() || edge.IsExcludeToken(),
 +            "unknown FSM edge type"
 +        );
 +        Require(
@@ -1100,9 +179,12 @@ index 0000000..132a48c
 +}
 +
 +ByteCompilationPlan BuildByteCompilationPlan(
-+    const Grammar& grammar, const TokenizerInfo& tokenizer, int64_t max_observer_nodes
++    const Grammar& grammar,
++    const TokenizerInfo& tokenizer,
++    int64_t max_observer_nodes,
++    bool experimental_unproven
 +) {
-+  ValidateOptimizedByteGrammar(grammar);
++  ValidateOptimizedByteGrammar(grammar, experimental_unproven);
 +  Require(
 +      max_observer_nodes > 0 && max_observer_nodes <= kMaxObserverNodes,
 +      "observer node budget must be in [1, 10000000]"
@@ -1114,6 +196,13 @@ index 0000000..132a48c
 +  const auto& trie = tokenizer.GetTrieSubtreeNodesRange();
 +  plan.trie_subtree_nodes_range.assign(trie.begin(), trie.end());
 +  for (int64_t i = 0; i < 128; ++i) plan.ascii_bytes.push_back(i);
++  for (int32_t rule_id = 0; rule_id < grammar->NumRules(); ++rule_id) {
++    if (grammar->GetRule(rule_id).max_chars < 0) continue;
++    for (int64_t byte = 0; byte < 256; ++byte) {
++      if ((byte & 0xC0) != 0x80) plan.utf8_start_bytes.push_back(byte);
++    }
++    break;
++  }
 +  for (const auto& [rule, state] : ScanableStates(grammar)) {
 +    std::bitset<256> first_chars;
 +    const auto& fsm = grammar->per_rule_fsms[rule]->GetFsm().GetFsm();
@@ -1140,12 +229,14 @@ index 0000000..132a48c
 +      );
 +    }
 +  }
-+  plan.ValidateAndIndex(grammar, tokenizer);
++  plan.ValidateAndIndex(grammar, tokenizer, experimental_unproven);
 +  return plan;
 +}
 +
-+void ByteCompilationPlan::ValidateAndIndex(const Grammar& grammar, const TokenizerInfo& tokenizer) {
-+  ValidateOptimizedByteGrammar(grammar);
++void ByteCompilationPlan::ValidateAndIndex(
++    const Grammar& grammar, const TokenizerInfo& tokenizer, bool experimental_unproven
++) {
++  ValidateOptimizedByteGrammar(grammar, experimental_unproven);
 +  Require(format == "xgrammar-mixed-byte-plan-v1", "unsupported plan ABI");
 +  Require(vocab_size == tokenizer.GetVocabSize(), "vocabulary width mismatch");
 +  const auto& vocab = tokenizer.GetSortedDecodedVocab();
@@ -1165,6 +256,32 @@ index 0000000..132a48c
 +  for (int64_t byte : ascii_bytes) {
 +    Require(byte >= 0 && byte <= 255 && !ascii_mask[byte], "invalid or duplicate ASCII byte");
 +    ascii_mask.set(byte);
++  }
++  bool has_character_budget = false;
++  for (int32_t rule_id = 0; rule_id < grammar->NumRules(); ++rule_id) {
++    has_character_budget |= grammar->GetRule(rule_id).max_chars >= 0;
++  }
++  // A legacy mixed budget artifact is known to count the wrong alphabet. Do
++  // not silently treat a missing predicate as the native UTF-8 predicate.
++  Require(
++      !has_character_budget || !utf8_start_bytes.empty(),
++      "character budget requires utf8_start_bytes; rebuild the mixed artifact"
++  );
++  utf8_start_mask.reset();
++  if (!utf8_start_bytes.empty()) {
++    Require(utf8_start_bytes.size() == 192, "mapped UTF-8 start predicate must have 192 bytes");
++    utf8_start_mask.emplace();
++    for (int64_t byte : utf8_start_bytes) {
++      Require(
++          byte >= 0 && byte <= 255 && !(*utf8_start_mask)[byte],
++          "invalid or duplicate UTF-8 start byte"
++      );
++      utf8_start_mask->set(byte);
++    }
++    Require(
++        std::equal(ascii_bytes.begin(), ascii_bytes.end(), utf8_start_bytes.begin()),
++        "UTF-8 start predicate prefix must match the mapped ASCII bytes"
++    );
 +  }
 +  auto expected_states = ScanableStates(grammar);
 +  Require(intervals.size() == expected_states.size(), "interval state coverage mismatch");
@@ -1186,7 +303,21 @@ index 0000000..132a48c
 +        interval_index.emplace(StateKey(interval.rule_id, interval.state_id), index).second,
 +        "duplicate interval state"
 +    );
-+    Require(!interval.ranges.empty(), "missing byte candidate intervals");
++    if (interval.ranges.empty()) {
++      // Token-only scan states legitimately have no byte candidate interval.
++      // Do not synthesize an interval or erase the explicit Token/ExcludeToken
++      // edge. A state containing any byte edge still needs its native plan.
++      const auto edges = grammar->per_rule_fsms[interval.rule_id]->GetFsm().GetFsm().GetEdges(
++          interval.state_id
++      );
++      const bool no_byte_edges = std::none_of(edges.begin(), edges.end(), [](const auto& edge) {
++        return edge.IsCharRange();
++      });
++      Require(
++          experimental_unproven && interval.possible_token_num == 0 && no_byte_edges,
++          "missing byte candidate intervals"
++      );
++    }
 +    int64_t count = 0;
 +    int64_t previous_end = 0;
 +    for (const auto& range : interval.ranges) {
@@ -1384,12 +515,26 @@ index 0000000..132a48c
 +  return {context.bytes, context.hash, std::move(state)};
 +}
 +
-+std::string ByteCompilationPlan::SerializeJSON() const { return AutoSerializeJSON(*this); }
++std::string ByteCompilationPlan::SerializeJSON() const {
++  auto value = AutoSerializeJSONValue(*this);
++  // Keep unbudgeted plans byte-compatible with their previous representation.
++  if (utf8_start_bytes.empty()) value.get<picojson::object>().erase("utf8_start_bytes");
++  return value.serialize();
++}
 +
 +std::shared_ptr<ByteCompilationPlan> ByteCompilationPlan::DeserializeJSON(const std::string& json) {
 +  Require(json.size() <= kMaxPlanBytes, "serialized plan exceeds 64 MiB");
++  picojson::value value;
++  if (auto error = ParseJSON(value, json); !error.empty()) {
++    throw InvalidJSONError("Failed to parse mixed byte plan: " + error);
++  }
++  Require(value.is<picojson::object>(), "serialized plan must be an object");
++  auto& object = value.get<picojson::object>();
++  if (!object.count("utf8_start_bytes")) {
++    object["utf8_start_bytes"] = picojson::value(picojson::array{});
++  }
 +  auto result = std::make_shared<ByteCompilationPlan>();
-+  if (auto error = AutoDeserializeJSON(result.get(), json, false, "ByteCompilationPlan")) {
++  if (auto error = AutoDeserializeJSONValue(result.get(), value, "ByteCompilationPlan")) {
 +    std::visit([](const auto& value) { throw value; }, *error);
 +  }
 +  return result;
@@ -1397,10 +542,9 @@ index 0000000..132a48c
 +}  // namespace xgrammar
 diff --git a/cpp/byte_compilation_plan.h b/cpp/byte_compilation_plan.h
 new file mode 100644
-index 0000000..cde8c9f
 --- /dev/null
 +++ b/cpp/byte_compilation_plan.h
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,147 @@
 +/*!
 + * Copyright (c) 2026 by Contributors
 + * \file byte_compilation_plan.h
@@ -1412,6 +556,7 @@ index 0000000..cde8c9f
 +#include <bitset>
 +#include <cstdint>
 +#include <memory>
++#include <optional>
 +#include <string>
 +#include <unordered_map>
 +#include <utility>
@@ -1449,15 +594,21 @@ index 0000000..cde8c9f
 +  std::vector<int64_t> sorted_token_ids;
 +  std::vector<int64_t> trie_subtree_nodes_range;
 +  std::vector<int64_t> ascii_bytes;
++  // Optional for legacy plans without character budgets. These are the images
++  // of the 192 native non-continuation bytes, not an inverse byte permutation.
++  std::vector<int64_t> utf8_start_bytes;
 +  std::vector<ByteIntervalPlan> intervals;
 +  std::vector<ByteLookaheadObserver> observers;
 +
 +  // Derived lookup data are deliberately not part of the transport representation.
 +  std::bitset<256> ascii_mask;
++  std::optional<std::bitset<256>> utf8_start_mask;
 +  std::unordered_map<uint64_t, size_t> interval_index;
 +  std::unordered_map<int64_t, size_t> observer_index;
 +
-+  void ValidateAndIndex(const Grammar& grammar, const TokenizerInfo& tokenizer);
++  void ValidateAndIndex(
++      const Grammar& grammar, const TokenizerInfo& tokenizer, bool experimental_unproven = false
++  );
 +  const ByteIntervalPlan& GetIntervals(int32_t rule_id, int32_t state_id) const;
 +  std::pair<bool, bool> Probe(
 +      int32_t lookahead_id, const std::string& token, const std::vector<bool>& end_positions
@@ -1466,10 +617,14 @@ index 0000000..cde8c9f
 +  static std::shared_ptr<ByteCompilationPlan> DeserializeJSON(const std::string& json);
 +};
 +
-+// Both stages reject unsupported semantic features before an optimized AST is sanitized.
-+void ValidateOptimizedByteGrammar(const Grammar& grammar);
++// The explicit diagnostic mode skips only proven-scope gates. Structural safety
++// and plan/tokenizer consistency remain mandatory; no semantic metadata is removed.
++void ValidateOptimizedByteGrammar(const Grammar& grammar, bool experimental_unproven = false);
 +ByteCompilationPlan BuildByteCompilationPlan(
-+    const Grammar& grammar, const TokenizerInfo& tokenizer, int64_t max_observer_nodes
++    const Grammar& grammar,
++    const TokenizerInfo& tokenizer,
++    int64_t max_observer_nodes,
++    bool experimental_unproven = false
 +);
 +
 +// Build each dependency-closed rule context once. Global rule/state numbers,
@@ -1527,6 +682,8 @@ index 0000000..cde8c9f
 +    &ByteCompilationPlan::trie_subtree_nodes_range,
 +    "ascii_bytes",
 +    &ByteCompilationPlan::ascii_bytes,
++    "utf8_start_bytes",
++    &ByteCompilationPlan::utf8_start_bytes,
 +    "intervals",
 +    &ByteCompilationPlan::intervals,
 +    "observers",
@@ -1535,3 +692,1245 @@ index 0000000..cde8c9f
 +
 +}  // namespace xgrammar
 +#endif  // XGRAMMAR_BYTE_COMPILATION_PLAN_H_
+diff --git a/cpp/compiled_grammar.cc b/cpp/compiled_grammar.cc
+--- a/cpp/compiled_grammar.cc
++++ b/cpp/compiled_grammar.cc
+@@ -169,11 +169,37 @@
+ 
+ /************** CompiledGrammar::Impl **************/
+ 
++CharacterBudgetInfo::CharacterBudgetInfo(
++    const TokenizerInfo& tokenizer_info, const std::vector<int64_t>& start_bytes
++) : utf8_start_bytes(start_bytes) {
++  if (start_bytes.size() != 192) {
++    throw std::invalid_argument("mapped UTF-8 start predicate must have 192 bytes");
++  }
++  for (int64_t byte : start_bytes) {
++    if (byte < 0 || byte > 255 || utf8_start_mask[byte]) {
++      throw std::invalid_argument("invalid or duplicate UTF-8 start byte");
++    }
++    utf8_start_mask.set(byte);
++  }
++  const auto& vocab = tokenizer_info.GetSortedDecodedVocab();
++  token_char_counts.reserve(vocab.size());
++  for (const auto& entry : vocab) {
++    int32_t count = 0;
++    for (uint8_t byte : entry.second) count += utf8_start_mask[byte];
++    token_char_counts.push_back(count);
++    max_token_chars = std::max(max_token_chars, count);
++  }
++}
++
+ picojson::value SerializeJSONValue(const CompiledGrammar::Impl& impl) {
+   auto result = picojson::object{};
+   result["grammar"] = AutoSerializeJSONValue(impl.grammar);
+   result["tokenizer_metadata"] = impl.tokenizer_info->DumpMetadataValue();
+   result["adaptive_token_mask_cache"] = AutoSerializeJSONValue(impl.adaptive_token_mask_cache);
++  if (impl.character_budget_info) {
++    result["utf8_start_bytes"] =
++        AutoSerializeJSONValue(impl.character_budget_info->utf8_start_bytes);
++  }
+   return picojson::value(result);
+ }
+ 
+@@ -206,6 +232,21 @@
+     );
+   }
+   impl->tokenizer_info = tokenizer_info;
++  // Native/legacy compiled grammars omit this optional field and retain their
++  // original UTF-8 semantics. Mixed-budget imports carry it explicitly; their
++  // counts are rebuilt in the supplied vocabulary's sorted-index order.
++  if (auto found = object.find("utf8_start_bytes"); found != object.end()) {
++    std::vector<int64_t> start_bytes;
++    if (auto error = AutoDeserializeJSONValue(&start_bytes, found->second, type_name)) {
++      return error;
++    }
++    try {
++      impl->character_budget_info =
++          std::make_shared<const CharacterBudgetInfo>(tokenizer_info, start_bytes);
++    } catch (const std::invalid_argument& error) {
++      return ConstructDeserializeError(error.what(), type_name);
++    }
++  }
+   if (object.find("adaptive_token_mask_cache") == object.end()) {
+     return ConstructDeserializeError("Expect a 'adaptive_token_mask_cache' field", type_name);
+   }
+@@ -242,7 +283,13 @@
+ /************** CompiledGrammar **************/
+ 
+ std::size_t MemorySize(const CompiledGrammar::Impl& impl) {
+-  return MemorySize(impl.grammar) + MemorySize(impl.adaptive_token_mask_cache);
++  auto bytes = MemorySize(impl.grammar) + MemorySize(impl.adaptive_token_mask_cache);
++  if (impl.character_budget_info) {
++    bytes += sizeof(CharacterBudgetInfo) +
++             impl.character_budget_info->utf8_start_bytes.capacity() * sizeof(int64_t) +
++             impl.character_budget_info->token_char_counts.capacity() * sizeof(int32_t);
++  }
++  return bytes;
+ }
+ 
+ std::size_t CompiledGrammar::MemorySizeBytes() const { return MemorySize(*pimpl_); }
+diff --git a/cpp/compiled_grammar_impl.h b/cpp/compiled_grammar_impl.h
+--- a/cpp/compiled_grammar_impl.h
++++ b/cpp/compiled_grammar_impl.h
+@@ -24,6 +24,23 @@
+ namespace xgrammar {
+ 
+ /******************* CompiledGrammar Datastructures *******************/
++
++/*!
++ * \brief Character-count view over one fixed TokenizerInfo and byte alphabet.
++ *
++ * Only mixed grammars with max_chars need this view. The vocabulary itself is
++ * shared unchanged; the derived counts replace the native UTF-8 counts only
++ * for this compiled grammar. Published through shared_ptr<const ...> so worker
++ * threads, matchers and profiles cannot mutate each other's character semantics.
++ */
++struct CharacterBudgetInfo {
++  std::vector<int64_t> utf8_start_bytes;
++  std::bitset<256> utf8_start_mask;
++  std::vector<int32_t> token_char_counts;
++  int32_t max_token_chars = 0;
++
++  CharacterBudgetInfo(const TokenizerInfo& tokenizer_info, const std::vector<int64_t>& start_bytes);
++};
+ 
+ /*!
+  * \brief Preprocessed information, for a given specific ParserState, divides the token set
+@@ -112,6 +129,10 @@
+   /*! \brief The tokenizer information. */
+   TokenizerInfo tokenizer_info{NullObj{}};
+ 
++  // Not serialized as derived arrays: transport the predicate and rebuild
++  // against the TokenizerInfo supplied to DeserializeJSON instead.
++  std::shared_ptr<const CharacterBudgetInfo> character_budget_info;
++
+   /*! \brief Default constructor. */
+   Impl() = default;
+ 
+diff --git a/cpp/earley_parser.cc b/cpp/earley_parser.cc
+--- a/cpp/earley_parser.cc
++++ b/cpp/earley_parser.cc
+@@ -454,8 +454,13 @@
+   );
+ }
+ 
+-EarleyParser::EarleyParser(const Grammar& grammar, std::optional<ParserState> initial_state)
++EarleyParser::EarleyParser(
++    const Grammar& grammar,
++    std::optional<ParserState> initial_state,
++    std::optional<std::bitset<256>> utf8_start_mask
++)
+     : grammar_(grammar),
++      utf8_start_mask_(std::move(utf8_start_mask)),
+       fsm_state_flags_cache_(grammar->NumRules()),
+       rule_is_nullable_(grammar->NumRules(), 0) {
+   if (!grammar->optimized) {
+diff --git a/cpp/earley_parser.h b/cpp/earley_parser.h
+--- a/cpp/earley_parser.h
++++ b/cpp/earley_parser.h
+@@ -7,6 +7,7 @@
+ #ifndef XGRAMMAR_EARLEY_PARSER_H_
+ #define XGRAMMAR_EARLEY_PARSER_H_
+ #include <algorithm>
++#include <bitset>
+ #include <cstdint>
+ #include <limits>
+ #include <optional>
+@@ -326,6 +327,10 @@
+   /*! \brief The grammar to be parsed. */
+   Grammar grammar_;
+ 
++  // Immutable after construction. A mixed compiled grammar supplies the
++  // transported Unicode-start predicate; ordinary native parsers use nullopt.
++  const std::optional<std::bitset<256>> utf8_start_mask_;
++
+   /*! \brief In this round of advancing, check if the stop token can be accepted. */
+   bool tmp_accept_stop_token_ = false;
+ 
+@@ -451,7 +456,9 @@
+     return state.char_budget_deadline >= 0 && GetCurrentCharIndex() >= state.char_budget_deadline;
+   }
+ 
+-  static bool StartsUTF8Codepoint(uint8_t byte) { return (byte & 0xC0) != 0x80; }
++  bool StartsUTF8Codepoint(uint8_t byte) const {
++    return utf8_start_mask_ ? (*utf8_start_mask_)[byte] : (byte & 0xC0) != 0x80;
++  }
+ 
+   /*! \brief Whether any rule of the grammar has a capture or stop_capture name. Fixed at
+    * construction. When false, the capture machinery is fully disabled and has no overhead. */
+@@ -672,7 +679,9 @@
+    * from the root rule of the grammar.
+    */
+   explicit EarleyParser(
+-      const Grammar& grammar, std::optional<ParserState> initial_state = std::nullopt
++      const Grammar& grammar,
++      std::optional<ParserState> initial_state = std::nullopt,
++      std::optional<std::bitset<256>> utf8_start_mask = std::nullopt
+   );
+ 
+   /*!
+diff --git a/cpp/grammar_compiler.cc b/cpp/grammar_compiler.cc
+--- a/cpp/grammar_compiler.cc
++++ b/cpp/grammar_compiler.cc
+@@ -18,6 +18,7 @@
+ #include <variant>
+ #include <vector>
+ 
++#include "byte_compilation_plan.h"
+ #include "compiled_grammar_impl.h"
+ #include "earley_parser.h"
+ #include "fsm.h"
+@@ -35,6 +36,43 @@
+ 
+ namespace xgrammar {
+ 
++// Opt-in diagnostics contain reference indices and branch choices, never token text.
++struct ByteStateTrace {
++  int64_t rule_id = -1;
++  int64_t state_id = -1;
++  int64_t possible_token_num = 0;
++  std::vector<std::pair<int32_t, int32_t>> ranges;
++  bool fill_reject_initial = false;
++  bool fill_reject_final = false;
++  std::vector<int32_t> fast_accepted_indices;
++  std::vector<int32_t> fallback_indices;
++  std::vector<int32_t> trie_skip_visits;
++  std::vector<std::vector<int64_t>> lookahead_probes;
++};
++XGRAMMAR_MEMBER_TABLE(
++    ByteStateTrace,
++    "rule_id",
++    &ByteStateTrace::rule_id,
++    "state_id",
++    &ByteStateTrace::state_id,
++    "possible_token_num",
++    &ByteStateTrace::possible_token_num,
++    "ranges",
++    &ByteStateTrace::ranges,
++    "fill_reject_initial",
++    &ByteStateTrace::fill_reject_initial,
++    "fill_reject_final",
++    &ByteStateTrace::fill_reject_final,
++    "fast_accepted_indices",
++    &ByteStateTrace::fast_accepted_indices,
++    "fallback_indices",
++    &ByteStateTrace::fallback_indices,
++    "trie_skip_visits",
++    &ByteStateTrace::trie_skip_visits,
++    "lookahead_probes",
++    &ByteStateTrace::lookahead_probes
++);
++
+ /************** AdaptiveTokenMaskCache Generator **************/
+ 
+ /*! \brief The concrete implementation of GrammarMatcherNode. */
+@@ -46,15 +84,19 @@
+       const std::unordered_map<int32_t, DynamicBitset>&
+           tag_dispatch_rule_id_to_second_slicing_bitset,
+       const TokenizerInfo& tokenizer_info,
+-      std::optional<RuleLevelCache>& rule_level_cache
++      std::optional<RuleLevelCache>& rule_level_cache,
++      std::shared_ptr<const ByteCompilationPlan> byte_plan = nullptr,
++      ByteStateTrace* trace = nullptr
+   )
+-      : EarleyParser(grammar, init_state),
++      : EarleyParser(grammar, init_state, byte_plan ? byte_plan->utf8_start_mask : std::nullopt),
+         init_rule_id_(init_state.rule_id),
+         initial_state_(init_state),
+         tag_dispatch_rule_id_to_second_slicing_bitset_(tag_dispatch_rule_id_to_second_slicing_bitset
+         ),
+         tokenizer_info_(tokenizer_info),
+-        rule_level_cache_(rule_level_cache) {}
++        rule_level_cache_(rule_level_cache),
++        byte_plan_(std::move(byte_plan)),
++        trace_(trace) {}
+   /*!
+    * \brief Get the adaptive token mask for the given ParserState.
+    * \param is_root_rule Whether to consider the parent rule. If false, there will be
+@@ -131,6 +173,10 @@
+   const TokenizerInfo& tokenizer_info_;
+ 
+   std::optional<RuleLevelCache> rule_level_cache_;
++
++  // Present only while rebuilding mixed-byte caches; no inverse map is used.
++  std::shared_ptr<const ByteCompilationPlan> byte_plan_;
++  ByteStateTrace* trace_;
+ 
+   // Temporary data for GetAdaptiveTokenMask.
+   std::vector<int32_t> tmp_accepted_indices_;
+@@ -318,6 +364,9 @@
+   if (lookahead_assertion_id == -1) {
+     return {accepted, can_reach_end};
+   }
++  if (byte_plan_) {
++    return byte_plan_->Probe(lookahead_assertion_id, token, can_reach_end_stack);
++  }
+   auto lookahead_state =
+       ParserState(/*rule_id*/ -1, lookahead_assertion_id, 0, ParserState::kNoPrevInputPos, 0);
+   PushStateAndExpand(lookahead_state);
+@@ -504,13 +553,27 @@
+   const auto& subtree_nodes_range = tokenizer_info_.GetTrieSubtreeNodesRange();
+   // the pair (a, b) means [a, b). Intialize the possible intervals.
+   std::vector<std::pair<int32_t, int32_t>> possible_intervals;
+-  int possible_token_num =
+-      GetPossibleTokenIntervals(sorted_decoded_vocab, first_char_mask, possible_intervals);
++  int possible_token_num;
++  if (byte_plan_) {
++    // Mixed bytes retain reference index order: native lower_bound is invalid.
++    const auto& plan = byte_plan_->GetIntervals(init_rule_id_, initial_state_.element_id);
++    possible_token_num = static_cast<int>(plan.possible_token_num);
++    possible_intervals.assign(plan.ranges.begin(), plan.ranges.end());
++  } else {
++    possible_token_num =
++        GetPossibleTokenIntervals(sorted_decoded_vocab, first_char_mask, possible_intervals);
++  }
+ 
+   // Check if the type of the mask can be rejected.
+   tmp_accepted_indices_.reserve(possible_token_num);
+   bool fill_reject_indices =
+       (sorted_decoded_vocab.size() - possible_token_num) < AdaptiveTokenMask::USE_BITSET_THRESHOLD;
++
++  if (trace_) {
++    trace_->possible_token_num = possible_token_num;
++    trace_->ranges = possible_intervals;
++    trace_->fill_reject_initial = fill_reject_indices;
++  }
+ 
+   XGRAMMAR_DCHECK(possible_intervals.size() > 0)
+       << "There should be at least one possible interval for the first character mask.";
+@@ -552,6 +615,7 @@
+       // Check if the current token is in the rejected range. i.e. check if the current token
+       // is on the subtree of the rejected token.
+       if (i < last_rejected_range) {
++        if (trace_) trace_->trie_skip_visits.push_back(i);
+         if (fill_reject_indices) {
+           tmp_rejected_indices_.push_back(i);
+           fill_reject_indices =
+@@ -586,17 +650,21 @@
+           for (char ch : token) {
+             // If the first character is not the ascii character or can't be accepted by the
+             // first character mask, we need to check them in the parser.
+-            if (isascii(ch) == 0 || !speculative_mask[static_cast<uint8_t>(ch)]) {
++            const bool is_reference_ascii =
++                byte_plan_ ? byte_plan_->ascii_mask[static_cast<uint8_t>(ch)] : isascii(ch) != 0;
++            if (!is_reference_ascii || !speculative_mask[static_cast<uint8_t>(ch)]) {
+               all_accepted = false;
+               break;
+             }
+           }
+           if (all_accepted) {
++            if (trace_) trace_->fast_accepted_indices.push_back(i);
+             tmp_accepted_indices_.push_back(i);
+             continue;
+           }
+         }
+       }
++      if (trace_) trace_->fallback_indices.push_back(i);
+       // Many tokens may contain the same prefix, so we will avoid unnecessary matching
+       // by finding the longest common prefix with the previous token.
+       bool accepted = true;
+@@ -653,6 +721,8 @@
+       } else if (can_reach_end && prev_matched_size > 0) {
+         auto [lookahead_accepted, lookahead_completed] =
+             IsTokenPassLookaheadAssertion(token, tmp_can_reach_end_stack_);
++        if (trace_)
++          trace_->lookahead_probes.push_back({i, lookahead_accepted, lookahead_completed});
+         if ((!is_root_rule) && lookahead_accepted) {
+           if (lookahead_completed || !is_exact_lookahead) {
+             tmp_uncertain_indices_.push_back(i);
+@@ -702,6 +772,7 @@
+     }
+   }
+ 
++  if (trace_) trace_->fill_reject_final = fill_reject_indices;
+   return fill_reject_indices;
+ }
+ 
+@@ -1046,9 +1117,23 @@
+ 
+   CompiledGrammar CompileGrammar(const std::string& ebnf_str, std::string root_rule_name);
+ 
++  std::string PrepareByteGrammar(
++      const Grammar& grammar, int64_t max_observer_nodes, bool experimental_unproven
++  );
++  CompiledGrammar CompileOptimizedByteGrammar(
++      const Grammar& grammar, const std::string& plan_json, bool experimental_unproven
++  );
++  std::string InspectCompilation(
++      const Grammar& grammar, const std::string& plan_json, bool experimental_unproven
++  );
++
+  private:
+   /*! \brief The main logic. Compile the grammar with multi-threading. */
+-  CompiledGrammar MultiThreadCompileGrammar(Grammar grammar);
++  CompiledGrammar MultiThreadCompileGrammar(
++      Grammar grammar,
++      std::shared_ptr<const ByteCompilationPlan> byte_plan = nullptr,
++      std::vector<ByteStateTrace>* traces = nullptr
++  );
+   /*! \brief Optimization for TagDispatch.
+    *  \param compiled_grammar_impl the compiled_grammar to be optimized.
+    *  \param tag_dispatch_rule_id_to_second_slicing_bitset Return value. Mapping from the rule_id to
+@@ -1091,10 +1176,24 @@
+   }
+ }
+ 
+-CompiledGrammar GrammarCompilerSub::MultiThreadCompileGrammar(Grammar grammar_unoptimized) {
++CompiledGrammar GrammarCompilerSub::MultiThreadCompileGrammar(
++    Grammar grammar_unoptimized,
++    std::shared_ptr<const ByteCompilationPlan> byte_plan,
++    std::vector<ByteStateTrace>* traces
++) {
+   auto compiled_grammar_impl = std::make_shared<CompiledGrammar::Impl>();
+-  compiled_grammar_impl->grammar = GrammarOptimizer::Apply(grammar_unoptimized);
++  // Sanitized byte-mode ASTs must never be reoptimized or printed/reparsed.
++  compiled_grammar_impl->grammar =
++      byte_plan ? grammar_unoptimized : GrammarOptimizer::Apply(grammar_unoptimized);
+   compiled_grammar_impl->tokenizer_info = tokenizer_info_;
++  if (byte_plan && !byte_plan->utf8_start_bytes.empty()) {
++    for (int32_t rule_id = 0; rule_id < compiled_grammar_impl->grammar->NumRules(); ++rule_id) {
++      if (compiled_grammar_impl->grammar->GetRule(rule_id).max_chars < 0) continue;
++      compiled_grammar_impl->character_budget_info =
++          std::make_shared<const CharacterBudgetInfo>(tokenizer_info_, byte_plan->utf8_start_bytes);
++      break;
++    }
++  }
+   CheckTokenIdsInVocab(compiled_grammar_impl->grammar, tokenizer_info_.GetVocabSize());
+   if (tokenizer_info_.GetVocabSize() == 0) {
+     return CompiledGrammar(compiled_grammar_impl);
+@@ -1103,9 +1202,19 @@
+   TagDispatchOptimization(compiled_grammar_impl, &tag_dispatch_rule_id_to_second_slicing_bitset);
+ 
+   // If the compiler is cache-enabled, then we hash the grammars for crossing-grammar caching.
+-  if (rule_level_cache_.has_value()) {
++  if (rule_level_cache_.has_value() && !byte_plan) {
+     GrammarFSMHasher().Apply(&compiled_grammar_impl->grammar);
+   }
++  const bool use_byte_cache = byte_plan && rule_level_cache_.has_value() && !traces;
++  std::vector<ByteRuleCacheContext> byte_contexts;
++  if (use_byte_cache) {
++    byte_contexts = BuildByteRuleCacheContexts(compiled_grammar_impl->grammar, *byte_plan);
++  }
++  // The native basic-mask/lookahead re-adaptation optimization depends on the
++  // original AST and may change representation. Mixed-byte compilation instead
++  // reuses an exact FINAL mask; its cold computation always bypasses that path.
++  std::optional<RuleLevelCache> matcher_rule_cache = byte_plan ? std::nullopt : rule_level_cache_;
++  std::vector<ParserState> pending_byte_cache;
+   // Step 3. Compute the adaptive token mask cache
+   // The token mask cache is computed for these positions in the grammar:
+   // 1. All character class or character class star (with last_utf8_bytes=0, 1, 2, 3)
+@@ -1123,19 +1232,46 @@
+   }
+ 
+   auto add_adaptive_token_mask = [&](const ParserState& state, bool is_root_rule) {
++    if (use_byte_cache) {
++      auto key = MakeByteRuleCacheKey(
++          byte_contexts[state.rule_id], *byte_plan, state.rule_id, state.element_id, is_root_rule
++      );
++      auto hit = rule_level_cache_->GetByteCache(key);
++      if (hit.has_value()) {
++        if (max_threads_ > 1) {
++          std::lock_guard<std::mutex> lock(adaptive_token_mask_cache_mutex.value());
++          compiled_grammar_impl->adaptive_token_mask_cache[state] = std::move(*hit);
++        } else {
++          compiled_grammar_impl->adaptive_token_mask_cache[state] = std::move(*hit);
++        }
++        return;
++      }
++    }
++    ByteStateTrace trace;
++    trace.rule_id = state.rule_id;
++    trace.state_id = state.element_id;
+     auto grammar_matcher = GrammarMatcherForTokenMaskCache(
+         compiled_grammar_impl->grammar,
+         state,
+         tag_dispatch_rule_id_to_second_slicing_bitset,
+         tokenizer_info_,
+-        rule_level_cache_
++        matcher_rule_cache,
++        byte_plan,
++        traces ? &trace : nullptr
+     );
+     auto cur_adaptive_token_mask_cache = grammar_matcher.GetAdaptiveTokenMask(is_root_rule);
+     if (max_threads_ > 1) {
+       std::lock_guard<std::mutex> lock(adaptive_token_mask_cache_mutex.value());
+       compiled_grammar_impl->adaptive_token_mask_cache[state] = cur_adaptive_token_mask_cache;
++      // Each worker owns its trace while computing. Publish it under the same
++      // lock as the cache entry: sorting after Join cannot repair a concurrent
++      // vector::push_back race. Production builds pass traces=nullptr.
++      if (traces) traces->push_back(std::move(trace));
++      if (use_byte_cache) pending_byte_cache.push_back(state);
+     } else {
+       compiled_grammar_impl->adaptive_token_mask_cache[state] = cur_adaptive_token_mask_cache;
++      if (traces) traces->push_back(std::move(trace));
++      if (use_byte_cache) pending_byte_cache.push_back(state);
+     }
+   };
+ 
+@@ -1174,7 +1310,78 @@
+     thread_pool->Join();
+   }
+ 
++  // A validation/worker failure publishes no new entries. Only complete masks
++  // survive a successful Join. Rebuild tiny state suffixes here instead of
++  // retaining one large key or a duplicate mask for every pending task.
++  for (const auto& state : pending_byte_cache) {
++    auto key = MakeByteRuleCacheKey(
++        byte_contexts[state.rule_id],
++        *byte_plan,
++        state.rule_id,
++        state.element_id,
++        state.rule_id == root_rule_id
++    );
++    rule_level_cache_->AddByteCache(
++        key, compiled_grammar_impl->adaptive_token_mask_cache.at(state)
++    );
++  }
++
+   return CompiledGrammar(compiled_grammar_impl);
++}
++
++std::string GrammarCompilerSub::PrepareByteGrammar(
++    const Grammar& grammar, int64_t max_observer_nodes, bool experimental_unproven
++) {
++  XGRAMMAR_CHECK(max_threads_ >= 1 && max_threads_ <= 8 && !rule_level_cache_.has_value())
++      << "mixed byte compilation requires max_threads in [1, 8] and cache_enabled=False";
++  // Thread count is a resource setting for later per-state cache construction.
++  // Preparation stays sequential and exports exactly the same immutable plan.
++  Grammar optimized = GrammarOptimizer::Apply(grammar);
++  auto plan = BuildByteCompilationPlan(
++      optimized, tokenizer_info_, max_observer_nodes, experimental_unproven
++  );
++  picojson::object result;
++  result["grammar_json"] = picojson::value(optimized.SerializeJSON());
++  result["plan_json"] = picojson::value(plan.SerializeJSON());
++  return picojson::value(result).serialize();
++}
++
++CompiledGrammar GrammarCompilerSub::CompileOptimizedByteGrammar(
++    const Grammar& grammar, const std::string& plan_json, bool experimental_unproven
++) {
++  XGRAMMAR_CHECK(max_threads_ >= 1 && max_threads_ <= 8)
++      << "mixed byte compilation requires max_threads in [1, 8]";
++  // The exact cross-rule key covers the proved serving subset only. An
++  // unproven metadata/edge experiment must compute every state independently;
++  // otherwise a key omitting that new semantic input could create a false hit.
++  XGRAMMAR_CHECK(!experimental_unproven || !rule_level_cache_.has_value())
++      << "experimental_unproven compilation requires cache_enabled=False";
++  auto plan = ByteCompilationPlan::DeserializeJSON(plan_json);
++  // Complete all derived indexes before workers receive the const shared plan.
++  // Worker matchers and scratch vectors remain private to each state task.
++  plan->ValidateAndIndex(grammar, tokenizer_info_, experimental_unproven);
++  return MultiThreadCompileGrammar(grammar, std::move(plan));
++}
++
++std::string GrammarCompilerSub::InspectCompilation(
++    const Grammar& grammar, const std::string& plan_json, bool experimental_unproven
++) {
++  XGRAMMAR_CHECK(max_threads_ >= 1 && max_threads_ <= 8 && !rule_level_cache_.has_value())
++      << "compiler diagnostics require max_threads in [1, 8] and cache_enabled=False";
++  std::shared_ptr<ByteCompilationPlan> plan;
++  if (!plan_json.empty()) {
++    plan = ByteCompilationPlan::DeserializeJSON(plan_json);
++    plan->ValidateAndIndex(grammar, tokenizer_info_, experimental_unproven);
++  }
++  std::vector<ByteStateTrace> traces;
++  auto compiled = MultiThreadCompileGrammar(grammar, plan, &traces);
++  std::sort(traces.begin(), traces.end(), [](const auto& lhs, const auto& rhs) {
++    return std::tie(lhs.rule_id, lhs.state_id) < std::tie(rhs.rule_id, rhs.state_id);
++  });
++  picojson::object output;
++  output["compiled_grammar_json"] = picojson::value(compiled.SerializeJSON());
++  output["trace"] = AutoSerializeJSONValue(traces);
++  return picojson::value(output).serialize();
+ }
+ 
+ CompiledGrammar GrammarCompilerSub::CompileBuiltinJSONGrammar() {
+@@ -1471,7 +1678,31 @@
+ 
+   CompiledGrammar CompileGrammar(const std::string& ebnf_str, std::string root_rule_name);
+ 
++  std::string PrepareByteGrammar(
++      const Grammar& grammar, int64_t max_observer_nodes, bool experimental_unproven
++  ) {
++    XGRAMMAR_CHECK(!cache_enabled_) << "mixed byte compilation requires cache_enabled=False";
++    return no_cache_compiler_.PrepareByteGrammar(grammar, max_observer_nodes, experimental_unproven);
++  }
++
++  CompiledGrammar CompileOptimizedByteGrammar(
++      const Grammar& grammar, const std::string& plan_json, bool experimental_unproven
++  ) {
++    return no_cache_compiler_.CompileOptimizedByteGrammar(grammar, plan_json, experimental_unproven);
++  }
++
++  std::string InspectCompilation(
++      const Grammar& grammar, const std::string& plan_json, bool experimental_unproven
++  ) {
++    XGRAMMAR_CHECK(!cache_enabled_) << "compiler diagnostics require cache_enabled=False";
++    return no_cache_compiler_.InspectCompilation(grammar, plan_json, experimental_unproven);
++  }
++
+   void ClearCache();
++  std::string GetByteCacheStats() const {
++    if (rule_level_cache_) return rule_level_cache_->GetByteCacheStats();
++    return R"({"enabled":false,"lookups":0,"hits":0,"misses":0,"inserts":0,"evictions":0,"entries":0,"rejected_inserts":0,"bytes":0,"key_bytes":0,"limit_bytes":0})";
++  }
+ 
+   int64_t GetCacheSizeBytes() const;
+ 
+@@ -1716,8 +1947,28 @@
+   return pimpl_->CompileGrammar(ebnf_str, root_rule_name);
+ }
+ 
++std::string GrammarCompiler::PrepareByteGrammar(
++    const Grammar& grammar, int64_t max_observer_nodes, bool experimental_unproven
++) {
++  return pimpl_->PrepareByteGrammar(grammar, max_observer_nodes, experimental_unproven);
++}
++
++CompiledGrammar GrammarCompiler::CompileOptimizedByteGrammar(
++    const Grammar& grammar, const std::string& plan_json, bool experimental_unproven
++) {
++  return pimpl_->CompileOptimizedByteGrammar(grammar, plan_json, experimental_unproven);
++}
++
++std::string GrammarCompiler::InspectCompilation(
++    const Grammar& grammar, const std::string& plan_json, bool experimental_unproven
++) {
++  return pimpl_->InspectCompilation(grammar, plan_json, experimental_unproven);
++}
++
+ void GrammarCompiler::ClearCache() { pimpl_->ClearCache(); }
+ 
++std::string GrammarCompiler::GetByteCacheStats() const { return pimpl_->GetByteCacheStats(); }
++
+ int64_t GrammarCompiler::GetCacheSizeBytes() const { return pimpl_->GetCacheSizeBytes(); }
+ 
+ int64_t GrammarCompiler::CacheLimitBytes() const { return pimpl_->CacheLimitBytes(); }
+diff --git a/cpp/grammar_functor.cc b/cpp/grammar_functor.cc
+--- a/cpp/grammar_functor.cc
++++ b/cpp/grammar_functor.cc
+@@ -28,6 +28,7 @@
+ #include "suffix_automata.h"
+ #include "support/container.h"
+ #include "support/encoding.h"
++#include "support/json_serializer.h"
+ #include "support/logging.h"
+ #include "xgrammar/grammar.h"
+ 
+@@ -3684,11 +3685,31 @@
+ 
+ class RuleLevelCache::Impl {
+  public:
+-  using NodeKey = std::tuple<
++  using NativeKey = std::tuple<
+       uint64_t /*The hash value of the FSM*/,
+       int32_t /* The normalized node id*/,
+       int32_t /*The number of states*/,
+       int32_t /* The number of edges*/>;
++  struct NodeKey {
++    NativeKey native;
++    std::shared_ptr<const std::string> context;
++    std::string state;
++    bool operator==(const NodeKey& rhs) const {
++      if (native != rhs.native || static_cast<bool>(context) != static_cast<bool>(rhs.context))
++        return false;
++      return !context ||
++             (state == rhs.state && (context == rhs.context || *context == *rhs.context));
++    }
++  };
++  struct NodeHash {
++    size_t operator()(const NodeKey& key) const {
++      return HashCombine(
++          std::hash<NativeKey>{}(key.native),
++          key.context ? std::hash<std::string>{}(key.state) : 0,
++          static_cast<bool>(key.context)
++      );
++    }
++  };
+   using NodeType = std::pair<NodeKey, AdaptiveTokenMask>;
+ 
+   explicit Impl(size_t max_cache_memory_size) : max_cache_memory_size_(max_cache_memory_size) {}
+@@ -3717,10 +3738,18 @@
+   );
+ 
+   void ClearCache();
++  std::optional<AdaptiveTokenMask> GetByteCache(const ByteKey& key) {
++    return Get({{key.context_hash, 0, 0, 0}, key.context, key.state});
++  }
++  bool AddByteCache(const ByteKey& key, const AdaptiveTokenMask& value) {
++    return Add({{key.context_hash, 0, 0, 0}, key.context, key.state}, AdaptiveTokenMask(value));
++  }
++  std::string GetByteCacheStats() const;
+ 
+   friend size_t MemorySize(const Impl* impl) {
+     int64_t total = 0;
+     for (const auto& shard : impl->shards_) {
++      std::lock_guard<std::mutex> lock(shard.mutex);
+       total += shard.current_cache_memory_size;
+     }
+     return total;
+@@ -3737,15 +3766,36 @@
+   static constexpr size_t kNumShards = 16;
+ 
+   struct Shard {
+-    std::mutex mutex;
++    mutable std::mutex mutex;
+     int64_t current_cache_memory_size = 0;
+     // The cache map: (fsm_hash, node_id, ...) -> index in cache_list
+     List<NodeType> cache_list;
+-    std::unordered_map<NodeKey, int> cache;
++    std::unordered_map<NodeKey, int, NodeHash> cache;
++    std::unordered_map<const std::string*, size_t> context_references;
++    int64_t hits = 0, misses = 0, inserts = 0, evictions = 0, rejected_inserts = 0;
++    int64_t byte_entries = 0, byte_memory = 0, key_memory = 0;
+   };
+ 
+   Shard& GetShard(const NodeKey& key) {
+-    return shards_[HashCombine(std::get<0>(key), std::get<1>(key)) % kNumShards];
++    if (!key.context) {
++      return shards_[HashCombine(std::get<0>(key.native), std::get<1>(key.native)) % kNumShards];
++    }
++    return shards_[NodeHash{}(key) % kNumShards];
++  }
++
++  std::optional<AdaptiveTokenMask> Get(const NodeKey& key);
++  bool Add(const NodeKey& key, AdaptiveTokenMask&& value);
++  static size_t StateKeySize(const NodeKey& key) {
++    // The list and hash index each own a small state suffix/shared pointer.
++    return key.context ? 2 * (sizeof(NodeKey) + key.state.size()) : 0;
++  }
++  static size_t ContextSize(const NodeKey& key) {
++    return sizeof(std::string) + key.context->capacity() + sizeof(void*) + sizeof(size_t);
++  }
++  static size_t AddedKeySize(const Shard& shard, const NodeKey& key) {
++    if (!key.context) return 0;
++    return StateKeySize(key) +
++           (shard.context_references.count(key.context.get()) ? 0 : ContextSize(key));
+   }
+ 
+   /*! \brief The memory budget of one shard. Eviction is performed per shard. */
+@@ -3791,20 +3841,32 @@
+ 
+ size_t RuleLevelCache::GetMaxSize() const { return pimpl_->GetMaxSize(); }
+ 
++std::optional<AdaptiveTokenMask> RuleLevelCache::GetByteCache(const ByteKey& key) {
++  return pimpl_->GetByteCache(key);
++}
++bool RuleLevelCache::AddByteCache(const ByteKey& key, const AdaptiveTokenMask& value) {
++  return pimpl_->AddByteCache(key, value);
++}
++std::string RuleLevelCache::GetByteCacheStats() const { return pimpl_->GetByteCacheStats(); }
++
+ std::optional<AdaptiveTokenMask> RuleLevelCache::Impl::GetCache(
+     const uint64_t& fsm_hash,
+     int32_t fsm_new_node_id,
+     const int32_t& state_cnt,
+     const int32_t edge_cnt
+ ) {
+-  // Find in the cache.
+-  NodeKey key = std::make_tuple(fsm_hash, fsm_new_node_id, state_cnt, edge_cnt);
++  return Get({{fsm_hash, fsm_new_node_id, state_cnt, edge_cnt}, nullptr, {}});
++}
++
++std::optional<AdaptiveTokenMask> RuleLevelCache::Impl::Get(const NodeKey& key) {
+   Shard& shard = GetShard(key);
+   std::lock_guard<std::mutex> lock(shard.mutex);
+   auto it = shard.cache.find(key);
+   if (it == shard.cache.end()) {
++    if (key.context) ++shard.misses;
+     return std::nullopt;
+   }
++  if (key.context) ++shard.hits;
+ 
+   // Move the node to the back of the list.
+   shard.cache_list.MoveBack(it->second);
+@@ -3828,13 +3890,21 @@
+     const int32_t edge_cnt,
+     AdaptiveTokenMask&& token_mask
+ ) {
+-  // Check if we can add to the cache.
+-  NodeKey key = std::make_tuple(fsm_hash, fsm_new_node_id, state_cnt, edge_cnt);
++  return Add(
++      {{fsm_hash, fsm_new_node_id, state_cnt, edge_cnt}, nullptr, {}}, std::move(token_mask)
++  );
++}
++
++bool RuleLevelCache::Impl::Add(const NodeKey& key, AdaptiveTokenMask&& token_mask) {
+   Shard& shard = GetShard(key);
+   const size_t shard_max_size = ShardMaxSize();
+   std::lock_guard<std::mutex> lock(shard.mutex);
+-  if (shard_max_size != kUnlimitedSize && MemorySize(token_mask) > shard_max_size) {
+-    // The token mask is too large to be cached.
++  size_t mask_size = MemorySize(token_mask);
++  // A shared context is charged once per shard that retains it. Persistent
++  // exact-key bytes are included in the same native LRU budget as mask bytes.
++  size_t isolated_size = mask_size + StateKeySize(key) + (key.context ? ContextSize(key) : 0);
++  if (shard_max_size != kUnlimitedSize && isolated_size > shard_max_size) {
++    if (key.context) ++shard.rejected_inserts;
+     return false;
+   }
+   if (shard.cache.find(key) != shard.cache.end()) {
+@@ -3844,25 +3914,70 @@
+ 
+   // Evict old entries if needed.
+   if (shard_max_size != kUnlimitedSize) {
+-    size_t new_item_size = MemorySize(token_mask);
+-    while ((shard.current_cache_memory_size) > static_cast<int64_t>(shard_max_size - new_item_size)
+-    ) {
++    while (shard.current_cache_memory_size >
++           static_cast<int64_t>(shard_max_size - mask_size - AddedKeySize(shard, key))) {
+       auto oldest_it = shard.cache_list.begin();
+       if (oldest_it == shard.cache_list.end()) {
+         // This should not happen if the size of the new item is smaller than
+         // the shard budget, but this is a safeguard.
+         break;
+       }
+-      shard.current_cache_memory_size -= MemorySize(oldest_it->second);
++      size_t removed = MemorySize(oldest_it->second);
++      const auto& old_key = oldest_it->first;
++      if (old_key.context) {
++        size_t key_size = StateKeySize(old_key);
++        auto reference = shard.context_references.find(old_key.context.get());
++        if (--reference->second == 0) {
++          key_size += ContextSize(old_key);
++          shard.context_references.erase(reference);
++        }
++        removed += key_size;
++        shard.key_memory -= key_size;
++        shard.byte_memory -= removed;
++        --shard.byte_entries;
++        ++shard.evictions;
++      }
++      shard.current_cache_memory_size -= removed;
+       shard.cache.erase(oldest_it->first);
++      // List's node pool reuses slots without destroying their values. Release
++      // the old context/mask now, otherwise eviction would retain large keys
++      // outside the accounted budget until the slot happened to be reused.
++      oldest_it->first = NodeKey{};
++      oldest_it->second = AdaptiveTokenMask{};
+       shard.cache_list.Erase(oldest_it);
+     }
+   }
+ 
+   // Add to the cache.
+-  auto new_it = shard.cache_list.PushBack(NodeType(key, std::move(token_mask)));
+-  shard.current_cache_memory_size += MemorySize(new_it->second);
+-  shard.cache[key] = new_it.Index();
++  size_t key_size = AddedKeySize(shard, key);
++  // Allocate all index/context bookkeeping before publishing the list node.
++  // A failure rolls those reservations back; stats are changed only after the
++  // list, lookup index and context reference count form one complete entry.
++  NodeType item(key, std::move(token_mask));
++  auto slot = shard.cache.emplace(key, -1).first;
++  bool new_context = false;
++  decltype(shard.context_references)::iterator context_ref;
++  try {
++    if (key.context) {
++      auto inserted = shard.context_references.emplace(key.context.get(), 0);
++      context_ref = inserted.first;
++      new_context = inserted.second;
++    }
++    auto new_it = shard.cache_list.PushBackNoThrowMove(std::move(item));
++    slot->second = new_it.Index();
++  } catch (...) {
++    if (new_context) shard.context_references.erase(key.context.get());
++    shard.cache.erase(slot);
++    throw;
++  }
++  shard.current_cache_memory_size += mask_size + key_size;
++  if (key.context) {
++    ++context_ref->second;
++    ++shard.inserts;
++    ++shard.byte_entries;
++    shard.key_memory += key_size;
++    shard.byte_memory += mask_size + key_size;
++  }
+   return true;
+ }
+ 
+@@ -3875,7 +3990,45 @@
+     shard.cache_list.Clear();
+     shard.cache.clear();
+     shard.current_cache_memory_size = 0;
+-  }
++    shard.context_references.clear();
++    shard.hits = shard.misses = shard.inserts = shard.evictions = shard.rejected_inserts = 0;
++    shard.byte_entries = shard.byte_memory = shard.key_memory = 0;
++  }
++}
++
++std::string RuleLevelCache::Impl::GetByteCacheStats() const {
++  int64_t hits = 0, misses = 0, inserts = 0, evictions = 0, rejected = 0;
++  int64_t entries = 0, bytes = 0, key_bytes = 0;
++  for (const auto& shard : shards_) {
++    std::lock_guard<std::mutex> lock(shard.mutex);
++    hits += shard.hits;
++    misses += shard.misses;
++    inserts += shard.inserts;
++    evictions += shard.evictions;
++    rejected += shard.rejected_inserts;
++    entries += shard.byte_entries;
++    bytes += shard.byte_memory;
++    key_bytes += shard.key_memory;
++  }
++  picojson::object out;
++  out["enabled"] = picojson::value(true);
++  for (const auto& [name, value] : std::vector<std::pair<std::string, int64_t>>{
++           {"lookups", hits + misses},
++           {"hits", hits},
++           {"misses", misses},
++           {"inserts", inserts},
++           {"evictions", evictions},
++           {"rejected_inserts", rejected},
++           {"entries", entries},
++           {"bytes", bytes},
++           {"key_bytes", key_bytes},
++           {"limit_bytes",
++            max_cache_memory_size_ == kUnlimitedSize ? -1
++                                                     : static_cast<int64_t>(max_cache_memory_size_)}
++       }) {
++    out[name] = picojson::value(value);
++  }
++  return picojson::value(out).serialize();
+ }
+ 
+ size_t MemorySize(const RuleLevelCache& manager) { return MemorySize(manager.ImplPtr()); }
+diff --git a/cpp/grammar_functor.h b/cpp/grammar_functor.h
+--- a/cpp/grammar_functor.h
++++ b/cpp/grammar_functor.h
+@@ -484,6 +484,18 @@
+  public:
+   static const size_t kUnlimitedSize = static_cast<size_t>(-1);
+ 
++  // Scheme-3 uses final masks and an exact, byte-only context, rather than the
++  // native AST hash/base-mask adaptation shortcut. Context storage is shared
++  // by all states of a rule; hashes choose buckets, never establish equality.
++  struct ByteKey {
++    std::shared_ptr<const std::string> context;
++    uint64_t context_hash;
++    std::string state;
++  };
++  std::optional<AdaptiveTokenMask> GetByteCache(const ByteKey& key);
++  bool AddByteCache(const ByteKey& key, const AdaptiveTokenMask& token_mask);
++  std::string GetByteCacheStats() const;
++
+   std::optional<AdaptiveTokenMask> GetCache(
+       const uint64_t& fsm_hash,
+       int32_t fsm_new_node_id,
+diff --git a/cpp/grammar_matcher.cc b/cpp/grammar_matcher.cc
+--- a/cpp/grammar_matcher.cc
++++ b/cpp/grammar_matcher.cc
+@@ -474,7 +474,15 @@
+       int max_rollback_tokens = -1,
+       std::optional<float> default_temperature = std::nullopt
+   )
+-      : EarleyParser(compiled_grammar->grammar),
++      : EarleyParser(
++            compiled_grammar->grammar,
++            std::nullopt,
++            compiled_grammar->character_budget_info
++                ? std::optional<std::bitset<256>>(
++                      compiled_grammar->character_budget_info->utf8_start_mask
++                  )
++                : std::nullopt
++        ),
+         compiled_grammar_(compiled_grammar),
+         tokenizer_info_(compiled_grammar->tokenizer_info),
+         stop_token_ids_(override_stop_tokens.value_or(tokenizer_info_.GetStopTokenIds())),
+@@ -712,6 +720,17 @@
+ 
+   CompiledGrammar compiled_grammar_;
+   TokenizerInfo tokenizer_info_;
++
++  const std::vector<int32_t>& GetTokenCharCounts() const {
++    return compiled_grammar_->character_budget_info
++               ? compiled_grammar_->character_budget_info->token_char_counts
++               : tokenizer_info_.ImplPtr()->GetTokenCharCounts();
++  }
++  int32_t GetMaxTokenChars() const {
++    return compiled_grammar_->character_budget_info
++               ? compiled_grammar_->character_budget_info->max_token_chars
++               : tokenizer_info_.ImplPtr()->GetMaxTokenChars();
++  }
+   std::vector<int> stop_token_ids_;
+   bool terminate_without_stop_token_;
+   std::optional<float> default_temperature_;
+@@ -1743,7 +1762,7 @@
+ void GrammarMatcher::Impl::FillBitmaskForCharBudgetBoundary(
+     const AdaptiveTokenMask& adaptive_token_mask, int32_t remaining_chars
+ ) {
+-  const auto& token_char_counts = tokenizer_info_.ImplPtr()->GetTokenCharCounts();
++  const auto& token_char_counts = GetTokenCharCounts();
+   const auto& vocab = tokenizer_info_.GetSortedDecodedVocab();
+ 
+   std::vector<int32_t> tokens_to_check = adaptive_token_mask.uncertain_indices;
+@@ -1906,7 +1925,7 @@
+     const auto& adaptive_token_mask = adaptive_token_mask_it->second;
+     if (state.char_budget_deadline >= 0) {
+       int32_t remaining_chars = state.char_budget_deadline - GetCurrentCharIndex();
+-      if (remaining_chars <= tokenizer_info_.ImplPtr()->GetMaxTokenChars()) {
++      if (remaining_chars <= GetMaxTokenChars()) {
+         FillBitmaskForCharBudgetBoundary(adaptive_token_mask, std::max(remaining_chars, 0));
+         continue;
+       }
+@@ -1921,7 +1940,7 @@
+     }
+   }
+ 
+-  const auto& token_char_counts = tokenizer_info_.ImplPtr()->GetTokenCharCounts();
++  const auto& token_char_counts = GetTokenCharCounts();
+   for (const auto& [state, adaptive_token_mask_it] : latest_states_with_masks) {
+     const auto& adaptive_token_mask = adaptive_token_mask_it->second;
+ 
+diff --git a/cpp/support/container.h b/cpp/support/container.h
+--- a/cpp/support/container.h
++++ b/cpp/support/container.h
+@@ -5,6 +5,8 @@
+  */
+ #ifndef XGRAMMAR_SUPPORT_CONTAINER_H_
+ #define XGRAMMAR_SUPPORT_CONTAINER_H_
++#include <type_traits>
++#include <utility>
+ #include <vector>
+ 
+ #include "logging.h"
+@@ -112,6 +114,17 @@
+     return iterator(node, *this);
+   }
+ 
++  // Prepare allocation-owning values before publishing their list/index entry.
++  // If pool allocation fails the list is unchanged; the remaining move and
++  // link cannot throw. Used by exact rule-cache keys and their mask payloads.
++  iterator PushBackNoThrowMove(Value&& value) {
++    static_assert(std::is_nothrow_move_assignable_v<Value>);
++    int node = node_pool_.Allocate();
++    node_pool_[node].value = std::move(value);
++    LinkBefore(node, 0);
++    return iterator(node, *this);
++  }
++
+   void MoveBack(int node) {
+     XGRAMMAR_DCHECK(0 < node && node < node_pool_.Size());
+     Unlink(node);
+diff --git a/cpp/tvm_ffi/tvm_ffi.cc b/cpp/tvm_ffi/tvm_ffi.cc
+--- a/cpp/tvm_ffi/tvm_ffi.cc
++++ b/cpp/tvm_ffi/tvm_ffi.cc
+@@ -586,12 +586,54 @@
+       .def(
+           "compile_grammar_from_strings",
+           [](GrammarCompilerObj* o, ffi::String ebnf_str, ffi::String root_rule_name) {
+-            return ffi::ObjectRef(ffi::make_object<CompiledGrammarObj>(
+-                o->value.CompileGrammar(ebnf_str, root_rule_name)
+-            ));
++            return ffi::ObjectRef(
++                ffi::make_object<CompiledGrammarObj>(
++                    o->value.CompileGrammar(ebnf_str, root_rule_name)
++                )
++            );
++          }
++      )
++      .def(
++          "prepare_byte_grammar",
++          [](GrammarCompilerObj* o, O grammar_ref, int64_t max_nodes, bool experimental_unproven) {
++            XGRAMMAR_FFI_TRY_BEGIN();
++            return ffi::String(
++                o->value.PrepareByteGrammar(
++                    grammar_ref.as<GrammarObj>()->value, max_nodes, experimental_unproven
++                )
++            );
++            XGRAMMAR_FFI_TRY_END();
++          }
++      )
++      .def(
++          "compile_optimized_byte_grammar",
++          [](GrammarCompilerObj* o, O grammar_ref, ffi::String plan_json, bool experimental_unproven) {
++            XGRAMMAR_FFI_TRY_BEGIN();
++            return ffi::ObjectRef(
++                ffi::make_object<CompiledGrammarObj>(o->value.CompileOptimizedByteGrammar(
++                    grammar_ref.as<GrammarObj>()->value, plan_json, experimental_unproven
++                ))
++            );
++            XGRAMMAR_FFI_TRY_END();
++          }
++      )
++      .def(
++          "inspect_compilation",
++          [](GrammarCompilerObj* o, O grammar_ref, ffi::String plan_json, bool experimental_unproven) {
++            XGRAMMAR_FFI_TRY_BEGIN();
++            return ffi::String(
++                o->value.InspectCompilation(
++                    grammar_ref.as<GrammarObj>()->value, plan_json, experimental_unproven
++                )
++            );
++            XGRAMMAR_FFI_TRY_END();
+           }
+       )
+       .def("clear_cache", [](GrammarCompilerObj* o) { o->value.ClearCache(); })
++      .def(
++          "get_byte_cache_stats",
++          [](GrammarCompilerObj* o) { return ffi::String(o->value.GetByteCacheStats()); }
++      )
+       .def(
+           "get_cache_size_bytes",
+           [](const GrammarCompilerObj* o) { return o->value.GetCacheSizeBytes(); }
+diff --git a/include/xgrammar/compiler.h b/include/xgrammar/compiler.h
+--- a/include/xgrammar/compiler.h
++++ b/include/xgrammar/compiler.h
+@@ -108,8 +108,41 @@
+   /*! \brief Get the compiled grammar for a regex. */
+   CompiledGrammar CompileRegex(const std::string& regex);
+ 
++  /*! \brief Trusted scheme-3 export: optimized Grammar and native observations.
++   * No token mask/cache is transported. Requires cache disabled and max_threads in [1, 8].
++   * Export stays sequential; max_threads controls only later per-state cache construction.
++   * experimental_unproven relaxes scope gates only for explicit offline diagnosis.
++   */
++  std::string PrepareByteGrammar(
++      const Grammar& grammar,
++      int64_t max_observer_nodes = 2000000,
++      bool experimental_unproven = false
++  );
++
++  /*! \brief Rebuild caches directly from a validated byte-translated optimized Grammar.
++   * The plan has reference indices/intervals and mapped helper observers, no inverse map.
++   * Requires max_threads in [1, 8]. When cache is enabled, exact final state masks
++   * are reused through RuleLevelCache; ordinary compile APIs are unchanged.
++   * experimental_unproven requires cache disabled and keeps structural validation.
++   */
++  CompiledGrammar CompileOptimizedByteGrammar(
++      const Grammar& grammar,
++      const std::string& plan_json,
++      bool experimental_unproven = false
++  );
++
++  /*! \brief Test-only actual compilation and index-only trace; empty plan selects native mode. */
++  std::string InspectCompilation(
++      const Grammar& grammar,
++      const std::string& plan_json = "",
++      bool experimental_unproven = false
++  );
++
+   /*! \brief Clear the internal cache of compiled grammars. */
+   void ClearCache();
++
++  /*! \brief Scheme-3 exact rule-cache counters and accounted memory, as JSON. */
++  std::string GetByteCacheStats() const;
+ 
+   /*! \brief Return the approximate memory usage of the compiler in bytes. */
+   int64_t GetCacheSizeBytes() const;
+diff --git a/python/xgrammar/compiler.py b/python/xgrammar/compiler.py
+--- a/python/xgrammar/compiler.py
++++ b/python/xgrammar/compiler.py
+@@ -371,10 +371,110 @@
+         else:
+             raise ValueError("Invalid grammar type. Please pass a string or a Grammar object.")
+ 
++    def prepare_byte_grammar(
++        self,
++        grammar: Grammar,
++        *,
++        max_observer_nodes: int = 2000000,
++        experimental_unproven: bool = False,
++    ) -> str:
++        """Export optimized Grammar and native scheme-3 compilation sidecars as JSON.
++
++        This trusted preprocessing creates no final mask cache. The caller translates
++        byte fields and binds the result to an immutable model/profile. Cache must be
++        disabled, and max_threads must be in [1, 8]. Preparation itself stays
++        sequential; the thread setting does not change its serialized output.
++        experimental_unproven explicitly relaxes only the proved feature-scope
++        gates for offline comparisons. It does not repair unsupported semantics
++        or weaken structural/plan validation, and is never a serving default.
++        """
++        if not isinstance(grammar, Grammar):
++            raise TypeError("prepare_byte_grammar requires a Grammar object")
++        if type(max_observer_nodes) is not int or not 1 <= max_observer_nodes <= 10000000:
++            raise ValueError("max_observer_nodes must be in [1, 10000000]")
++        if type(experimental_unproven) is not bool:
++            raise TypeError("experimental_unproven must be a bool")
++        return str(
++            self._handle.prepare_byte_grammar(
++                grammar._handle, max_observer_nodes, experimental_unproven
++            )
++        )
++
++    def compile_optimized_byte_grammar(
++        self,
++        grammar: Grammar,
++        plan_json: str,
++        *,
++        experimental_unproven: bool = False,
++    ) -> CompiledGrammar:
++        """Build native caches without reoptimizing a translated, sanitized Grammar.
++
++        Sidecars supply reference intervals, the permuted ASCII predicate and finite
++        native lookahead observations; they are not precomputed final token masks.
++        With max_threads in [1, 8], state tasks may run in
++        parallel over the same immutable inputs. The returned cache is complete;
++        worker exceptions are propagated before a result can be returned.
++        cache_enabled=True reuses exact final state masks across compatible
++        rules, after validating each new plan. Native AST/base-mask lookahead
++        adaptation is deliberately bypassed for this byte-only entry.
++        experimental_unproven requires cache_enabled=False: the production
++        exact key is not proved to include every newly admitted semantic input.
++        This mode makes a real compilation attempt, not a support guarantee.
++        """
++        if not isinstance(grammar, Grammar) or not isinstance(plan_json, str):
++            raise TypeError("expected a Grammar and byte-plan JSON string")
++        if type(experimental_unproven) is not bool:
++            raise TypeError("experimental_unproven must be a bool")
++        return CompiledGrammar._create_from_handle(
++            self._handle.compile_optimized_byte_grammar(
++                grammar._handle, plan_json, experimental_unproven
++            )
++        )
++
++    def inspect_compilation(
++        self,
++        grammar: Grammar,
++        plan_json: Optional[str] = None,
++        *,
++        experimental_unproven: bool = False,
++    ) -> str:
++        """Test-only actual compilation and index/branch trace, without token text.
++
++        None selects native optimization and cache construction. A plan selects the
++        optimized byte entry. Production compile calls collect no diagnostic trace.
++        This diagnostic entry requires cache disabled and max_threads in [1, 8].
++        Traces are published safely and sorted by rule/state after all workers join,
++        so thread completion order is not part of the comparison contract.
++        experimental_unproven affects only an explicitly supplied byte plan;
++        the native reference compilation with plan_json=None remains unchanged.
++        """
++        if not isinstance(grammar, Grammar) or (
++            plan_json is not None and not isinstance(plan_json, str)
++        ):
++            raise TypeError("expected a Grammar and optional byte-plan JSON string")
++        if plan_json is not None and not plan_json.strip():
++            raise ValueError("an explicit byte plan must not be empty")
++        if type(experimental_unproven) is not bool:
++            raise TypeError("experimental_unproven must be a bool")
++        return str(
++            self._handle.inspect_compilation(
++                grammar._handle, plan_json or "", experimental_unproven
++            )
++        )
++
+     def clear_cache(self) -> None:
+         """Clear all cached compiled grammars."""
+         self._handle.clear_cache()
+ 
++    def get_byte_cache_stats(self) -> str:
++        """Return actual scheme-3 cache counters and accounted memory as JSON.
++
++        This opt-in diagnostic is not needed on production cache hits. clear_cache
++        resets both entries and counters. Memory includes persistent key bytes;
++        temporary compiler/key-building allocations are outside the LRU budget.
++        """
++        return str(self._handle.get_byte_cache_stats())
++
+     def get_cache_size_bytes(self) -> int:
+         """The approximate memory usage of the cache in bytes."""
+         return self._handle.get_cache_size_bytes()

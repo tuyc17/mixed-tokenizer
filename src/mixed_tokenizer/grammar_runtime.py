@@ -41,6 +41,7 @@ from .grammar_ir import (
     layout_digest,
     validate_optimized_grammar,
 )
+from .grammar_options import normalize_frontend_options
 from .runtime import MixedTokenizer
 
 if TYPE_CHECKING:
@@ -98,6 +99,7 @@ _RULE_CACHE_ENV = "MIXED_GRAMMAR_RULE_CACHE"
 _CACHE_LIMIT_ENV = "MIXED_GRAMMAR_CACHE_LIMIT_BYTES"
 _CACHE_DIAGNOSTICS_ENV = "MIXED_GRAMMAR_CACHE_DIAGNOSTICS"
 _REGISTRY_ATTRIBUTE = "_mixed_grammar_registry"
+_EXPERIMENTAL_ENV = "MIXED_GRAMMAR_EXPERIMENTAL_UNPROVEN"
 _REGISTRY_CREATION_LOCK = threading.Lock()
 logger = logging.getLogger("vllm.mixed_grammar")
 
@@ -372,7 +374,9 @@ def _handle_path(handle: object, directory: str | None = None) -> tuple[Path, st
     return path, checksum
 
 
-def _scanable_states(grammar: dict) -> set[tuple[int, int]]:
+def _scanable_states(
+    grammar: dict, *, experimental_unproven: bool = False
+) -> set[tuple[int, int]]:
     """Mirror native reachable/scanable selection, without changing its order."""
     result: set[tuple[int, int]] = set()
     for rule_id, per_rule in enumerate(grammar["per_rule_fsms"]):
@@ -387,15 +391,21 @@ def _scanable_states(grammar: dict) -> set[tuple[int, int]]:
                 continue
             seen.add(state)
             for minimum, _, target in edges[indptr[state] : indptr[state + 1]]:
-                if minimum >= 0:
+                if minimum >= 0 or (experimental_unproven and minimum in {-5, -6}):
                     result.add((rule_id, state))
                 if target not in seen:
                     pending.append(target)
     return result
 
 
-def _validate_plan(plan: object, grammar: dict, profile: _Profile) -> dict:
-    plan = require_keys(plan, _PLAN_KEYS, "byte compilation plan")
+def _validate_plan(
+    plan: object,
+    grammar: dict,
+    profile: _Profile,
+    *,
+    experimental_unproven: bool = False,
+) -> dict:
+    plan = _validate_plan_fields(plan, grammar)
     if plan["format"] != "xgrammar-mixed-byte-plan-v1":
         raise ValueError("unsupported byte compilation plan format")
     width = require_int(plan["vocab_size"], "plan vocabulary width", 1 << 24)
@@ -420,7 +430,9 @@ def _validate_plan(plan: object, grammar: dict, profile: _Profile) -> dict:
     ):
         raise ValueError("mapped ASCII predicate requires 128 distinct bytes")
 
-    expected_states = _scanable_states(grammar)
+    expected_states = _scanable_states(
+        grammar, experimental_unproven=experimental_unproven
+    )
     observed_states: set[tuple[int, int]] = set()
     intervals = _list(plan["intervals"], "candidate intervals")
     for value in intervals:
@@ -440,7 +452,15 @@ def _validate_plan(plan: object, grammar: dict, profile: _Profile) -> dict:
             value["possible_token_num"], "possible token count", len(index) + 1
         )
         ranges = _list(value["ranges"], "candidate ranges")
-        if not ranges:
+        graph = grammar["per_rule_fsms"][key[0]][0][0]
+        offsets = graph["edges"]["indptr_"]
+        has_byte_edge = any(
+            edge[0] >= 0
+            for edge in graph["edges"]["data_"][offsets[key[1]] : offsets[key[1] + 1]]
+        )
+        if not ranges and not (
+            experimental_unproven and count == 0 and not has_byte_edge
+        ):
             raise ValueError("missing candidate ranges")
         previous_end = actual_count = 0
         for pair in ranges:
@@ -514,6 +534,42 @@ def _validate_plan(plan: object, grammar: dict, profile: _Profile) -> dict:
     return plan
 
 
+def _validate_plan_fields(plan: object, grammar: dict) -> dict:
+    """Validate the small semantic payload on every first artifact import.
+
+    Old FSM plans remain valid. A mixed character-budget plan without the new
+    predicate cannot be interpreted safely: using native UTF-8 on its permuted
+    bytes reproduces the demonstrated return/fixeda budget violation. This is
+    an artifact migration check, not a new proof-scope gate.
+    """
+    optional = {"utf8_start_bytes"}
+    if (
+        not isinstance(plan, dict)
+        or not _PLAN_KEYS <= plan.keys()
+        or plan.keys() - (_PLAN_KEYS | optional)
+    ):
+        raise ValueError("unexpected fields in byte compilation plan")
+    for field in _PLAN_KEYS - {"format", "vocab_size"}:
+        _list(plan[field], f"plan {field}")
+    has_budget = any(rule[5] != -1 for rule in grammar["rules"])
+    if "utf8_start_bytes" not in plan:
+        if has_budget:
+            raise ValueError(
+                "character-budget artifact lacks byte classification; rebuild Grammar"
+            )
+        return plan
+    starts = _list(plan["utf8_start_bytes"], "mapped UTF-8 codepoint starts")
+    if (
+        len(starts) != 192
+        or len({require_int(value, "UTF-8 start byte", 256) for value in starts}) != 192
+        or starts[:128] != plan["ascii_bytes"]
+    ):
+        raise ValueError(
+            "character-start predicate must bind 192 distinct mapped bytes"
+        )
+    return plan
+
+
 def _load_grammar(
     handle: str,
     profile: _Profile,
@@ -521,13 +577,47 @@ def _load_grammar(
     debug_validation: bool = True,
     directory: str | None = None,
     retained_fields: dict[str, str] | None = None,
+    experimental_unproven: bool = False,
 ) -> tuple[dict, dict]:
     path, expected_checksum = _handle_path(handle, directory)
     payload, checksum = _read_envelope(
         path, no_follow=True, retained_fields=retained_fields
     )
     _same_digest(checksum, expected_checksum, "serialized grammar handle")
-    require_keys(payload, _GRAMMAR_KEYS, "mixed grammar payload")
+    optional = {"frontend_options", "experimental_unproven", "semantic_risks"}
+    if (
+        not isinstance(payload, dict)
+        or not _GRAMMAR_KEYS <= payload.keys()
+        or payload.keys() - (_GRAMMAR_KEYS | optional)
+    ):
+        raise ValueError("unexpected fields in mixed grammar payload")
+    artifact_experimental = payload.get("experimental_unproven", False)
+    if type(artifact_experimental) is not bool or (
+        artifact_experimental and not experimental_unproven
+    ):
+        raise ValueError("experimental grammar requires an explicitly enabled compiler")
+    if "frontend_options" in payload:
+        frontend = require_keys(
+            payload["frontend_options"], {"source_kind", "options"}, "frontend options"
+        )
+        if (
+            frontend["source_kind"]
+            not in {
+                "regex",
+                "ebnf",
+                "json_schema",
+                "json_object",
+                "lark",
+                "choice",
+                "structural_tag",
+            }
+            or normalize_frontend_options(frontend["source_kind"], frontend["options"])
+            != frontend["options"]
+        ):
+            raise ValueError("invalid semantic frontend options")
+    risks = payload.get("semantic_risks", [])
+    if not isinstance(risks, list) or not all(isinstance(risk, str) for risk in risks):
+        raise ValueError("invalid semantic risk record")
     _validate_version(payload, GRAMMAR_FORMAT)
     if payload["profile_id"] != profile.profile_id:
         raise ValueError("mixed grammar profile identity mismatch")
@@ -548,8 +638,10 @@ def _load_grammar(
         "capability manifest",
     )
     if (
-        capability["mode"] != "fsm-r3-strict-v1"
-        or capability["semantic_gate"] != "passed"
+        capability["mode"]
+        != ("experimental-unproven-v1" if artifact_experimental else "fsm-r3-strict-v1")
+        or capability["semantic_gate"]
+        != ("risk-recorded" if artifact_experimental else "passed")
         or type(capability["max_threads"]) is not int
         or capability["max_threads"] != 1
         or capability["cache_enabled"] is not False
@@ -559,21 +651,21 @@ def _load_grammar(
         )
     grammar = payload["grammar_json"]
     try:
-        validate_optimized_grammar(grammar)
-        plan = require_keys(payload["plan_json"], _PLAN_KEYS, "byte compilation plan")
+        validate_optimized_grammar(grammar, experimental_unproven=artifact_experimental)
+        plan = _validate_plan_fields(payload["plan_json"], grammar)
         if (
             plan["format"] != "xgrammar-mixed-byte-plan-v1"
             or type(plan["vocab_size"]) is not int
             or plan["vocab_size"] != profile.vocab_size
         ):
             raise ValueError("byte compilation plan version or vocabulary mismatch")
-        for field in _PLAN_KEYS - {"format", "vocab_size"}:
-            _list(plan[field], f"plan {field}")
         if debug_validation:
             # The native compiler still validates and indexes this plan on each
             # actual build. This Python walk is redundant producer diagnostics,
             # not a condition for reusing a successfully compiled context.
-            _validate_plan(plan, grammar, profile)
+            _validate_plan(
+                plan, grammar, profile, experimental_unproven=artifact_experimental
+            )
     except (TypeError, IndexError, KeyError, OverflowError, RecursionError):
         raise ValueError(
             "invalid mixed Grammar or compilation plan structure"
@@ -585,6 +677,13 @@ def _debug_validation_enabled() -> bool:
     value = os.environ.get(_DEBUG_ENV, "0")
     if value not in {"0", "1"}:
         raise ValueError(f"{_DEBUG_ENV} must be 0 or 1")
+    return value == "1"
+
+
+def _experimental_enabled() -> bool:
+    value = os.environ.get(_EXPERIMENTAL_ENV, "0")
+    if value not in {"0", "1"}:
+        raise ValueError(f"{_EXPERIMENTAL_ENV} must be 0 or 1")
     return value == "1"
 
 
@@ -663,14 +762,20 @@ class _ArtifactRegistry:
     Neither policy changes Grammar compilation or token-mask calculations.
     """
 
-    def __init__(self, tokenizer: Any) -> None:
+    def __init__(self, tokenizer: Any, *, experimental_unproven: bool = False) -> None:
         self._process_id = os.getpid()
+        self.experimental_unproven = experimental_unproven
+        self._experimental_environment: str | None = None
         self.debug_validation = _debug_validation_enabled()
         self.max_threads = _compiler_max_threads()
         self._cache_binding = _cache_environment()
         self.rule_cache_enabled, self.cache_limit_bytes, self.cache_diagnostics = (
             _parse_cache_settings(self._cache_binding)
         )
+        if experimental_unproven and self.rule_cache_enabled:
+            raise ValueError(
+                "experimental unproven compilation requires rule cache off"
+            )
         self._mixed = _mixed_tokenizer(tokenizer)
         self._deployment_directory = str(
             getattr(tokenizer, "deployment_directory", None)
@@ -702,6 +807,11 @@ class _ArtifactRegistry:
             raise ValueError(
                 "grammar registry crossed a process boundary; reload tokenizer"
             )
+        if (
+            self._experimental_environment is not None
+            and os.environ.get(_EXPERIMENTAL_ENV, "0") != self._experimental_environment
+        ):
+            raise ValueError("experimental mode changed; create a new service")
         mixed = _mixed_tokenizer(tokenizer)
         if (
             mixed is not self._mixed
@@ -754,6 +864,7 @@ class _ArtifactRegistry:
                 debug_validation=self.debug_validation,
                 directory=self._directory,
                 retained_fields=retained_fields,
+                experimental_unproven=self.experimental_unproven,
             )
             snapshot = _GrammarSnapshot(
                 handle,
@@ -779,22 +890,36 @@ class _ArtifactRegistry:
             self._snapshots.pop(handle, None)
 
 
-def _artifact_registry(tokenizer: Any) -> _ArtifactRegistry:
+def _artifact_registry(
+    tokenizer: Any, *, experimental_unproven: bool | None = None
+) -> _ArtifactRegistry:
     """Attach registry ownership to the tokenizer; no global strong references.
 
     vLLM's API process and engine process import their own first snapshots.
     Profile digests and content-addressed handles bind both imports to the same
     bytes. This registry cannot silently follow a directory/profile rotation.
     """
-    registry = getattr(tokenizer, _REGISTRY_ATTRIBUTE, None)
+    from_environment = experimental_unproven is None
+    if from_environment:
+        experimental_unproven = _experimental_enabled()
+    if type(experimental_unproven) is not bool:
+        raise ValueError("experimental_unproven must be a bool")
+    # A relaxed diagnostic import may never populate a strict compiler's
+    # registry or compiled-context cache, even with the same tokenizer object.
+    attribute = _REGISTRY_ATTRIBUTE + ("_experimental" if experimental_unproven else "")
+    registry = getattr(tokenizer, attribute, None)
     if registry is None:
         with _REGISTRY_CREATION_LOCK:
-            registry = getattr(tokenizer, _REGISTRY_ATTRIBUTE, None)
+            registry = getattr(tokenizer, attribute, None)
             if registry is None:
-                registry = _ArtifactRegistry(tokenizer)
-                setattr(tokenizer, _REGISTRY_ATTRIBUTE, registry)
+                registry = _ArtifactRegistry(
+                    tokenizer, experimental_unproven=experimental_unproven
+                )
+                setattr(tokenizer, attribute, registry)
     if not isinstance(registry, _ArtifactRegistry):
         raise ValueError("invalid tokenizer grammar registry")
+    if from_environment and registry._experimental_environment is None:
+        registry._experimental_environment = os.environ.get(_EXPERIMENTAL_ENV, "0")
     registry.assert_binding(tokenizer)
     return registry
 
@@ -825,11 +950,20 @@ class MixedGrammarCompiler:
     independent state-cache calculations over its fixed worker budget.
     """
 
-    def __init__(self, tokenizer: Any, vocab_size: int) -> None:
+    def __init__(
+        self,
+        tokenizer: Any,
+        vocab_size: int,
+        *,
+        experimental_unproven: bool | None = None,
+    ) -> None:
         import xgrammar as xgr
 
         self._tokenizer = tokenizer
-        self._registry = _artifact_registry(tokenizer)
+        self._registry = _artifact_registry(
+            tokenizer, experimental_unproven=experimental_unproven
+        )
+        self.experimental_unproven = self._registry.experimental_unproven
         self._profile = self._registry.profile
         self._max_threads = self._registry.max_threads
         self._rule_cache_enabled = self._registry.rule_cache_enabled
@@ -934,7 +1068,13 @@ class MixedGrammarCompiler:
                     else None
                 )
                 compiled = self._compiler.compile_optimized_byte_grammar(
-                    grammar, snapshot.plan_json
+                    grammar,
+                    snapshot.plan_json,
+                    **(
+                        {"experimental_unproven": True}
+                        if self.experimental_unproven
+                        else {}
+                    ),
                 )
                 if before is not None:
                     # Opt-in evidence distinguishes a real native rule hit from

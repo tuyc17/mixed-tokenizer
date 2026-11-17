@@ -1,0 +1,9 @@
+{
+  "tests": 16,
+  "passed": 16,
+  "elapsed_seconds": 0.332,
+  "log_sha256": "7dc15376b820725e6ceec4e6c2f0961f9e3175344def8a83ff494aaaa1690f4b",
+  "test_source_sha256": "cffa65eb67b061644da1ac551216de4f5b2d1979c349b3a8382623cb40eb9cb8",
+  "library_sha256": "b33c75580358e6038a1cddabcba790ea257a76d4ff40bfc7dbb1d0bc2cba9f26",
+  "native_semantic_diagnostic": "TagDispatch max_chars=3 rejects second UTF-8 byte of split-token 中 after OK; matched native/mixed behavior is recorded, not claimed semantically valid."
+}

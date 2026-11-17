@@ -2,6 +2,10 @@
 
 本目录收录已确认方案3的设计、论证、测试规格及 T01–T04 实现与验证资料，供共同开发与部署复现使用。当前配套仓库、版本和发布状态从 [T04 交付说明](T04_HANDOFF.md) 开始；安装、离线构建、服务启动和 API 调用见 [仓库 README](../README.md)。
 
+## 字符预算修复及最新交付
+
+当前发布状态以[字符预算交付说明](CHAR_BUDGET_HANDOFF.md)为准。修复 `max_chars=5` 的真实反例，增量S1/S2/S3见[设计与测试规格](task04_char_budget_fix.md)，执行结果见[修复报告](task04_char_budget_results.md)和[Word报告](design/混淆字节约束解码_方案3_字符预算修复与回归验证.docx)。此前空白配置报告中的字符预算失败、未提交和未推送状态保留为修复前证据；不能用于描述最新版本。
+
 ## 当前执行状态与阅读顺序
 
 2026-11-16 用户已确认 T04 性能优化并授权本地提交及远端发布。发布检查点使用 `demo-t04-optimized`，直接推送既有默认分支 `demo/scheme3`；实际提交与推送结果见 [T04 交付说明](T04_HANDOFF.md)。优化前检查点仍为 `demo-t04-performance-baseline`，提交见 [CHECKPOINTS.md](CHECKPOINTS.md)。本次不新增 CPU 异步平台适配，不启动 MTP 或边云开发，也不引入方案3.1产物。
@@ -100,3 +104,13 @@ T02历史证据只验证完整目标tokenizer资产与固定随机权重小模�
 - [固定原资产归档摘要](source_archive_manifest.json)
 - [新随机映射真实 E2E 复验](handoff_e2e_results.json)
 - [标准 API 示例实测](handoff_api_results.json)
+
+## 空白配置与未证明范围实际编译复测 待审
+
+- [设计与测试合同](task04_unproven_compile.md)
+- [结果摘要](task04_unproven_results.md)
+- [完整审阅报告](design/混淆字节约束解码_方案3_空白配置修复与实际编译一致性复测.docx)
+- [字符预算实际反例](task04_unproven_character_budget.md)
+- [XML编译路径差异](task04_unproven_xml_trace.md)
+- [真实HTTP复现](task04_unproven_http.md)
+- [结果与源码证据清单](results/task04-unproven/review-manifest.json)

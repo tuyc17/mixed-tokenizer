@@ -1,0 +1,1419 @@
+{
+  "all_pass": true,
+  "compiled_pairs_audited": 170,
+  "character_budget_candidates": 10,
+  "non_character_candidates_unchanged": 160,
+  "note": "Every actual mixed budget artifact contains the predicate. Public native CompiledGrammar absence still denotes its native default; this is not a universal missing-field rejection claim.",
+  "records": [
+    {
+      "id": "AJ01",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "AJ01",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "AJ02",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "AJ02",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "AJ03",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "AJ03",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "AJ04",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "AJ04",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "AJ05",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "AJ05",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "BUD01",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "BUD01",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "BUD02",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "BUD02",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "BUD03",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "BUD03",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "BUD04",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "BUD04",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "BUD05",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "BUD05",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CF01",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CF01",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CF02",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CF02",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CF03",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CF03",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CF04",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CF04",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CF05",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CF05",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CH01",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CH01",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CH02",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CH02",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CH03",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CH03",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CH04",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CH04",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CH05",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CH05",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CHAR01",
+      "profile": "P4",
+      "has_character_budget": true,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": true,
+      "mixed_plan_field_present": true,
+      "distinct_byte_count": 192,
+      "byte_count": 192,
+      "compiled_and_plan_predicates_equal": true,
+      "prefix_binds_mapped_ascii": true,
+      "normalized_predicate_equal": true
+    },
+    {
+      "id": "CHAR01",
+      "profile": "P6",
+      "has_character_budget": true,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": true,
+      "mixed_plan_field_present": true,
+      "distinct_byte_count": 192,
+      "byte_count": 192,
+      "compiled_and_plan_predicates_equal": true,
+      "prefix_binds_mapped_ascii": true,
+      "normalized_predicate_equal": true
+    },
+    {
+      "id": "CHAR02",
+      "profile": "P4",
+      "has_character_budget": true,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": true,
+      "mixed_plan_field_present": true,
+      "distinct_byte_count": 192,
+      "byte_count": 192,
+      "compiled_and_plan_predicates_equal": true,
+      "prefix_binds_mapped_ascii": true,
+      "normalized_predicate_equal": true
+    },
+    {
+      "id": "CHAR02",
+      "profile": "P6",
+      "has_character_budget": true,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": true,
+      "mixed_plan_field_present": true,
+      "distinct_byte_count": 192,
+      "byte_count": 192,
+      "compiled_and_plan_predicates_equal": true,
+      "prefix_binds_mapped_ascii": true,
+      "normalized_predicate_equal": true
+    },
+    {
+      "id": "CHAR03",
+      "profile": "P4",
+      "has_character_budget": true,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": true,
+      "mixed_plan_field_present": true,
+      "distinct_byte_count": 192,
+      "byte_count": 192,
+      "compiled_and_plan_predicates_equal": true,
+      "prefix_binds_mapped_ascii": true,
+      "normalized_predicate_equal": true
+    },
+    {
+      "id": "CHAR03",
+      "profile": "P6",
+      "has_character_budget": true,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": true,
+      "mixed_plan_field_present": true,
+      "distinct_byte_count": 192,
+      "byte_count": 192,
+      "compiled_and_plan_predicates_equal": true,
+      "prefix_binds_mapped_ascii": true,
+      "normalized_predicate_equal": true
+    },
+    {
+      "id": "CHAR04",
+      "profile": "P4",
+      "has_character_budget": true,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": true,
+      "mixed_plan_field_present": true,
+      "distinct_byte_count": 192,
+      "byte_count": 192,
+      "compiled_and_plan_predicates_equal": true,
+      "prefix_binds_mapped_ascii": true,
+      "normalized_predicate_equal": true
+    },
+    {
+      "id": "CHAR04",
+      "profile": "P6",
+      "has_character_budget": true,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": true,
+      "mixed_plan_field_present": true,
+      "distinct_byte_count": 192,
+      "byte_count": 192,
+      "compiled_and_plan_predicates_equal": true,
+      "prefix_binds_mapped_ascii": true,
+      "normalized_predicate_equal": true
+    },
+    {
+      "id": "CHAR05",
+      "profile": "P4",
+      "has_character_budget": true,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": true,
+      "mixed_plan_field_present": true,
+      "distinct_byte_count": 192,
+      "byte_count": 192,
+      "compiled_and_plan_predicates_equal": true,
+      "prefix_binds_mapped_ascii": true,
+      "normalized_predicate_equal": true
+    },
+    {
+      "id": "CHAR05",
+      "profile": "P6",
+      "has_character_budget": true,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": true,
+      "mixed_plan_field_present": true,
+      "distinct_byte_count": 192,
+      "byte_count": 192,
+      "compiled_and_plan_predicates_equal": true,
+      "prefix_binds_mapped_ascii": true,
+      "normalized_predicate_equal": true
+    },
+    {
+      "id": "CR01",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CR01",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CR02",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CR02",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CR03",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CR03",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CR04",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CR04",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CR05",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "CR05",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FC01",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FC01",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FC02",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FC02",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FC03",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FC03",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FC04",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FC04",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FC05",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FC05",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FMT01",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FMT01",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FMT02",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FMT02",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FMT03",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FMT03",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FMT04",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FMT04",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FMT05",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "FMT05",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "JO01",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "JO01",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "JO02",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "JO02",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "JO03",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "JO03",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "JO04",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "JO04",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "JO05",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "JO05",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LARK01",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LARK01",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LARK02",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LARK02",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LARK03",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LARK03",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LARK04",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LARK04",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LARK05",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LARK05",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LAZY01",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LAZY01",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LAZY02",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LAZY02",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LAZY03",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LAZY03",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LAZY04",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LAZY04",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LAZY05",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "LAZY05",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "RJ01",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "RJ01",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "RJ02",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "RJ02",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "RJ03",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "RJ03",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "RJ04",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "RJ04",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "RJ05",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "RJ05",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TAG01",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TAG01",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TAG02",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TAG02",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TAG03",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TAG03",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TAG04",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TAG04",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TAG05",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TAG05",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TOK01",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TOK01",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TOK02",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TOK02",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TOK03",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TOK03",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TOK04",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TOK04",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TOK05",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "TOK05",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "UQ01",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "UQ01",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "UQ02",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "UQ02",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "UQ03",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "UQ03",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "UQ04",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "UQ04",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "UQ05",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "UQ05",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "WS01",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "WS01",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "WS02",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "WS02",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "WS03",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "WS03",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "WS04",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "WS04",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "WS05",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "WS05",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "XML01",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "XML01",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "XML02",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "XML02",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "XML03",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "XML03",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "XML04",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "XML04",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "XML05",
+      "profile": "P4",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    },
+    {
+      "id": "XML05",
+      "profile": "P6",
+      "has_character_budget": false,
+      "native_compiled_uses_default": true,
+      "candidate_compiled_field_present": false,
+      "mixed_plan_field_present": false
+    }
+  ]
+}

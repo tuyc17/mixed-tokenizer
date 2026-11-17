@@ -108,7 +108,9 @@ def mapped_ranges(
     return ranges
 
 
-def _validate_fsm(fsm: dict, num_rules: int) -> None:
+def _validate_fsm(
+    fsm: dict, num_rules: int, *, experimental_unproven: bool = False
+) -> None:
     require_keys(fsm, {"edges", "edge_aux_data", "edge_num"}, "FSM")
     require_keys(fsm["edges"], {"data_", "indptr_"}, "FSM adjacency")
     data, pointers = fsm["edges"]["data_"], fsm["edges"]["indptr_"]
@@ -156,6 +158,18 @@ def _validate_fsm(fsm: dict, num_rules: int) -> None:
                 or (maximum != -1 and maximum < minimum)
             ):
                 raise ValueError("invalid repeat parameters")
+        elif experimental_unproven and lower == -3:
+            pass  # EOS is an ID-domain control edge, never a permuted byte.
+        elif experimental_unproven and lower in {-5, -6}:
+            if not 0 <= upper < len(aux):
+                raise ValueError("invalid token-set auxiliary index")
+            count = aux[upper]
+            if (
+                count < 0
+                or upper + 1 + count > len(aux)
+                or any(token_id < 0 for token_id in aux[upper + 1 : upper + 1 + count])
+            ):
+                raise ValueError("invalid token-set auxiliary layout")
         else:
             raise ValueError("token/EOS/tag edge is outside the byte-only mode")
 
@@ -173,7 +187,9 @@ def reachable_states(fsm: dict, start: int) -> set[int]:
     return seen
 
 
-def validate_optimized_grammar(grammar: dict, *, require_clean: bool = True) -> None:
+def validate_optimized_grammar(
+    grammar: dict, *, require_clean: bool = True, experimental_unproven: bool = False
+) -> None:
     """Check the bounded regular grammar subset before passing JSON into FFI.
 
     Byte cycles and right-linear rule recursion are allowed. Native lowering
@@ -187,7 +203,7 @@ def validate_optimized_grammar(grammar: dict, *, require_clean: bool = True) -> 
         raise ValueError("require the fixed optimized Grammar format")
     if not isinstance(rules, list) or not 1 <= len(rules) <= MAX_RULES:
         raise ValueError("grammar rule limit")
-    if grammar["suffix_stop_infos"]:
+    if grammar["suffix_stop_infos"] and not experimental_unproven:
         raise ValueError("suffix/capture metadata is not supported")
     if type(grammar["root_rule_id"]) is not int or not 0 <= grammar[
         "root_rule_id"
@@ -210,13 +226,19 @@ def validate_optimized_grammar(grammar: dict, *, require_clean: bool = True) -> 
             raise ValueError("invalid body expression")
         if type(rule[2]) is not int or not -1 <= rule[2] < len(pointers):
             raise ValueError("invalid lookahead expression")
-        if type(rule[3]) is not bool or rule[4:] != [-1, -1, "", False, None]:
+        if type(rule[3]) is not bool or (
+            not experimental_unproven and rule[4:] != [-1, -1, "", False, None]
+        ):
             raise ValueError("budget/capture/lazy/temperature is not supported")
     fsms = grammar["per_rule_fsms"]
     if not isinstance(fsms, list) or len(fsms) != len(rules):
         raise ValueError("per-rule FSMs required")
     if grammar["complete_fsm"] is not None:
-        _validate_fsm(grammar["complete_fsm"], len(rules))
+        _validate_fsm(
+            grammar["complete_fsm"],
+            len(rules),
+            experimental_unproven=experimental_unproven,
+        )
     references, calls = [], []
     for entry in fsms:
         if (
@@ -227,7 +249,7 @@ def validate_optimized_grammar(grammar: dict, *, require_clean: bool = True) -> 
         ):
             raise ValueError("unsupported per-rule FSM layout")
         fsm, start, ends, is_dfa, shared_edge_count = entry[0]
-        _validate_fsm(fsm, len(rules))
+        _validate_fsm(fsm, len(rules), experimental_unproven=experimental_unproven)
         count = len(fsm["edges"]["indptr_"]) - 1
         if type(start) is not int or not 0 <= start < count or type(is_dfa) is not bool:
             raise ValueError("invalid FSM start or DFA flag")
@@ -266,6 +288,10 @@ def validate_optimized_grammar(grammar: dict, *, require_clean: bool = True) -> 
                 stack.extend(references[ref] - seen)
         reachable_rules.append(seen)
     for rule_id, local_calls in enumerate(calls):
+        if experimental_unproven:
+            # A recursive graph is structurally valid. Its actual compiler
+            # result, not membership in the existing proof, decides this test.
+            continue
         fsm, _, ends, _, _ = fsms[rule_id][0]
         adjacency, indptr = fsm["edges"]["data_"], fsm["edges"]["indptr_"]
         for ref, kind, continuation in local_calls:
@@ -310,9 +336,13 @@ def _translate_fsm(original: dict, permutation: BytePermutation) -> dict:
     return result
 
 
-def translate_optimized_grammar(original: dict, permutation: BytePermutation) -> dict:
+def translate_optimized_grammar(
+    original: dict, permutation: BytePermutation, *, experimental_unproven: bool = False
+) -> dict:
     """Relabel executable graphs and remove all unneeded source AST spellings."""
-    validate_optimized_grammar(original, require_clean=False)
+    validate_optimized_grammar(
+        original, require_clean=False, experimental_unproven=experimental_unproven
+    )
     result = copy.deepcopy(original)
     if original["complete_fsm"] is not None:
         result["complete_fsm"] = _translate_fsm(original["complete_fsm"], permutation)
@@ -331,16 +361,32 @@ def translate_optimized_grammar(original: dict, permutation: BytePermutation) ->
     result["grammar_expr_indptr"] = list(range(0, 2 * count, 2))
     for index, rule in enumerate(result["rules"]):
         rule[0] = f"r{index}"
-    validate_optimized_grammar(result)
+    validate_optimized_grammar(result, experimental_unproven=experimental_unproven)
     return result
 
 
 def translate_compilation_plan(original: dict, permutation: BytePermutation) -> dict:
-    """Translate query byte labels; preserve interval events and outcomes."""
+    """Translate byte predicates and queries; preserve their original meaning.
+
+    Character budgets count original UTF-8 codepoint starts. Applying the
+    native UTF-8 bit test to arbitrary permuted bytes changes that count, even
+    for ASCII text. Transport the predicate's set image alongside the graph;
+    the compiler and runtime can then count without restoring original bytes.
+    """
     result = copy.deepcopy(original)
     result["ascii_bytes"] = [
         permutation.table[value] for value in original["ascii_bytes"]
     ]
+    if "utf8_start_bytes" in original:
+        starts = original["utf8_start_bytes"]
+        expected = list(range(128)) + list(range(192, 256))
+        if starts != expected:
+            raise ValueError(
+                "original character-start predicate differs from native UTF-8"
+            )
+        # Preserve the preparation order, just as for ascii_bytes. This also
+        # lets import validation bind the first 128 entries to mapped ASCII.
+        result["utf8_start_bytes"] = [permutation.table[byte] for byte in starts]
     for observer in result["observers"]:
         for node in observer["nodes"]:
             for edge in node["edges"]:

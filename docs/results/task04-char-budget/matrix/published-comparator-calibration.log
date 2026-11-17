@@ -1,0 +1,9 @@
+test_corrupt_truncated_duplicate_or_unmapped_predicate_is_not_hidden (__main__.PredicateComparisonTests.test_corrupt_truncated_duplicate_or_unmapped_predicate_is_not_hidden) ... ok
+test_native_default_and_exact_inverse_labels (__main__.PredicateComparisonTests.test_native_default_and_exact_inverse_labels) ... ok
+test_plan_default_is_expanded_without_removing_other_fields (__main__.PredicateComparisonTests.test_plan_default_is_expanded_without_removing_other_fields) ... ok
+test_unknown_metadata_still_compared (__main__.PredicateComparisonTests.test_unknown_metadata_still_compared) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.004s
+
+OK

@@ -1,0 +1,60 @@
+{
+  "base_commit": "431f482608a354d5ef8f3c494738ec44d4a03f6c",
+  "status": "READY_FOR_REVIEW_NOT_COMMITTED",
+  "scheme": "scheme3",
+  "scope": "native whitespace alignment and opt-in actual compilation beyond proof gates",
+  "cases": 85,
+  "main_cases": 65,
+  "main_dual_profile_pass": 60,
+  "main_cases_with_mask_mismatch": 5,
+  "profile_attempts": 170,
+  "serialized_fields_equal": 170,
+  "mask_trace_equal": 161,
+  "mask_trace_mismatch": 9,
+  "native_semantic_defect_cases": 5,
+  "full_mask_comparisons": 1904,
+  "whole_directory_snapshot_unchanged": false,
+  "execution_dependency_snapshot_unchanged": true,
+  "snapshot_note": "Only an unimported sibling HTTP runner changed during compile matrix; original false retained in combined-final.",
+  "unit_suite": {
+    "passed": 230,
+    "seconds": 311.162,
+    "skipped": 0
+  },
+  "additional_cli_tests": 1,
+  "comparison_oracle_tests": 5,
+  "http": {
+    "real_services": 6,
+    "requests": 30,
+    "matched_output_pairs": 20,
+    "complete_eos": 18,
+    "valid_prefix_truncated": 12,
+    "full_mask_comparisons": 1444
+  },
+  "experimental_rule_cache": false,
+  "native_library_sha256": "10c533e85e171f25f83fa12f71ea23e4d68e341ca2a74723b979dc36e902dcb2",
+  "source_sha256": {
+    "src/mixed_tokenizer/grammar_build.py": "8d63227f55b9bd9fd96df7a84f2b3943342c5c8f092ad37d63d57e7968a8f068",
+    "src/mixed_tokenizer/grammar_gate.py": "f0750d878794358169d73aa7ab3b125555628352144b3710a4753e4879c1a082",
+    "src/mixed_tokenizer/grammar_ir.py": "2bdbd9525ab2294034b9fdcb278569416e406a11518f126f3438f60dbf4310d5",
+    "src/mixed_tokenizer/grammar_options.py": "8d650bdb0b22e9993dac14c492472cf0a080d5315ac59a81ee424bfe28a3afc4",
+    "src/mixed_tokenizer/grammar_runtime.py": "1e6fb7c46cb1fc495164787ce61c32cc62f498dd23de0a8177e5406d09772c94"
+  },
+  "evidence_sha256": {
+    "cases-final.json": "5cab1b5a98e559069235aa64241868a9171c08afaa318721564740d04b0392d7",
+    "char01_minimal_counterexample.json": "0b9dbc3b2948ac5f65168413c3633a49802f7ab45ef6b6d3f6227b7028fdd3ac",
+    "character_budget_five_cases.json": "d4214c639a7587c5fee30eeb85aed3b4b9f14208db67b3a9e14ad2c99d9ad609",
+    "cli-test.log": "e5ed06c64a129b796d35a65ea2810d0ccf2eb54c2edad65734130a9fe4454eb9",
+    "combined-final-metrics.json": "4691498530a0c24cf98fe0fa3368d78dd08f0dfb00e7890bf5d39a85f398cd8a",
+    "combined-final.json": "dd6a81b934c64ae16ddd1673f5f3d21959e1984bfa15a89461ff06f31e79b872",
+    "http-summary.json": "9c517fc1d2398f75089622ca2355099de62c1bdeed46191d5ed528c67e298725",
+    "patch-verification.json": "1ef6894a65ffadb4ea7d48aec81f21f5833edab436941c4b3d642a61fbe0e5ba",
+    "regression-tests.log": "b16e96b7dbd37bd9108c136fcae943ae20fc1874c32dba14ca4094668236e5e2",
+    "xml01_trace_summary.json": "71071a0e9d7389e3446cf481013380af0b4e442db6da111b32fd4eaddffe60eb"
+  },
+  "document": {
+    "path": "report/output/混淆字节约束解码_方案3_空白配置修复与实际编译一致性复测.docx",
+    "sha256": "1477ceb58364f6a17cc3fd639a1d0036b734ee2d481c8f3dd50c12f66bf9806f",
+    "pages": 10
+  }
+}

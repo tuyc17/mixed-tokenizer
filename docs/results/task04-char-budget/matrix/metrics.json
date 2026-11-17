@@ -1,0 +1,126 @@
+{
+  "case_count": 85,
+  "unique_case_ids": 85,
+  "case_statuses": {
+    "COMPILED_ARTIFACT_EQUAL": 80,
+    "NATIVE_SEMANTIC_DEFECT": 5
+  },
+  "categories": {
+    "AJ": {
+      "COMPILED_ARTIFACT_EQUAL": 5
+    },
+    "rule_token_budget": {
+      "COMPILED_ARTIFACT_EQUAL": 5
+    },
+    "CF": {
+      "COMPILED_ARTIFACT_EQUAL": 5
+    },
+    "choice_entry": {
+      "COMPILED_ARTIFACT_EQUAL": 5
+    },
+    "unicode_character_budget": {
+      "COMPILED_ARTIFACT_EQUAL": 5
+    },
+    "CR": {
+      "NATIVE_SEMANTIC_DEFECT": 5
+    },
+    "FC": {
+      "COMPILED_ARTIFACT_EQUAL": 5
+    },
+    "schema_format_options": {
+      "COMPILED_ARTIFACT_EQUAL": 5
+    },
+    "JO": {
+      "COMPILED_ARTIFACT_EQUAL": 5
+    },
+    "lark_frontend": {
+      "COMPILED_ARTIFACT_EQUAL": 5
+    },
+    "lazy_suffix_stop": {
+      "COMPILED_ARTIFACT_EQUAL": 5
+    },
+    "RJ": {
+      "COMPILED_ARTIFACT_EQUAL": 5
+    },
+    "structural_tag": {
+      "COMPILED_ARTIFACT_EQUAL": 5
+    },
+    "token_terminals": {
+      "COMPILED_ARTIFACT_EQUAL": 5
+    },
+    "UQ": {
+      "COMPILED_ARTIFACT_EQUAL": 5
+    },
+    "WS": {
+      "COMPILED_ARTIFACT_EQUAL": 5
+    },
+    "xml_tool_parameter_styles": {
+      "COMPILED_ARTIFACT_EQUAL": 5
+    }
+  },
+  "populations": {
+    "unproved_native": {
+      "COMPILED_ARTIFACT_EQUAL": 65
+    },
+    "proved_language_missing_entry": {
+      "COMPILED_ARTIFACT_EQUAL": 5
+    },
+    "native_defect_diagnostic": {
+      "NATIVE_SEMANTIC_DEFECT": 5,
+      "COMPILED_ARTIFACT_EQUAL": 5
+    },
+    "proved_control": {
+      "COMPILED_ARTIFACT_EQUAL": 5
+    }
+  },
+  "profiles": {
+    "P4": {
+      "attempted": 85,
+      "compiled": 85,
+      "serialized_equal": 85,
+      "cache_equal": 85,
+      "positive_mask_trace_equal": 85,
+      "positive_mask_comparisons": 960,
+      "native_semantic_warning": 5,
+      "inspect_traces": 17,
+      "inspect_trace_equal": 16,
+      "inspect_preserves_native_cache": 17,
+      "inspect_preserves_candidate_cache": 17,
+      "negative_boundary_observations": 7,
+      "negative_both_rejected": 7,
+      "negative_mask_comparisons": 21,
+      "empty_boundary_observations": 5,
+      "empty_boundary_equivalent": 5,
+      "empty_native_complete": 5,
+      "empty_candidate_complete": 5,
+      "empty_mask_comparisons": 24
+    },
+    "P6": {
+      "attempted": 85,
+      "compiled": 85,
+      "serialized_equal": 85,
+      "cache_equal": 85,
+      "positive_mask_trace_equal": 85,
+      "positive_mask_comparisons": 960,
+      "native_semantic_warning": 5,
+      "inspect_traces": 17,
+      "inspect_trace_equal": 16,
+      "inspect_preserves_native_cache": 17,
+      "inspect_preserves_candidate_cache": 17,
+      "negative_boundary_observations": 7,
+      "negative_both_rejected": 7,
+      "negative_mask_comparisons": 21,
+      "empty_boundary_observations": 5,
+      "empty_boundary_equivalent": 5,
+      "empty_native_complete": 5,
+      "empty_candidate_complete": 5,
+      "empty_mask_comparisons": 24
+    }
+  },
+  "differences": [],
+  "execution_dependency_snapshot_unchanged": true,
+  "actual_native_libraries": [
+    "b33c75580358e6038a1cddabcba790ea257a76d4ff40bfc7dbb1d0bc2cba9f26"
+  ],
+  "cases_sha256": "5cab1b5a98e559069235aa64241868a9171c08afaa318721564740d04b0392d7"
+}

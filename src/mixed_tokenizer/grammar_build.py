@@ -29,6 +29,7 @@ from .grammar_ir import (
     translate_optimized_grammar,
     translate_tokenizer_info,
 )
+from .grammar_options import frontend_options_from_vllm, normalize_frontend_options
 from .reference import load_reference
 from .runtime import MixedTokenizer
 
@@ -113,9 +114,11 @@ def build_profile(
     }
 
 
-def source_grammar(kind: str, source: str | dict):
+def source_grammar(kind: str, source, *, frontend_options=None, tokenizer_info=None):
     """Use the fixed native semantic frontend; never permute schema syntax."""
     import xgrammar as xgr
+
+    options = normalize_frontend_options(kind, frontend_options)
 
     if kind == "regex":
         from vllm.v1.structured_output.utils import compile_regex_with_timeout
@@ -128,17 +131,37 @@ def source_grammar(kind: str, source: str | dict):
         )
     if kind == "ebnf":
         return xgr.Grammar.from_ebnf(source)
-    if kind != "json_schema":
+    if kind == "lark":
+        return xgr.Grammar.from_lark(source, tokenizer_info=tokenizer_info)
+    if kind == "choice":
+        from vllm.v1.structured_output.utils import choice_as_grammar
+
+        return xgr.Grammar.from_ebnf(choice_as_grammar(source))
+    if kind == "structural_tag":
+        document = json.loads(source) if isinstance(source, str) else source
+        if "structures" in document:
+            return xgr.Grammar.from_structural_tag(
+                [
+                    xgr.StructuralTagItem(
+                        begin=item["begin"],
+                        schema=json.dumps(item["schema"]),
+                        end=item["end"],
+                    )
+                    for item in document["structures"]
+                ],
+                document["triggers"],
+            )
+        return xgr.Grammar.from_structural_tag(document)
+    if kind == "json_object":
+        source = {"type": "object"}
+    elif kind != "json_schema":
         raise ValueError("unsupported schema kind")
+    if options["separators"] is not None:
+        options["separators"] = tuple(options["separators"])
     return xgr.Grammar.from_json_schema(
         json.dumps(source, ensure_ascii=False) if isinstance(source, dict) else source,
-        any_whitespace=False,
-        indent=None,
-        separators=(",", ":"),
-        strict_mode=True,
-        max_whitespace_cnt=None,
         print_converted_ebnf=False,
-        any_order=False,
+        **options,
     )
 
 
@@ -231,15 +254,22 @@ def build_grammar(
     *,
     dumps_dir: Path | None = None,
     diagnostic_only: bool = False,
+    frontend_options: dict | None = None,
+    experimental_unproven: bool = False,
 ) -> dict:
     """Produce a bound, sanitized byte artifact for native cache reconstruction.
 
     diagnostic_only is an offline test capability, never a service flag. The
     online loader rejects that marker unconditionally, even for a valid hash.
     """
-    from .grammar_gate import semantic_gate
+    from .grammar_gate import semantic_gate, semantic_risks
 
     start = time.perf_counter()
+    if type(experimental_unproven) is not bool:
+        raise TypeError("experimental_unproven must be a bool")
+    if diagnostic_only and experimental_unproven:
+        raise ValueError("diagnostic_only is not the experimental compilation mode")
+    options = normalize_frontend_options(kind, frontend_options)
     if not diagnostic_only:
         validate_source_schema(kind, source)
     xgr, mixed, permutation, original_info, mixed_info = _trusted_context(
@@ -261,12 +291,21 @@ def build_grammar(
     ):
         raise ValueError("grammar build/profile binding mismatch")
     compiler = xgr.GrammarCompiler(original_info, **COMPILE_OPTIONS)
-    prepared = json.loads(compiler.prepare_byte_grammar(source_grammar(kind, source)))
+    grammar_source = source_grammar(
+        kind, source, frontend_options=options, tokenizer_info=original_info
+    )
+    prepare_kwargs = {"experimental_unproven": True} if experimental_unproven else {}
+    prepared = json.loads(
+        compiler.prepare_byte_grammar(grammar_source, **prepare_kwargs)
+    )
     original_grammar = json.loads(prepared["grammar_json"])
     original_plan = json.loads(prepared["plan_json"])
-    if not diagnostic_only:
+    risks = semantic_risks(original_grammar) if experimental_unproven else []
+    if not diagnostic_only and not experimental_unproven:
         semantic_gate(original_grammar)
-    grammar = translate_optimized_grammar(original_grammar, permutation)
+    grammar = translate_optimized_grammar(
+        original_grammar, permutation, experimental_unproven=experimental_unproven
+    )
     plan = translate_compilation_plan(original_plan, permutation)
     grammar_payload = {
         "format": GRAMMAR_FORMAT,
@@ -279,12 +318,22 @@ def build_grammar(
         "grammar_json": grammar,
         "plan_json": plan,
         "capability_manifest": {
-            "mode": "fsm-r3-strict-v1",
-            "semantic_gate": "diagnostic-only" if diagnostic_only else "passed",
+            "mode": "experimental-unproven-v1"
+            if experimental_unproven
+            else "fsm-r3-strict-v1",
+            "semantic_gate": "risk-recorded"
+            if experimental_unproven
+            else ("diagnostic-only" if diagnostic_only else "passed"),
             "max_threads": 1,
             "cache_enabled": False,
         },
     }
+    # Add semantic parameters to the content-addressed artifact. Old artifacts
+    # remain readable; a True/False whitespace switch can never reuse a handle.
+    grammar_payload["frontend_options"] = {"source_kind": kind, "options": options}
+    if experimental_unproven:
+        grammar_payload["experimental_unproven"] = True
+        grammar_payload["semantic_risks"] = risks
     digest = digest_json(grammar_payload)
     artifact_envelope = {"payload": grammar_payload, "sha256": digest}
     handle = "mgram_" + digest
@@ -300,12 +349,19 @@ def build_grammar(
         "handle": handle,
         "path": str(artifact_path.resolve()),
         "diagnostic_only": diagnostic_only,
+        "experimental_unproven": experimental_unproven,
+        "effective_frontend_options": options,
+        "semantic_risks": risks,
         "grammar": size_record(grammar),
         "plan": size_record(plan),
         "envelope": size_record(artifact_envelope),
         "prepare_and_export_seconds": time.perf_counter() - start,
     }
     if dumps_dir is not None:
+        _write_new(
+            Path(dumps_dir) / "effective_frontend_options.json",
+            {"source_kind": kind, "options": options},
+        )
         # Trusted report evidence is intentionally outside the online directory.
         _write_new(
             Path(dumps_dir) / "original_optimized_grammar.json", original_grammar
@@ -330,19 +386,38 @@ def main() -> None:
         else:
             sub.add_argument("--profile", type=Path, required=True)
             sub.add_argument(
-                "--kind", choices=("regex", "ebnf", "json_schema"), required=True
+                "--kind",
+                choices=(
+                    "regex",
+                    "ebnf",
+                    "json_schema",
+                    "json_object",
+                    "lark",
+                    "choice",
+                    "structural_tag",
+                ),
+                required=True,
             )
             sub.add_argument("--source-file", type=Path, required=True)
             sub.add_argument("--output-dir", type=Path, required=True)
             sub.add_argument("--dumps-dir", type=Path)
             sub.add_argument("--diagnostic-only", action="store_true")
+            sub.add_argument("--experimental-unproven", action="store_true")
+            sub.add_argument("--frontend-options", type=Path)
+            sub.add_argument(
+                "--disable-any-whitespace",
+                action="store_true",
+                help="Use native vLLM compact JSON mode (default: allow whitespace)",
+            )
     args = parser.parse_args()
     common = (args.source_dir, args.artifact, args.trusted_map)
     if args.command == "profile":
         result = build_profile(*common, args.tokenizer_dir)
     else:
+        if args.frontend_options and args.disable_any_whitespace:
+            parser.error("use --frontend-options or --disable-any-whitespace, not both")
         source = args.source_file.read_text(encoding="utf-8")
-        if args.kind == "json_schema":
+        if args.kind in {"json_schema", "json_object", "choice", "structural_tag"}:
             source = json.loads(source)
         result = build_grammar(
             *common,
@@ -352,6 +427,14 @@ def main() -> None:
             args.output_dir,
             dumps_dir=args.dumps_dir,
             diagnostic_only=args.diagnostic_only,
+            experimental_unproven=args.experimental_unproven,
+            frontend_options=(
+                load_json(args.frontend_options)
+                if args.frontend_options
+                else frontend_options_from_vllm(args.disable_any_whitespace)
+                if args.kind in {"json_schema", "json_object"}
+                else None
+            ),
         )
     print(json.dumps(result, ensure_ascii=False, indent=2))
 

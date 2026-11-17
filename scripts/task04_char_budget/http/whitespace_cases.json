@@ -1,0 +1,152 @@
+[
+  {
+    "id": "WS01",
+    "category": "WS",
+    "scenario": "可读工具结果",
+    "native_kind": "json_schema",
+    "source": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "ok"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "witness": "{\n  \"status\": \"ok\"\n}",
+    "native_options": {
+      "any_whitespace": true
+    },
+    "expectation": "CONFIG_GAP",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"type\": \"object\", \"properties\": {\"status\": {\"enum\": [\"ok\"]}}, \"required\": [\"status\"], \"additionalProperties\": false}"
+      }
+    }
+  },
+  {
+    "id": "WS02",
+    "category": "WS",
+    "scenario": "可读执行计划",
+    "native_kind": "json_schema",
+    "source": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "run_tests"
+          ]
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "witness": "{\n  \"action\": \"run_tests\"\n}",
+    "native_options": {
+      "any_whitespace": true
+    },
+    "expectation": "CONFIG_GAP",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"type\": \"object\", \"properties\": {\"action\": {\"enum\": [\"run_tests\"]}}, \"required\": [\"action\"], \"additionalProperties\": false}"
+      }
+    }
+  },
+  {
+    "id": "WS03",
+    "category": "WS",
+    "scenario": "可读文件清单",
+    "native_kind": "json_schema",
+    "source": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "enum": [
+            "src/main.py"
+          ]
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "witness": "{\n  \"path\": \"src/main.py\"\n}",
+    "native_options": {
+      "any_whitespace": true
+    },
+    "expectation": "CONFIG_GAP",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"type\": \"object\", \"properties\": {\"path\": {\"enum\": [\"src/main.py\"]}}, \"required\": [\"path\"], \"additionalProperties\": false}"
+      }
+    }
+  },
+  {
+    "id": "WS04",
+    "category": "WS",
+    "scenario": "可读诊断",
+    "native_kind": "json_schema",
+    "source": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "enum": [
+            "warning"
+          ]
+        }
+      },
+      "required": [
+        "level"
+      ],
+      "additionalProperties": false
+    },
+    "witness": "{\n  \"level\": \"warning\"\n}",
+    "native_options": {
+      "any_whitespace": true
+    },
+    "expectation": "CONFIG_GAP",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"type\": \"object\", \"properties\": {\"level\": {\"enum\": [\"warning\"]}}, \"required\": [\"level\"], \"additionalProperties\": false}"
+      }
+    }
+  },
+  {
+    "id": "WS05",
+    "category": "WS",
+    "scenario": "可读审阅结论",
+    "native_kind": "json_schema",
+    "source": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "enum": [
+            "approve"
+          ]
+        }
+      },
+      "required": [
+        "decision"
+      ],
+      "additionalProperties": false
+    },
+    "witness": "{\n  \"decision\": \"approve\"\n}",
+    "native_options": {
+      "any_whitespace": true
+    },
+    "expectation": "CONFIG_GAP",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"type\": \"object\", \"properties\": {\"decision\": {\"enum\": [\"approve\"]}}, \"required\": [\"decision\"], \"additionalProperties\": false}"
+      }
+    }
+  }
+]

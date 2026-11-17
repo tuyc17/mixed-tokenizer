@@ -1,0 +1,36 @@
+{
+  "upstream": "https://github.com/mlc-ai/xgrammar.git",
+  "upstream_commit": "97787376faee5ed8466cfad57c99855e4ce2f6aa",
+  "reviewed_version": "v0.2.8",
+  "serializer": "v16",
+  "patch_file": "xgrammar-0.2.8-scheme3-char-budget.patch",
+  "patch_sha256": "885fa43f1dd2408ebf245fe850dab8d63a541249ba03e533f142939ceaafca3c",
+  "patch_bytes": 16110,
+  "modified_files": [
+    "cpp/byte_compilation_plan.cc",
+    "cpp/byte_compilation_plan.h",
+    "cpp/compiled_grammar.cc",
+    "cpp/compiled_grammar_impl.h",
+    "cpp/earley_parser.cc",
+    "cpp/earley_parser.h",
+    "cpp/grammar_compiler.cc",
+    "cpp/grammar_matcher.cc"
+  ],
+  "final_source_sha256": {
+    "cpp/byte_compilation_plan.cc": "3eb9598e48db6885f005b3070cd468c01756777f3f72838249e0cba27bee91d9",
+    "cpp/byte_compilation_plan.h": "42607af1bf507da345698ab8d9bd5a60a1eedcd19067760afec2be9eb1da4c9e",
+    "cpp/compiled_grammar.cc": "05192c1694b94dc1902ddbac4eac7d636578ad18988639b82b17d80cb4beac84",
+    "cpp/compiled_grammar_impl.h": "d5724d35513db6e8954260a0bce1f5efa10ee175781060cac170c043d7b5a515",
+    "cpp/earley_parser.cc": "11d702ec6eec2f85856e09e31e9faa1dfcf8948a53ecadfa44193c8a7c38c975",
+    "cpp/earley_parser.h": "02dbb10d2aa05698a2a23892a3fabad0b55fd2f3ab7e1965281119ff77931c85",
+    "cpp/grammar_compiler.cc": "e0ed2c38ef9b1eb01fe4e1fd3f8218d2b8fae652e5ddfea676f8fba5b9b6bafa",
+    "cpp/grammar_functor.cc": "038e0fac738735a34fbf850543131e40379ba0f6558886eb25ab160712a97297",
+    "cpp/grammar_functor.h": "4eb4f11836104d40452951ed071a25d1b8aff354ad0d9e79cdd872a160be1f4a",
+    "cpp/grammar_matcher.cc": "aeeca070eedd2e2cf83aadf28e6bb85789e2942707b9afb3b89f85c476b1d522",
+    "cpp/support/container.h": "3ea92bf9284fcac70384646761e39bc36c19e79fde52fd328e9c143ae79bcbfa",
+    "cpp/tvm_ffi/tvm_ffi.cc": "19883cb81a15524fb34dc70bdefb8e9f2c444a9c6c8058527bdfac38bc6d2c95",
+    "include/xgrammar/compiler.h": "9d03869be5eacc4b7c661893fd83415a406129044b179d5a73c1058f3240881e",
+    "python/xgrammar/compiler.py": "4ed789b408c9610b3a56829552d4304ded35d024bf55263a4161095f4777827a"
+  },
+  "prerequisite_cumulative_patch_sha256": "f4f40d85693d94fc10591c6cb34e718e1848268be9a72a564f40d073aa6373a4"
+}

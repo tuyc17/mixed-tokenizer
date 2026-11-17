@@ -1,0 +1,14 @@
+{
+  "RESULTS.md": "3272801c0cdb7fe48bf8320e50020210992de52a97c8d7ea8247571cff73afbf",
+  "any_whitespace-mixed-P4.log": "eb6ca3aefa92d065116229eba9e86d03a933db09f243a6e257beb33ae8e3e921",
+  "any_whitespace-mixed-P6.log": "bc0de132606cfb3bb8e5bc4b08ec61fd380809562a4594a99eb69e65f7dd6985",
+  "any_whitespace-native-P4.log": "86ce7125ef6befa374d06ad4e9020f5eb47e21df127727d8ac2f14c270c75129",
+  "character_budget-mixed-P4.log": "4a500e76d12ddba2a4ce2c556f7bdb0f92653000eb048b4564178cc800838061",
+  "character_budget-mixed-P6.log": "a15cd1d47e7a1055b3cf5b4d0d900f58642c1a22b63c685ce35ba5a2c30296fa",
+  "character_budget-native-P4.log": "4cf2f2352293eb7dd79e92319ffa1a681e215efd4ab1f51d54b4433cb00ee2e5",
+  "compact-mixed-P4.log": "787845e7fc76f0e49fd9bf5e4a13ac635e10ab58ddbf0bc0286f5ecc7912f0b8",
+  "compact-mixed-P6.log": "6bd1846423693de078ed2bc9c0120869848e912672be6d9b38e186b90e7b2d0c",
+  "compact-native-P4.log": "7f3b588ac22046c98743ae2afda6a74152b9119829b82364e8c28120b850f5b0",
+  "prepared_inputs.json": "0a06d05b6182c691d4c202ae66953e08d60e97eaf4d522e0a0f0c682e8e90110",
+  "summary.json": "981623b16113f45f4631dcf3120e9dd0ef1b343a7d56e1c1e0288ed3f12f9fae"
+}

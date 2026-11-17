@@ -1,0 +1,1985 @@
+[
+  {
+    "id": "AJ01",
+    "category": "AJ",
+    "scenario": "任意工具结果值",
+    "native_kind": "json_schema",
+    "source": {},
+    "witness": "{\"result\":[1, {\"ok\":true}]}",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{}"
+      }
+    }
+  },
+  {
+    "id": "AJ02",
+    "category": "AJ",
+    "scenario": "动态工具结果字典",
+    "native_kind": "json_schema",
+    "source": {
+      "type": "object",
+      "additionalProperties": {}
+    },
+    "witness": "{\"tool\":{\"ok\":true}}",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"type\": \"object\", \"additionalProperties\": {}}"
+      }
+    }
+  },
+  {
+    "id": "AJ03",
+    "category": "AJ",
+    "scenario": "异构工具结果列表",
+    "native_kind": "json_schema",
+    "source": {
+      "type": "array",
+      "items": {}
+    },
+    "witness": "[1,{\"x\":[true]}]",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"type\": \"array\", \"items\": {}}"
+      }
+    }
+  },
+  {
+    "id": "AJ04",
+    "category": "AJ",
+    "scenario": "任意嵌套配置片段",
+    "native_kind": "json_schema",
+    "source": {
+      "type": [
+        "object",
+        "array"
+      ]
+    },
+    "witness": "{\"config\":{\"stages\":[]}}",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"type\": [\"object\", \"array\"]}"
+      }
+    }
+  },
+  {
+    "id": "AJ05",
+    "category": "AJ",
+    "scenario": "包装任意 payload",
+    "native_kind": "json_schema",
+    "source": {
+      "type": "object",
+      "properties": {
+        "payload": {}
+      },
+      "required": [
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    "witness": "{\"payload\":[{\"ok\":true}]}",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"type\": \"object\", \"properties\": {\"payload\": {}}, \"required\": [\"payload\"], \"additionalProperties\": false}"
+      }
+    }
+  },
+  {
+    "id": "BUD01",
+    "category": "rule_token_budget",
+    "scenario": "Agent 状态说明最多八个 Token，随后固定结束标记",
+    "native_kind": "lark",
+    "source": "start: note \"<DONE>\"\nnote[max_tokens=8]: /[a-z ]*/",
+    "witness": "ok<DONE>",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      547,
+      28112,
+      5059,
+      29
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: note \"<DONE>\"\nnote[max_tokens=8]: /[a-z ]*/"
+      }
+    }
+  },
+  {
+    "id": "BUD02",
+    "category": "rule_token_budget",
+    "scenario": "Coding Agent 文件名区域最多八个 Token",
+    "native_kind": "lark",
+    "source": "start: \"FILE:\" path \"!\"\npath[max_tokens=8]: /[a-z_]+[.]py/",
+    "witness": "FILE:main.py!",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      5852,
+      25,
+      3689,
+      6971,
+      0
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: \"FILE:\" path \"!\"\npath[max_tokens=8]: /[a-z_]+[.]py/"
+      }
+    }
+  },
+  {
+    "id": "BUD03",
+    "category": "rule_token_budget",
+    "scenario": "Agent 两个说明区域分别采用独立 Token 预算",
+    "native_kind": "lark",
+    "source": "start: title \":\" detail \".\"\ntitle[max_tokens=4]: /[a-z]+/\ndetail[max_tokens=8]: /[a-z ]*/",
+    "witness": "fix:done.",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      5565,
+      25,
+      10128,
+      13
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: title \":\" detail \".\"\ntitle[max_tokens=4]: /[a-z]+/\ndetail[max_tokens=8]: /[a-z ]*/"
+      }
+    }
+  },
+  {
+    "id": "BUD04",
+    "category": "rule_token_budget",
+    "scenario": "Coding Agent 多个检查项各自预算并用分隔符结束",
+    "native_kind": "lark",
+    "source": "start: (item \";\")+\nitem[max_tokens=4]: /[a-z]+/",
+    "witness": "lint;test;",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      14524,
+      26,
+      1877,
+      26
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: (item \";\")+\nitem[max_tokens=4]: /[a-z]+/"
+      }
+    }
+  },
+  {
+    "id": "BUD05",
+    "category": "rule_token_budget",
+    "scenario": "Agent 限制外层计划区域的 Token 消耗",
+    "native_kind": "lark",
+    "source": "start: plan \"!\"\nplan[max_tokens=12]: action (\",\" action)*\naction: \"read\" | \"test\" | \"write\"",
+    "witness": "read,test!",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      851,
+      65025,
+      0
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: plan \"!\"\nplan[max_tokens=12]: action (\",\" action)*\naction: \"read\" | \"test\" | \"write\""
+      }
+    }
+  },
+  {
+    "id": "CF01",
+    "category": "CF",
+    "scenario": "嵌套函数调用",
+    "native_kind": "ebnf",
+    "source": "root ::= expr\nexpr ::= \"call(\" expr \")\" | \"ok\"",
+    "witness": "call(call(ok))",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "root ::= expr\nexpr ::= \"call(\" expr \")\" | \"ok\""
+      }
+    }
+  },
+  {
+    "id": "CF02",
+    "category": "CF",
+    "scenario": "括号化测试表达式",
+    "native_kind": "ebnf",
+    "source": "root ::= expr\nexpr ::= \"(\" expr \")\" | \"PASS\"",
+    "witness": "((PASS))",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "root ::= expr\nexpr ::= \"(\" expr \")\" | \"PASS\""
+      }
+    }
+  },
+  {
+    "id": "CF03",
+    "category": "CF",
+    "scenario": "XML 风格嵌套任务",
+    "native_kind": "ebnf",
+    "source": "root ::= expr\nexpr ::= \"<task>\" expr \"</task>\" | \"run_tests\"",
+    "witness": "<task><task>run_tests</task></task>",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "root ::= expr\nexpr ::= \"<task>\" expr \"</task>\" | \"run_tests\""
+      }
+    }
+  },
+  {
+    "id": "CF04",
+    "category": "CF",
+    "scenario": "嵌套代码块",
+    "native_kind": "ebnf",
+    "source": "root ::= expr\nexpr ::= \"{\" expr \"}\" | \"return;\"",
+    "witness": "{{return;}}",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "root ::= expr\nexpr ::= \"{\" expr \"}\" | \"return;\""
+      }
+    }
+  },
+  {
+    "id": "CF05",
+    "category": "CF",
+    "scenario": "S 表达式执行计划",
+    "native_kind": "ebnf",
+    "source": "root ::= expr\nexpr ::= \"(seq \" expr \")\" | \"test\"",
+    "witness": "(seq (seq test))",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "root ::= expr\nexpr ::= \"(seq \" expr \")\" | \"test\""
+      }
+    }
+  },
+  {
+    "id": "CH01",
+    "category": "choice_entry",
+    "scenario": "任务路由",
+    "native_kind": "choice",
+    "source": [
+      "read_file",
+      "run_tests",
+      "finish"
+    ],
+    "witness": "read_file",
+    "scheme_kind": "choice",
+    "population": "proved_language_missing_entry",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "choice": [
+          "read_file",
+          "run_tests",
+          "finish"
+        ]
+      }
+    }
+  },
+  {
+    "id": "CH02",
+    "category": "choice_entry",
+    "scenario": "代码审阅",
+    "native_kind": "choice",
+    "source": [
+      "approve",
+      "request_changes"
+    ],
+    "witness": "approve",
+    "scheme_kind": "choice",
+    "population": "proved_language_missing_entry",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "choice": [
+          "approve",
+          "request_changes"
+        ]
+      }
+    }
+  },
+  {
+    "id": "CH03",
+    "category": "choice_entry",
+    "scenario": "CI状态",
+    "native_kind": "choice",
+    "source": [
+      "PASS",
+      "FAIL",
+      "SKIP"
+    ],
+    "witness": "PASS",
+    "scheme_kind": "choice",
+    "population": "proved_language_missing_entry",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "choice": [
+          "PASS",
+          "FAIL",
+          "SKIP"
+        ]
+      }
+    }
+  },
+  {
+    "id": "CH04",
+    "category": "choice_entry",
+    "scenario": "工具错误分类",
+    "native_kind": "choice",
+    "source": [
+      "not_found",
+      "permission_denied",
+      "timeout"
+    ],
+    "witness": "not_found",
+    "scheme_kind": "choice",
+    "population": "proved_language_missing_entry",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "choice": [
+          "not_found",
+          "permission_denied",
+          "timeout"
+        ]
+      }
+    }
+  },
+  {
+    "id": "CH05",
+    "category": "choice_entry",
+    "scenario": "重试决策",
+    "native_kind": "choice",
+    "source": [
+      "retry",
+      "fallback",
+      "stop"
+    ],
+    "witness": "retry",
+    "scheme_kind": "choice",
+    "population": "proved_language_missing_entry",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "choice": [
+          "retry",
+          "fallback",
+          "stop"
+        ]
+      }
+    }
+  },
+  {
+    "id": "CHAR01",
+    "category": "unicode_character_budget",
+    "scenario": "英文修复状态最多五个 Unicode 码点",
+    "native_kind": "lark",
+    "source": "start: summary \"!\"\nsummary[max_chars=5]: /[a-z]*/",
+    "witness": "fixed!",
+    "scheme_kind": "lark",
+    "population": "unproved_native",
+    "native_contract": "普通字节文本路径按 Unicode 码点而非 Token 或 UTF-8 字节计数；该例正好5码点。",
+    "invalid_witness": "fixedx!",
+    "witness_ids": [
+      21343,
+      0
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: summary \"!\"\nsummary[max_chars=5]: /[a-z]*/"
+      }
+    }
+  },
+  {
+    "id": "CHAR02",
+    "category": "unicode_character_budget",
+    "scenario": "中文修复状态最多三个 Unicode 码点",
+    "native_kind": "lark",
+    "source": "start: summary \"!\"\nsummary[max_chars=3]: TEXT\nTEXT: /(.|\\n)*/",
+    "witness": "已修复!",
+    "scheme_kind": "lark",
+    "population": "unproved_native",
+    "native_contract": "中文每字是一个Unicode码点；该例3码点、9个UTF-8字节。",
+    "invalid_witness": "已修复好!",
+    "witness_ids": [
+      96221,
+      103833,
+      0
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: summary \"!\"\nsummary[max_chars=3]: TEXT\nTEXT: /(.|\\n)*/"
+      }
+    }
+  },
+  {
+    "id": "CHAR03",
+    "category": "unicode_character_budget",
+    "scenario": "Agent 状态图标最多两个 Unicode 码点",
+    "native_kind": "lark",
+    "source": "start: summary \"!\"\nsummary[max_chars=2]: TEXT\nTEXT: /(.|\\n)*/",
+    "witness": "✅🦋!",
+    "scheme_kind": "lark",
+    "population": "unproved_native",
+    "native_contract": "计数单位是Unicode码点；四字节标量可跨Token但仍算一个；此例不采用显式原子Token终结符。",
+    "invalid_witness": "✅🦋A!",
+    "witness_ids": [
+      169286,
+      9008,
+      99,
+      233,
+      0
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: summary \"!\"\nsummary[max_chars=2]: TEXT\nTEXT: /(.|\\n)*/"
+      }
+    }
+  },
+  {
+    "id": "CHAR04",
+    "category": "unicode_character_budget",
+    "scenario": "Agent 本地化标签包含组合重音",
+    "native_kind": "lark",
+    "source": "start: label \"!\"\nlabel[max_chars=2]: TEXT\nTEXT: /(.|\\n)*/",
+    "witness": "x́!",
+    "scheme_kind": "lark",
+    "population": "unproved_native",
+    "native_contract": "x加组合重音是2个Unicode码点（目标tokenizer的NFC不合成为单码点）、一个常见视觉字素；max_chars并非字素计数。",
+    "invalid_witness": "x́y!",
+    "witness_ids": [
+      87,
+      52033,
+      0
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: label \"!\"\nlabel[max_chars=2]: TEXT\nTEXT: /(.|\\n)*/"
+      }
+    }
+  },
+  {
+    "id": "CHAR05",
+    "category": "unicode_character_budget",
+    "scenario": "Agent 标签说明采用 AnyTextFormat 字符预算",
+    "native_kind": "structural_tag",
+    "source": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"tag\", \"begin\": \"<summary>\", \"content\": {\"type\": \"any_text\", \"max_chars\": 3}, \"end\": \"</summary>\"}}",
+    "witness": "<summary>OK中</summary>",
+    "scheme_kind": "structural_tag",
+    "population": "unproved_native",
+    "native_contract": "max_chars仅限制AnyTextFormat内容，不计外层标签；ASCII与中文混合共3码点。",
+    "invalid_witness": "<summary>OK中文</summary>",
+    "witness_ids": [
+      27,
+      1648,
+      29,
+      3793,
+      95789,
+      510,
+      1648,
+      29
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "structural_tag": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"tag\", \"begin\": \"<summary>\", \"content\": {\"type\": \"any_text\", \"max_chars\": 3}, \"end\": \"</summary>\"}}"
+      }
+    }
+  },
+  {
+    "id": "CR01",
+    "category": "CR",
+    "scenario": "CR CR LF 原生缺陷族",
+    "native_kind": "regex",
+    "source": "\\r\\r\\n",
+    "witness": "\r\r\n",
+    "population": "native_defect_diagnostic",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "regex": "\\r\\r\\n"
+      }
+    }
+  },
+  {
+    "id": "CR02",
+    "category": "CR",
+    "scenario": "CR CR LF 原生缺陷族",
+    "native_kind": "regex",
+    "source": "header:\\r\\r\\n",
+    "witness": "header:\r\r\n",
+    "population": "native_defect_diagnostic",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "regex": "header:\\r\\r\\n"
+      }
+    }
+  },
+  {
+    "id": "CR03",
+    "category": "CR",
+    "scenario": "CR CR LF 原生缺陷族",
+    "native_kind": "regex",
+    "source": "patch:\\r\\r\\n",
+    "witness": "patch:\r\r\n",
+    "population": "native_defect_diagnostic",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "regex": "patch:\\r\\r\\n"
+      }
+    }
+  },
+  {
+    "id": "CR04",
+    "category": "CR",
+    "scenario": "CR CR LF 原生缺陷族",
+    "native_kind": "regex",
+    "source": "log:\\r\\r\\n",
+    "witness": "log:\r\r\n",
+    "population": "native_defect_diagnostic",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "regex": "log:\\r\\r\\n"
+      }
+    }
+  },
+  {
+    "id": "CR05",
+    "category": "CR",
+    "scenario": "CR CR LF 原生缺陷族",
+    "native_kind": "regex",
+    "source": "result:\\r\\r\\n",
+    "witness": "result:\r\r\n",
+    "population": "native_defect_diagnostic",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "regex": "result:\\r\\r\\n"
+      }
+    }
+  },
+  {
+    "id": "FC01",
+    "category": "FC",
+    "scenario": "循环文件清单",
+    "native_kind": "regex",
+    "source": "(?:src/[a-z_]+\\.py\\n)+",
+    "witness": "src/main.py\nsrc/util.py\n",
+    "population": "proved_control",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "regex": "(?:src/[a-z_]+\\.py\\n)+"
+      }
+    }
+  },
+  {
+    "id": "FC02",
+    "category": "FC",
+    "scenario": "中文执行状态",
+    "native_kind": "regex",
+    "source": "(?:读取|修改|验证):[一-龥A-Za-z0-9_./-]+",
+    "witness": "修改:src/配置.py",
+    "population": "proved_control",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "regex": "(?:读取|修改|验证):[一-龥A-Za-z0-9_./-]+"
+      }
+    }
+  },
+  {
+    "id": "FC03",
+    "category": "FC",
+    "scenario": "有界定位 JSON",
+    "native_kind": "json_schema",
+    "source": {
+      "type": "object",
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+        },
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "line",
+        "ok"
+      ],
+      "additionalProperties": false
+    },
+    "witness": "{\"line\":18,\"ok\":true}",
+    "population": "proved_control",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"type\": \"object\", \"properties\": {\"line\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 999}, \"ok\": {\"type\": \"boolean\"}}, \"required\": [\"line\", \"ok\"], \"additionalProperties\": false}"
+      }
+    }
+  },
+  {
+    "id": "FC04",
+    "category": "FC",
+    "scenario": "非递归引用",
+    "native_kind": "json_schema",
+    "source": {
+      "$defs": {
+        "file": {
+          "enum": [
+            "a.py",
+            "b.py"
+          ]
+        }
+      },
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/file"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "witness": "{\"path\":\"a.py\"}",
+    "population": "proved_control",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"$defs\": {\"file\": {\"enum\": [\"a.py\", \"b.py\"]}}, \"type\": \"object\", \"properties\": {\"path\": {\"$ref\": \"#/$defs/file\"}}, \"required\": [\"path\"], \"additionalProperties\": false}"
+      }
+    }
+  },
+  {
+    "id": "FC05",
+    "category": "FC",
+    "scenario": "可重复计划步骤",
+    "native_kind": "ebnf",
+    "source": "root ::= \"test;\" root | \"done\"",
+    "witness": "test;test;done",
+    "population": "proved_control",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "root ::= \"test;\" root | \"done\""
+      }
+    }
+  },
+  {
+    "id": "FMT01",
+    "category": "schema_format_options",
+    "scenario": "Agent 参数对象允许键以任意顺序出现",
+    "native_kind": "structural_tag",
+    "source": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"mode\": {\"enum\": [\"read\", \"write\"]}}, \"required\": [\"path\", \"mode\"], \"additionalProperties\": false}, \"any_order\": true}}",
+    "witness": "{\"mode\":\"read\",\"path\":\"src/main.py\"}",
+    "scheme_kind": "structural_tag",
+    "population": "unproved_native",
+    "native_contract": "原生 any_order 只保证键合法和值约束；required 只影响最小条目数，不保证具体必需键出现，也不保证键唯一。本例含两个不同合法键。",
+    "witness_ids": [
+      4754,
+      8255,
+      3147,
+      851,
+      2129,
+      2267,
+      3147,
+      3431,
+      14905,
+      6971,
+      8934
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "structural_tag": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"mode\": {\"enum\": [\"read\", \"write\"]}}, \"required\": [\"path\", \"mode\"], \"additionalProperties\": false}, \"any_order\": true}}"
+      }
+    }
+  },
+  {
+    "id": "FMT02",
+    "category": "schema_format_options",
+    "scenario": "Coding Agent 返回紧凑但允许单字符空白的参数",
+    "native_kind": "structural_tag",
+    "source": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"], \"additionalProperties\": false}, \"max_whitespace_cnt\": 1}}",
+    "witness": "{ \"path\" : \"src/main.py\" }",
+    "scheme_kind": "structural_tag",
+    "population": "unproved_native",
+    "native_contract": "max_whitespace_cnt 限制内容中的连续 JSON 空白；本例上限为1，不把字符串值内空白算分隔空白。",
+    "invalid_witness": "{  \"path\":\"src/main.py\"}",
+    "witness_ids": [
+      90,
+      328,
+      2267,
+      1,
+      535,
+      328,
+      3431,
+      14905,
+      6971,
+      1,
+      333
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "structural_tag": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"], \"additionalProperties\": false}, \"max_whitespace_cnt\": 1}}"
+      }
+    }
+  },
+  {
+    "id": "FMT03",
+    "category": "schema_format_options",
+    "scenario": "Agent 摘要字段排除未转义控制串",
+    "native_kind": "structural_tag",
+    "source": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"summary\": {\"type\": \"string\"}}, \"required\": [\"summary\"], \"additionalProperties\": false}, \"excludes\": [\"SECRET\"]}}",
+    "witness": "{\"summary\":\"tests passed\"}",
+    "scheme_kind": "structural_tag",
+    "population": "unproved_native",
+    "native_contract": "excludes 检查解转义前的输出字节子串；本例无 pattern/format/minLength/maxLength，不涉及被忽略的组合。",
+    "invalid_witness": "{\"summary\":\"contains SECRET\"}",
+    "witness_ids": [
+      4754,
+      1648,
+      3147,
+      23095,
+      5642,
+      8934
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "structural_tag": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"summary\": {\"type\": \"string\"}}, \"required\": [\"summary\"], \"additionalProperties\": false}, \"excludes\": [\"SECRET\"]}}"
+      }
+    }
+  },
+  {
+    "id": "FMT04",
+    "category": "schema_format_options",
+    "scenario": "Agent 可选结果枚举中去掉禁用内部状态",
+    "native_kind": "structural_tag",
+    "source": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"status\": {\"enum\": [\"PASS\", \"RETRY\", \"INTERNAL_SECRET\"]}}, \"required\": [\"status\"], \"additionalProperties\": false}, \"excludes\": [\"SECRET\"]}}",
+    "witness": "{\"status\":\"PASS\"}",
+    "scheme_kind": "structural_tag",
+    "population": "unproved_native",
+    "native_contract": "原生 excludes 从 const/enum 候选中移除含禁用子串的分支；此处约束是 JSON Schema 加 excludes 的合取。",
+    "invalid_witness": "{\"status\":\"INTERNAL_SECRET\"}",
+    "witness_ids": [
+      4754,
+      2738,
+      3147,
+      48117,
+      8934
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "structural_tag": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"status\": {\"enum\": [\"PASS\", \"RETRY\", \"INTERNAL_SECRET\"]}}, \"required\": [\"status\"], \"additionalProperties\": false}, \"excludes\": [\"SECRET\"]}}"
+      }
+    }
+  },
+  {
+    "id": "FMT05",
+    "category": "schema_format_options",
+    "scenario": "Agent 自定义参数映射排除内部保留前缀键",
+    "native_kind": "structural_tag",
+    "source": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"additionalProperties\": {\"type\": \"string\"}}, \"excludes\": [\"internal_\"]}}",
+    "witness": "{\"target\":\"main.py\"}",
+    "scheme_kind": "structural_tag",
+    "population": "unproved_native",
+    "native_contract": "excludes 同时作用于属性名字和没有 pattern/format 的字符串值；不宣称检查 JSON 转义后的等价字符。",
+    "invalid_witness": "{\"internal_token\":\"x\"}",
+    "witness_ids": [
+      4754,
+      5480,
+      3147,
+      3689,
+      6971,
+      8934
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "structural_tag": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"additionalProperties\": {\"type\": \"string\"}}, \"excludes\": [\"internal_\"]}}"
+      }
+    }
+  },
+  {
+    "id": "JO01",
+    "category": "JO",
+    "scenario": "工具返回任意 JSON",
+    "native_kind": "json_object",
+    "source": true,
+    "witness": "{\"tool\":\"read_file\",\"result\":{\"lines\":[1,2]}}",
+    "scheme_kind": "json_object",
+    "native_options": {
+      "any_whitespace": true
+    },
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json_object": true
+      }
+    }
+  },
+  {
+    "id": "JO02",
+    "category": "JO",
+    "scenario": "动态测试统计",
+    "native_kind": "json_object",
+    "source": true,
+    "witness": "{\"suite\":{\"unit\":{\"pass\":2,\"failed\":[]}}}",
+    "scheme_kind": "json_object",
+    "native_options": {
+      "any_whitespace": true
+    },
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json_object": true
+      }
+    }
+  },
+  {
+    "id": "JO03",
+    "category": "JO",
+    "scenario": "动态依赖元数据",
+    "native_kind": "json_object",
+    "source": true,
+    "witness": "{\"deps\":[{\"name\":\"core\",\"meta\":{\"optional\":false}}]}",
+    "scheme_kind": "json_object",
+    "native_options": {
+      "any_whitespace": true
+    },
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json_object": true
+      }
+    }
+  },
+  {
+    "id": "JO04",
+    "category": "JO",
+    "scenario": "API 响应透传",
+    "native_kind": "json_object",
+    "source": true,
+    "witness": "{\"data\":{\"users\":[{\"id\":1}]},\"next\":null}",
+    "scheme_kind": "json_object",
+    "native_options": {
+      "any_whitespace": true
+    },
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json_object": true
+      }
+    }
+  },
+  {
+    "id": "JO05",
+    "category": "JO",
+    "scenario": "Agent 运行状态",
+    "native_kind": "json_object",
+    "source": true,
+    "witness": "{\"state\":{\"stack\":[[\"plan\"],[\"execute\",\"verify\"]]}}",
+    "scheme_kind": "json_object",
+    "native_options": {
+      "any_whitespace": true
+    },
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json_object": true
+      }
+    }
+  },
+  {
+    "id": "LARK01",
+    "category": "lark_frontend",
+    "scenario": "Coding Agent 生成定位文件命令",
+    "native_kind": "lark",
+    "source": "start: \"open \" PATH \":\" LINE\nPATH: /[a-z_]+[.]py/\nLINE: /[1-9][0-9]*/",
+    "witness": "open server.py:12",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      2428,
+      3421,
+      6971,
+      25,
+      16,
+      17
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: \"open \" PATH \":\" LINE\nPATH: /[a-z_]+[.]py/\nLINE: /[1-9][0-9]*/"
+      }
+    }
+  },
+  {
+    "id": "LARK02",
+    "category": "lark_frontend",
+    "scenario": "Agent 工具命令允许空白并导入标识符规则",
+    "native_kind": "lark",
+    "source": "start: \"inspect\" CNAME\n%import common.CNAME\n%import common.WS\n%ignore WS",
+    "witness": "inspect   cache",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      79221,
+      256,
+      6297
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: \"inspect\" CNAME\n%import common.CNAME\n%import common.WS\n%ignore WS"
+      }
+    }
+  },
+  {
+    "id": "LARK03",
+    "category": "lark_frontend",
+    "scenario": "Coding Agent 使用内嵌 JSON 规则生成工具参数",
+    "native_kind": "lark",
+    "source": "start: \"CALL \" args\nargs: %json {\"type\":\"object\",\"properties\":{\"path\":{\"enum\":[\"src/main.py\",\"tests/test_main.py\"]}},\"required\":[\"path\"],\"additionalProperties\":false}",
+    "witness": "CALL {\"path\":\"src/main.py\"}",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      24622,
+      5046,
+      2267,
+      3147,
+      3431,
+      14905,
+      6971,
+      8934
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: \"CALL \" args\nargs: %json {\"type\":\"object\",\"properties\":{\"path\":{\"enum\":[\"src/main.py\",\"tests/test_main.py\"]}},\"required\":[\"path\"],\"additionalProperties\":false}"
+      }
+    }
+  },
+  {
+    "id": "LARK04",
+    "category": "lark_frontend",
+    "scenario": "代码检索 Agent 只能返回连续完整代码片段",
+    "native_kind": "lark",
+    "source": "start: %regex {\"substring_chunks\":[\"def \",\"fix\",\"():\\n\",\"    pass\\n\"]}",
+    "witness": "def fix():\n",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      727,
+      4884,
+      4406,
+      198
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: %regex {\"substring_chunks\":[\"def \",\"fix\",\"():\\n\",\"    pass\\n\"]}"
+      }
+    }
+  },
+  {
+    "id": "LARK05",
+    "category": "lark_frontend",
+    "scenario": "Review Agent 接受大小写无关结果标签与 Unicode 说明",
+    "native_kind": "lark",
+    "source": "start: \"PASS\"i \":\" /[修复通过]+/",
+    "witness": "pass:修复通过",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      6184,
+      25,
+      103833,
+      96580
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: \"PASS\"i \":\" /[修复通过]+/"
+      }
+    }
+  },
+  {
+    "id": "LAZY01",
+    "category": "lazy_suffix_stop",
+    "scenario": "Agent 最早 END 标记结束说明，随后输出确认",
+    "native_kind": "lark",
+    "source": "start: note \"!\"\nnote[lazy]: TEXT* \"<END>\"\nTEXT: /[a-z]/",
+    "witness": "fixed<END>!",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      21343,
+      27,
+      4537,
+      29,
+      0
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: note \"!\"\nnote[lazy]: TEXT* \"<END>\"\nTEXT: /[a-z]/"
+      }
+    }
+  },
+  {
+    "id": "LAZY02",
+    "category": "lazy_suffix_stop",
+    "scenario": "Review Agent 在第一个 DONE 后进入结果段",
+    "native_kind": "lark",
+    "source": "start: note \"PASS\"\nnote[suffix=\"DONE\"]: /[a-z ]*/",
+    "witness": "review doneDONEPASS",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      18828,
+      2725,
+      68015,
+      48117
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: note \"PASS\"\nnote[suffix=\"DONE\"]: /[a-z ]*/"
+      }
+    }
+  },
+  {
+    "id": "LAZY03",
+    "category": "lazy_suffix_stop",
+    "scenario": "Agent 文本 stop 标记结束后生成状态；仅检查接受语义",
+    "native_kind": "lark",
+    "source": "start: note \"OK\"\nnote[stop=\"END\"]: /[a-z ]*/",
+    "witness": "readyENDOK",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      2232,
+      4537,
+      3793
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: note \"OK\"\nnote[stop=\"END\"]: /[a-z ]*/"
+      }
+    }
+  },
+  {
+    "id": "LAZY04",
+    "category": "lazy_suffix_stop",
+    "scenario": "Coding Agent 叙述中首次 call 标记切换受约束工具名",
+    "native_kind": "lark",
+    "source": "start: call* tail\ntail: TEXT\ncall: head \"read_file\" \"</call>\"\nhead[lazy]: TEXT \"<call>\"\nTEXT: /(.|\\n)*/",
+    "witness": "inspect<call>read_file</call>done",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      79221,
+      27,
+      6450,
+      29,
+      851,
+      2378,
+      510,
+      6450,
+      29,
+      10128
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: call* tail\ntail: TEXT\ncall: head \"read_file\" \"</call>\"\nhead[lazy]: TEXT \"<call>\"\nTEXT: /(.|\\n)*/"
+      }
+    }
+  },
+  {
+    "id": "LAZY05",
+    "category": "lazy_suffix_stop",
+    "scenario": "Agent 摘要以最短合法连续感叹号标记结束",
+    "native_kind": "lark",
+    "source": "start: \"<\" note \">\"\nnote[suffix=/!!+/]: /[a-z]{1,8}/",
+    "witness": "<fixed!!>",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      27,
+      21343,
+      2834,
+      29
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: \"<\" note \">\"\nnote[suffix=/!!+/]: /[a-z]{1,8}/"
+      }
+    }
+  },
+  {
+    "id": "RJ01",
+    "category": "RJ",
+    "scenario": "Coding Agent 任务树",
+    "native_kind": "json_schema",
+    "source": {
+      "$defs": {
+        "node": {
+          "type": "object",
+          "properties": {
+            "task": {
+              "enum": [
+                "root",
+                "leaf"
+              ]
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/node"
+              },
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "task",
+            "children"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "$ref": "#/$defs/node"
+    },
+    "witness": "{\"task\":\"root\",\"children\":[{\"task\":\"leaf\",\"children\":[]}]}",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"$defs\": {\"node\": {\"type\": \"object\", \"properties\": {\"task\": {\"enum\": [\"root\", \"leaf\"]}, \"children\": {\"type\": \"array\", \"items\": {\"$ref\": \"#/$defs/node\"}, \"maxItems\": 2}}, \"required\": [\"task\", \"children\"], \"additionalProperties\": false}}, \"$ref\": \"#/$defs/node\"}"
+      }
+    }
+  },
+  {
+    "id": "RJ02",
+    "category": "RJ",
+    "scenario": "仓库目录树",
+    "native_kind": "json_schema",
+    "source": {
+      "$defs": {
+        "node": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "enum": [
+                "root",
+                "leaf"
+              ]
+            },
+            "entries": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/node"
+              },
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "name",
+            "entries"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "$ref": "#/$defs/node"
+    },
+    "witness": "{\"name\":\"root\",\"entries\":[{\"name\":\"leaf\",\"entries\":[]}]}",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"$defs\": {\"node\": {\"type\": \"object\", \"properties\": {\"name\": {\"enum\": [\"root\", \"leaf\"]}, \"entries\": {\"type\": \"array\", \"items\": {\"$ref\": \"#/$defs/node\"}, \"maxItems\": 2}}, \"required\": [\"name\", \"entries\"], \"additionalProperties\": false}}, \"$ref\": \"#/$defs/node\"}"
+      }
+    }
+  },
+  {
+    "id": "RJ03",
+    "category": "RJ",
+    "scenario": "表达式 AST",
+    "native_kind": "json_schema",
+    "source": {
+      "$defs": {
+        "node": {
+          "type": "object",
+          "properties": {
+            "op": {
+              "enum": [
+                "root",
+                "leaf"
+              ]
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/node"
+              },
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "op",
+            "args"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "$ref": "#/$defs/node"
+    },
+    "witness": "{\"op\":\"root\",\"args\":[{\"op\":\"leaf\",\"args\":[]}]}",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"$defs\": {\"node\": {\"type\": \"object\", \"properties\": {\"op\": {\"enum\": [\"root\", \"leaf\"]}, \"args\": {\"type\": \"array\", \"items\": {\"$ref\": \"#/$defs/node\"}, \"maxItems\": 2}}, \"required\": [\"op\", \"args\"], \"additionalProperties\": false}}, \"$ref\": \"#/$defs/node\"}"
+      }
+    }
+  },
+  {
+    "id": "RJ04",
+    "category": "RJ",
+    "scenario": "依赖分析树",
+    "native_kind": "json_schema",
+    "source": {
+      "$defs": {
+        "node": {
+          "type": "object",
+          "properties": {
+            "package": {
+              "enum": [
+                "root",
+                "leaf"
+              ]
+            },
+            "dependencies": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/node"
+              },
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "package",
+            "dependencies"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "$ref": "#/$defs/node"
+    },
+    "witness": "{\"package\":\"root\",\"dependencies\":[{\"package\":\"leaf\",\"dependencies\":[]}]}",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"$defs\": {\"node\": {\"type\": \"object\", \"properties\": {\"package\": {\"enum\": [\"root\", \"leaf\"]}, \"dependencies\": {\"type\": \"array\", \"items\": {\"$ref\": \"#/$defs/node\"}, \"maxItems\": 2}}, \"required\": [\"package\", \"dependencies\"], \"additionalProperties\": false}}, \"$ref\": \"#/$defs/node\"}"
+      }
+    }
+  },
+  {
+    "id": "RJ05",
+    "category": "RJ",
+    "scenario": "多层审批计划",
+    "native_kind": "json_schema",
+    "source": {
+      "$defs": {
+        "node": {
+          "type": "object",
+          "properties": {
+            "step": {
+              "enum": [
+                "root",
+                "leaf"
+              ]
+            },
+            "substeps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/node"
+              },
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "step",
+            "substeps"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "$ref": "#/$defs/node"
+    },
+    "witness": "{\"step\":\"root\",\"substeps\":[{\"step\":\"leaf\",\"substeps\":[]}]}",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"$defs\": {\"node\": {\"type\": \"object\", \"properties\": {\"step\": {\"enum\": [\"root\", \"leaf\"]}, \"substeps\": {\"type\": \"array\", \"items\": {\"$ref\": \"#/$defs/node\"}, \"maxItems\": 2}}, \"required\": [\"step\", \"substeps\"], \"additionalProperties\": false}}, \"$ref\": \"#/$defs/node\"}"
+      }
+    }
+  },
+  {
+    "id": "TAG01",
+    "category": "structural_tag",
+    "scenario": "工具调用标签内约束文件参数 JSON",
+    "native_kind": "structural_tag",
+    "source": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"tag\", \"begin\": \"<call>\", \"content\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"enum\": [\"src/main.py\", \"README.md\"]}}, \"required\": [\"path\"], \"additionalProperties\": false}}, \"end\": \"</call>\"}}",
+    "witness": "<call>{\"path\":\"src/main.py\"}</call>",
+    "scheme_kind": "structural_tag",
+    "witness_ids": [
+      27,
+      6450,
+      85806,
+      2267,
+      3147,
+      3431,
+      14905,
+      6971,
+      1,
+      5193,
+      6450,
+      29
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "structural_tag": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"tag\", \"begin\": \"<call>\", \"content\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"enum\": [\"src/main.py\", \"README.md\"]}}, \"required\": [\"path\"], \"additionalProperties\": false}}, \"end\": \"</call>\"}}"
+      }
+    }
+  },
+  {
+    "id": "TAG02",
+    "category": "structural_tag",
+    "scenario": "Agent 正文遇到函数触发串后切换到对应参数约束",
+    "native_kind": "structural_tag",
+    "source": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"triggered_tags\", \"triggers\": [\"<function=\"], \"tags\": [{\"type\": \"tag\", \"begin\": \"<function=read>\", \"content\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"enum\": [\"src/main.py\", \"README.md\"]}}, \"required\": [\"path\"], \"additionalProperties\": false}}, \"end\": \"</function>\"}, {\"type\": \"tag\", \"begin\": \"<function=test>\", \"content\": {\"type\": \"const_string\", \"value\": \"pytest\"}, \"end\": \"</function>\"}], \"at_least_one\": true, \"stop_after_first\": true}}",
+    "witness": "<function=read>{\"path\":\"README.md\"}</function>",
+    "scheme_kind": "structural_tag",
+    "witness_ids": [
+      27,
+      1628,
+      86779,
+      85806,
+      2267,
+      3147,
+      52838,
+      20668,
+      1,
+      5193,
+      1628,
+      29
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "structural_tag": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"triggered_tags\", \"triggers\": [\"<function=\"], \"tags\": [{\"type\": \"tag\", \"begin\": \"<function=read>\", \"content\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"enum\": [\"src/main.py\", \"README.md\"]}}, \"required\": [\"path\"], \"additionalProperties\": false}}, \"end\": \"</function>\"}, {\"type\": \"tag\", \"begin\": \"<function=test>\", \"content\": {\"type\": \"const_string\", \"value\": \"pytest\"}, \"end\": \"</function>\"}], \"at_least_one\": true, \"stop_after_first\": true}}"
+      }
+    }
+  },
+  {
+    "id": "TAG03",
+    "category": "structural_tag",
+    "scenario": "Coding Agent 多项编辑结果采用换行分隔标签",
+    "native_kind": "structural_tag",
+    "source": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"tags_with_separator\", \"tags\": [{\"type\": \"tag\", \"begin\": \"<edit>\", \"content\": {\"type\": \"regex\", \"pattern\": \"[a-z_]+[.]py\"}, \"end\": \"</edit>\"}], \"separator\": \"\\n\", \"at_least_one\": true, \"stop_after_first\": false}}",
+    "witness": "<edit>main.py</edit>\n<edit>test_main.py</edit>",
+    "scheme_kind": "structural_tag",
+    "witness_ids": [
+      27,
+      3468,
+      29,
+      3689,
+      6971,
+      510,
+      3468,
+      29,
+      198,
+      27,
+      3468,
+      29,
+      1877,
+      10705,
+      6971,
+      510,
+      3468,
+      29
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "structural_tag": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"tags_with_separator\", \"tags\": [{\"type\": \"tag\", \"begin\": \"<edit>\", \"content\": {\"type\": \"regex\", \"pattern\": \"[a-z_]+[.]py\"}, \"end\": \"</edit>\"}], \"separator\": \"\\n\", \"at_least_one\": true, \"stop_after_first\": false}}"
+      }
+    }
+  },
+  {
+    "id": "TAG04",
+    "category": "structural_tag",
+    "scenario": "Agent 文本在出现最终答复标记后必须使用枚举结果",
+    "native_kind": "structural_tag",
+    "source": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"dispatch\", \"rules\": [[\"FINAL:\", {\"type\": \"regex\", \"pattern\": \"PASS|FAIL\"}]], \"loop\": false, \"excludes\": []}}",
+    "witness": "Tests complete. FINAL:PASS",
+    "scheme_kind": "structural_tag",
+    "witness_ids": [
+      17659,
+      4434,
+      13,
+      64697,
+      25,
+      48117
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "structural_tag": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"dispatch\", \"rules\": [[\"FINAL:\", {\"type\": \"regex\", \"pattern\": \"PASS|FAIL\"}]], \"loop\": false, \"excludes\": []}}"
+      }
+    }
+  },
+  {
+    "id": "TAG05",
+    "category": "structural_tag",
+    "scenario": "Qwen 工具控制 ID 触发 JSON 参数并以结束控制 ID 收尾",
+    "native_kind": "structural_tag",
+    "source": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"token_dispatch\", \"rules\": [[248058, {\"type\": \"sequence\", \"elements\": [{\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"enum\": [\"src/main.py\", \"README.md\"]}}, \"required\": [\"path\"], \"additionalProperties\": false}}, {\"type\": \"token\", \"token\": 248059}]}]], \"loop\": false, \"exclude_tokens\": []}}",
+    "witness": "<tool_call>{\"path\":\"src/main.py\"}</tool_call>",
+    "scheme_kind": "structural_tag",
+    "witness_ids": [
+      248058,
+      4754,
+      2267,
+      3147,
+      3431,
+      14905,
+      6971,
+      8934,
+      248059
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "structural_tag": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"token_dispatch\", \"rules\": [[248058, {\"type\": \"sequence\", \"elements\": [{\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"enum\": [\"src/main.py\", \"README.md\"]}}, \"required\": [\"path\"], \"additionalProperties\": false}}, {\"type\": \"token\", \"token\": 248059}]}]], \"loop\": false, \"exclude_tokens\": []}}"
+      }
+    }
+  },
+  {
+    "id": "TOK01",
+    "category": "token_terminals",
+    "scenario": "Qwen 工具调用以真实控制 Token 包裹固定参数",
+    "native_kind": "lark",
+    "source": "start: <[248058]> \"{}\" <[248059]>",
+    "witness": "<tool_call>{}</tool_call>",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      248058,
+      6061,
+      248059
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: <[248058]> \"{}\" <[248059]>"
+      }
+    }
+  },
+  {
+    "id": "TOK02",
+    "category": "token_terminals",
+    "scenario": "Coding Agent 的 FIM 段起始标记允许一段 ID 范围",
+    "native_kind": "lark",
+    "source": "start: <[248060-248062]> \"def fix(): pass\"",
+    "witness": "<|fim_prefix|>def fix(): pass",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      248060,
+      727,
+      4884,
+      4406,
+      1440
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: <[248060-248062]> \"def fix(): pass\""
+      }
+    }
+  },
+  {
+    "id": "TOK03",
+    "category": "token_terminals",
+    "scenario": "Agent 允许工具调用或工具结果两种控制头",
+    "native_kind": "lark",
+    "source": "start: <[248058,248066]> \"{}\"",
+    "witness": "<tool_response>{}",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      248066,
+      6061
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: <[248058,248066]> \"{}\""
+      }
+    }
+  },
+  {
+    "id": "TOK04",
+    "category": "token_terminals",
+    "scenario": "Agent 输出一个非结束 Token 的简短状态",
+    "native_kind": "lark",
+    "source": "start: <[^248046]>",
+    "witness": "ok",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      547
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: <[^248046]>"
+      }
+    }
+  },
+  {
+    "id": "TOK05",
+    "category": "token_terminals",
+    "scenario": "Coding Agent 输出文件分隔标记后给出变更状态",
+    "native_kind": "lark",
+    "source": "start: <[248064-248065]> \"done\"",
+    "witness": "<|file_sep|>done",
+    "scheme_kind": "lark",
+    "witness_ids": [
+      248065,
+      10128
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "start: <[248064-248065]> \"done\""
+      }
+    }
+  },
+  {
+    "id": "UQ01",
+    "category": "UQ",
+    "scenario": "Unicode lookahead 原生缺陷族",
+    "native_kind": "ebnf",
+    "source": "root ::= prefix [乡-乢] \"x\"\nprefix ::= \"b\"+",
+    "witness": "b乡x",
+    "population": "native_defect_diagnostic",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "root ::= prefix [乡-乢] \"x\"\nprefix ::= \"b\"+"
+      }
+    }
+  },
+  {
+    "id": "UQ02",
+    "category": "UQ",
+    "scenario": "Unicode lookahead 原生缺陷族",
+    "native_kind": "ebnf",
+    "source": "root ::= prefix [乡-乢] \"x\"\nprefix ::= \"task\"+",
+    "witness": "task乡x",
+    "population": "native_defect_diagnostic",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "root ::= prefix [乡-乢] \"x\"\nprefix ::= \"task\"+"
+      }
+    }
+  },
+  {
+    "id": "UQ03",
+    "category": "UQ",
+    "scenario": "Unicode lookahead 原生缺陷族",
+    "native_kind": "ebnf",
+    "source": "root ::= prefix [乡-乢] \"x\"\nprefix ::= \"file\"+",
+    "witness": "file乡x",
+    "population": "native_defect_diagnostic",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "root ::= prefix [乡-乢] \"x\"\nprefix ::= \"file\"+"
+      }
+    }
+  },
+  {
+    "id": "UQ04",
+    "category": "UQ",
+    "scenario": "Unicode lookahead 原生缺陷族",
+    "native_kind": "ebnf",
+    "source": "root ::= prefix [乡-乢] \"x\"\nprefix ::= \"check\"+",
+    "witness": "check乡x",
+    "population": "native_defect_diagnostic",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "root ::= prefix [乡-乢] \"x\"\nprefix ::= \"check\"+"
+      }
+    }
+  },
+  {
+    "id": "UQ05",
+    "category": "UQ",
+    "scenario": "Unicode lookahead 原生缺陷族",
+    "native_kind": "ebnf",
+    "source": "root ::= prefix [乡-乢] \"x\"\nprefix ::= \"tool\"+",
+    "witness": "tool乡x",
+    "population": "native_defect_diagnostic",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "grammar": "root ::= prefix [乡-乢] \"x\"\nprefix ::= \"tool\"+"
+      }
+    }
+  },
+  {
+    "id": "WS01",
+    "category": "WS",
+    "scenario": "可读工具结果",
+    "native_kind": "json_schema",
+    "source": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "ok"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "witness": "{\n  \"status\": \"ok\"\n}",
+    "native_options": {
+      "any_whitespace": true
+    },
+    "expectation": "CONFIG_GAP",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"type\": \"object\", \"properties\": {\"status\": {\"enum\": [\"ok\"]}}, \"required\": [\"status\"], \"additionalProperties\": false}"
+      }
+    }
+  },
+  {
+    "id": "WS02",
+    "category": "WS",
+    "scenario": "可读执行计划",
+    "native_kind": "json_schema",
+    "source": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "run_tests"
+          ]
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "witness": "{\n  \"action\": \"run_tests\"\n}",
+    "native_options": {
+      "any_whitespace": true
+    },
+    "expectation": "CONFIG_GAP",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"type\": \"object\", \"properties\": {\"action\": {\"enum\": [\"run_tests\"]}}, \"required\": [\"action\"], \"additionalProperties\": false}"
+      }
+    }
+  },
+  {
+    "id": "WS03",
+    "category": "WS",
+    "scenario": "可读文件清单",
+    "native_kind": "json_schema",
+    "source": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "enum": [
+            "src/main.py"
+          ]
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "witness": "{\n  \"path\": \"src/main.py\"\n}",
+    "native_options": {
+      "any_whitespace": true
+    },
+    "expectation": "CONFIG_GAP",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"type\": \"object\", \"properties\": {\"path\": {\"enum\": [\"src/main.py\"]}}, \"required\": [\"path\"], \"additionalProperties\": false}"
+      }
+    }
+  },
+  {
+    "id": "WS04",
+    "category": "WS",
+    "scenario": "可读诊断",
+    "native_kind": "json_schema",
+    "source": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "enum": [
+            "warning"
+          ]
+        }
+      },
+      "required": [
+        "level"
+      ],
+      "additionalProperties": false
+    },
+    "witness": "{\n  \"level\": \"warning\"\n}",
+    "native_options": {
+      "any_whitespace": true
+    },
+    "expectation": "CONFIG_GAP",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"type\": \"object\", \"properties\": {\"level\": {\"enum\": [\"warning\"]}}, \"required\": [\"level\"], \"additionalProperties\": false}"
+      }
+    }
+  },
+  {
+    "id": "WS05",
+    "category": "WS",
+    "scenario": "可读审阅结论",
+    "native_kind": "json_schema",
+    "source": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "enum": [
+            "approve"
+          ]
+        }
+      },
+      "required": [
+        "decision"
+      ],
+      "additionalProperties": false
+    },
+    "witness": "{\n  \"decision\": \"approve\"\n}",
+    "native_options": {
+      "any_whitespace": true
+    },
+    "expectation": "CONFIG_GAP",
+    "native_request_fragment": {
+      "structured_outputs": {
+        "json": "{\"type\": \"object\", \"properties\": {\"decision\": {\"enum\": [\"approve\"]}}, \"required\": [\"decision\"], \"additionalProperties\": false}"
+      }
+    }
+  },
+  {
+    "id": "XML01",
+    "category": "xml_tool_parameter_styles",
+    "scenario": "Coding Agent 以 qwen_xml 生成文件修改工具参数",
+    "native_kind": "structural_tag",
+    "source": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"dry_run\": {\"type\": \"boolean\"}}, \"required\": [\"path\", \"dry_run\"], \"additionalProperties\": false}, \"style\": \"qwen_xml\"}}",
+    "witness": "<parameter=path>src/main.py</parameter><parameter=dry_run>true</parameter>",
+    "scheme_kind": "structural_tag",
+    "population": "unproved_native",
+    "native_contract": "按固定 XGrammar 的 qwen_xml 格式合同输出原生工具参数，不等于通用 XML；字符串按该style的原生规则生成，字段顺序固定。未配置 excludes。",
+    "witness_ids": [
+      27,
+      15704,
+      79114,
+      29,
+      3431,
+      14905,
+      6971,
+      510,
+      15704,
+      1721,
+      15704,
+      24600,
+      856,
+      13605,
+      32181,
+      510,
+      15704,
+      29
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "structural_tag": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"dry_run\": {\"type\": \"boolean\"}}, \"required\": [\"path\", \"dry_run\"], \"additionalProperties\": false}, \"style\": \"qwen_xml\"}}"
+      }
+    }
+  },
+  {
+    "id": "XML02",
+    "category": "xml_tool_parameter_styles",
+    "scenario": "Coding Agent 以 minimax_xml 生成文件修改工具参数",
+    "native_kind": "structural_tag",
+    "source": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"dry_run\": {\"type\": \"boolean\"}}, \"required\": [\"path\", \"dry_run\"], \"additionalProperties\": false}, \"style\": \"minimax_xml\"}}",
+    "witness": "<parameter name=\"path\">src/main.py</parameter><parameter name=\"dry_run\">true</parameter>",
+    "scheme_kind": "structural_tag",
+    "population": "unproved_native",
+    "native_contract": "按固定 XGrammar 的 minimax_xml 格式合同输出原生工具参数，不等于通用 XML；字符串按该style的原生规则生成，字段顺序固定。未配置 excludes。",
+    "witness_ids": [
+      27,
+      15704,
+      803,
+      420,
+      2267,
+      731,
+      3431,
+      14905,
+      6971,
+      510,
+      15704,
+      1721,
+      15704,
+      803,
+      420,
+      51422,
+      13605,
+      731,
+      1802,
+      510,
+      15704,
+      29
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "structural_tag": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"dry_run\": {\"type\": \"boolean\"}}, \"required\": [\"path\", \"dry_run\"], \"additionalProperties\": false}, \"style\": \"minimax_xml\"}}"
+      }
+    }
+  },
+  {
+    "id": "XML03",
+    "category": "xml_tool_parameter_styles",
+    "scenario": "Coding Agent 以 deepseek_xml 生成文件修改工具参数",
+    "native_kind": "structural_tag",
+    "source": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"dry_run\": {\"type\": \"boolean\"}}, \"required\": [\"path\", \"dry_run\"], \"additionalProperties\": false}, \"style\": \"deepseek_xml\"}}",
+    "witness": "<｜DSML｜parameter name=\"path\" string=\"true\">src/main.py</｜DSML｜parameter><｜DSML｜parameter name=\"dry_run\" string=\"false\">true</｜DSML｜parameter>",
+    "scheme_kind": "structural_tag",
+    "population": "unproved_native",
+    "native_contract": "按固定 XGrammar 的 deepseek_xml 格式合同输出原生工具参数，不等于通用 XML；字符串按该style的原生规则生成，字段顺序固定。未配置 excludes。",
+    "witness_ids": [
+      27,
+      158819,
+      5751,
+      2581,
+      158819,
+      15704,
+      803,
+      420,
+      2267,
+      1,
+      886,
+      420,
+      1802,
+      731,
+      3431,
+      14905,
+      6971,
+      510,
+      158819,
+      5751,
+      2581,
+      158819,
+      15704,
+      1721,
+      158819,
+      5751,
+      2581,
+      158819,
+      15704,
+      803,
+      420,
+      51422,
+      13605,
+      1,
+      886,
+      420,
+      3721,
+      731,
+      1802,
+      510,
+      158819,
+      5751,
+      2581,
+      158819,
+      15704,
+      29
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "structural_tag": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"dry_run\": {\"type\": \"boolean\"}}, \"required\": [\"path\", \"dry_run\"], \"additionalProperties\": false}, \"style\": \"deepseek_xml\"}}"
+      }
+    }
+  },
+  {
+    "id": "XML04",
+    "category": "xml_tool_parameter_styles",
+    "scenario": "Coding Agent 以 glm_xml 生成文件修改工具参数",
+    "native_kind": "structural_tag",
+    "source": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"dry_run\": {\"type\": \"boolean\"}}, \"required\": [\"path\", \"dry_run\"], \"additionalProperties\": false}, \"style\": \"glm_xml\"}}",
+    "witness": "<arg_key>path</arg_key><arg_value>src/main.py</arg_value><arg_key>dry_run</arg_key><arg_value>true</arg_value>",
+    "scheme_kind": "structural_tag",
+    "population": "unproved_native",
+    "native_contract": "按固定 XGrammar 的 glm_xml 格式合同输出原生工具参数，不等于通用 XML；字符串按该style的原生规则生成，字段顺序固定。未配置 excludes。",
+    "witness_ids": [
+      27,
+      832,
+      2997,
+      29,
+      2267,
+      510,
+      832,
+      2997,
+      1721,
+      832,
+      3042,
+      29,
+      3431,
+      14905,
+      6971,
+      510,
+      832,
+      3042,
+      1721,
+      832,
+      2997,
+      29,
+      51422,
+      13605,
+      510,
+      832,
+      2997,
+      1721,
+      832,
+      3042,
+      32181,
+      510,
+      832,
+      3042,
+      29
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "structural_tag": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"dry_run\": {\"type\": \"boolean\"}}, \"required\": [\"path\", \"dry_run\"], \"additionalProperties\": false}, \"style\": \"glm_xml\"}}"
+      }
+    }
+  },
+  {
+    "id": "XML05",
+    "category": "xml_tool_parameter_styles",
+    "scenario": "Coding Agent 以 cohere_xml 生成文件修改工具参数",
+    "native_kind": "structural_tag",
+    "source": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"dry_run\": {\"type\": \"boolean\"}}, \"required\": [\"path\", \"dry_run\"], \"additionalProperties\": false}, \"style\": \"cohere_xml\"}}",
+    "witness": "<cofl:value name=\"path\" type=\"raw\">src/main.py</cofl:value><cofl:value name=\"dry_run\" type=\"json\">true</cofl:value>",
+    "scheme_kind": "structural_tag",
+    "population": "unproved_native",
+    "native_contract": "按固定 XGrammar 的 cohere_xml 格式合同输出原生工具参数，不等于通用 XML；字符串按该style的原生规则生成，字段顺序固定。未配置 excludes。",
+    "witness_ids": [
+      27,
+      981,
+      1435,
+      60741,
+      803,
+      420,
+      2267,
+      1,
+      913,
+      420,
+      1006,
+      731,
+      3431,
+      14905,
+      6971,
+      510,
+      981,
+      1435,
+      60741,
+      1721,
+      981,
+      1435,
+      60741,
+      803,
+      420,
+      51422,
+      13605,
+      1,
+      913,
+      420,
+      2164,
+      731,
+      1802,
+      510,
+      981,
+      1435,
+      60741,
+      29
+    ],
+    "native_request_fragment": {
+      "structured_outputs": {
+        "structural_tag": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"json_schema\", \"json_schema\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"dry_run\": {\"type\": \"boolean\"}}, \"required\": [\"path\", \"dry_run\"], \"additionalProperties\": false}, \"style\": \"cohere_xml\"}}"
+      }
+    }
+  }
+]

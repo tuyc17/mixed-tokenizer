@@ -1,0 +1,31 @@
+usage: run_compile_comparison.py [-h] [--cases CASES] [--manifest MANIFEST]
+                                 [--output OUTPUT] [--case CASE]
+                                 [--profiles PROFILES] [--timeout TIMEOUT]
+                                 [--inspect] [--inspect-first] [--worker]
+                                 [--jobs {1,2}]
+                                 [--expected-commit EXPECTED_COMMIT]
+
+Post-fix isolated compilation of the unchanged 85-case coverage corpus. Every
+candidate is built through the experimental artifact producer and actual
+runtime importer. The native final cache is never an input to either. Defaults
+are frozen by an explicit frontend-options document, then used on both sides.
+No HTTP/model services are started. Run only after the experimental APIs and
+native shared library have been finalized by the implementation owner.
+
+options:
+  -h, --help            show this help message and exit
+  --cases CASES
+  --manifest MANIFEST
+  --output OUTPUT
+  --case CASE
+  --profiles PROFILES
+  --timeout TIMEOUT
+  --inspect             Extra real compiles for branch traces; not needed for
+                        full artifact/mask comparison
+  --inspect-first       Inspect only case IDs ending in 01
+  --worker
+  --jobs {1,2}          Independent case subprocesses; timings are diagnostic,
+                        not a performance comparison
+  --expected-commit EXPECTED_COMMIT
+                        Optional exact HEAD check; actual HEAD is always
+                        archived

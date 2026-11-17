@@ -1,0 +1,1082 @@
+{
+  "base_commit": "431f482608a354d5ef8f3c494738ec44d4a03f6c",
+  "cases_file": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/cases-final.json",
+  "cases_file_sha256": "5cab1b5a98e559069235aa64241868a9171c08afaa318721564740d04b0392d7",
+  "source_snapshot_unchanged": false,
+  "raw_full_directory_snapshot_unchanged": {
+    "main": false,
+    "structural_transport_retry": true
+  },
+  "execution_dependency_snapshot_unchanged": true,
+  "production_and_vendor_snapshot_unchanged": true,
+  "snapshot_exclusion": {
+    "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/run_whitespace_http.py",
+    "main_before_sha256": "e853ff04f27fcaa4bb635dfff8ea7bc1954c75e1b143c3275dfce3874ff91f7d",
+    "current_and_retry_sha256": "9bf111393c6577363cc38f6a78d346374b54eaa2a8cbea3bbaa074b9fa46face",
+    "reason": "The broad *.py directory snapshot included an independently prepared HTTP runner; this file is not imported or executed by the compilation matrix. All production/vendor/native-library and matrix runner/comparison files are identical across both runs and now.",
+    "evidence": {
+      "parent_and_worker_entrypoint": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/run_compile_comparison.py",
+      "comparison_module": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/comparison.py",
+      "explicit_import_modules": {
+        "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/run_compile_comparison.py": [
+          "__future__",
+          "argparse",
+          "benchmark_task03_rule_cache",
+          "collections",
+          "comparison",
+          "hashlib",
+          "inspect",
+          "json",
+          "jsonschema",
+          "mixed_tokenizer.build",
+          "mixed_tokenizer.grammar_build",
+          "mixed_tokenizer.grammar_runtime",
+          "mixed_tokenizer.runtime",
+          "mixed_tokenizer.vllm_tokenizer",
+          "os",
+          "pathlib",
+          "subprocess",
+          "sys",
+          "time",
+          "traceback",
+          "transformers",
+          "vllm.sampling_params",
+          "vllm.v1.structured_output.backend_xgrammar",
+          "xgrammar"
+        ],
+        "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/comparison.py": [
+          "__future__",
+          "copy",
+          "hashlib",
+          "json",
+          "pathlib",
+          "torch",
+          "xgrammar"
+        ]
+      },
+      "excluded_file_not_referenced_by_matrix_or_mixed_tokenizer_sources": true,
+      "worker_command_contract": "The parent executes sys.executable plus this same run_compile_comparison.py with --worker; it does not invoke the HTTP runner.",
+      "actual_native_library_attested_by_all_85_selected_workers": "10c533e85e171f25f83fa12f71ea23e4d68e341ca2a74723b979dc36e902dcb2",
+      "all_other_snapshot_keys_and_hashes_equal_between_runs_and_current": true,
+      "scope": "Static entrypoint/import/reference audit plus frozen code/library hashes; not a claim that every unrelated workspace file remained unchanged."
+    }
+  },
+  "runs": [
+    {
+      "name": "main",
+      "summary_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/summary.json",
+      "cases": 85
+    },
+    {
+      "name": "structural_transport_retry",
+      "summary_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/summary.json",
+      "cases": 16
+    }
+  ],
+  "excluded_harness_attempts": [
+    {
+      "id": "CHAR05",
+      "reclassified_status": "HARNESS_NO_EXECUTION",
+      "reason": "structural_tag object was passed where StructuredOutputsParams requires its JSON string; no native/mixed compile occurred in this attempt",
+      "first_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/CHAR05/result.json",
+      "replacement_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/CHAR05/result.json"
+    },
+    {
+      "id": "FMT01",
+      "reclassified_status": "HARNESS_NO_EXECUTION",
+      "reason": "structural_tag object was passed where StructuredOutputsParams requires its JSON string; no native/mixed compile occurred in this attempt",
+      "first_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/FMT01/result.json",
+      "replacement_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/FMT01/result.json"
+    },
+    {
+      "id": "FMT02",
+      "reclassified_status": "HARNESS_NO_EXECUTION",
+      "reason": "structural_tag object was passed where StructuredOutputsParams requires its JSON string; no native/mixed compile occurred in this attempt",
+      "first_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/FMT02/result.json",
+      "replacement_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/FMT02/result.json"
+    },
+    {
+      "id": "FMT03",
+      "reclassified_status": "HARNESS_NO_EXECUTION",
+      "reason": "structural_tag object was passed where StructuredOutputsParams requires its JSON string; no native/mixed compile occurred in this attempt",
+      "first_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/FMT03/result.json",
+      "replacement_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/FMT03/result.json"
+    },
+    {
+      "id": "FMT04",
+      "reclassified_status": "HARNESS_NO_EXECUTION",
+      "reason": "structural_tag object was passed where StructuredOutputsParams requires its JSON string; no native/mixed compile occurred in this attempt",
+      "first_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/FMT04/result.json",
+      "replacement_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/FMT04/result.json"
+    },
+    {
+      "id": "FMT05",
+      "reclassified_status": "HARNESS_NO_EXECUTION",
+      "reason": "structural_tag object was passed where StructuredOutputsParams requires its JSON string; no native/mixed compile occurred in this attempt",
+      "first_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/FMT05/result.json",
+      "replacement_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/FMT05/result.json"
+    },
+    {
+      "id": "TAG01",
+      "reclassified_status": "HARNESS_NO_EXECUTION",
+      "reason": "structural_tag object was passed where StructuredOutputsParams requires its JSON string; no native/mixed compile occurred in this attempt",
+      "first_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/TAG01/result.json",
+      "replacement_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/TAG01/result.json"
+    },
+    {
+      "id": "TAG02",
+      "reclassified_status": "HARNESS_NO_EXECUTION",
+      "reason": "structural_tag object was passed where StructuredOutputsParams requires its JSON string; no native/mixed compile occurred in this attempt",
+      "first_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/TAG02/result.json",
+      "replacement_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/TAG02/result.json"
+    },
+    {
+      "id": "TAG03",
+      "reclassified_status": "HARNESS_NO_EXECUTION",
+      "reason": "structural_tag object was passed where StructuredOutputsParams requires its JSON string; no native/mixed compile occurred in this attempt",
+      "first_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/TAG03/result.json",
+      "replacement_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/TAG03/result.json"
+    },
+    {
+      "id": "TAG04",
+      "reclassified_status": "HARNESS_NO_EXECUTION",
+      "reason": "structural_tag object was passed where StructuredOutputsParams requires its JSON string; no native/mixed compile occurred in this attempt",
+      "first_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/TAG04/result.json",
+      "replacement_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/TAG04/result.json"
+    },
+    {
+      "id": "TAG05",
+      "reclassified_status": "HARNESS_NO_EXECUTION",
+      "reason": "structural_tag object was passed where StructuredOutputsParams requires its JSON string; no native/mixed compile occurred in this attempt",
+      "first_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/TAG05/result.json",
+      "replacement_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/TAG05/result.json"
+    },
+    {
+      "id": "XML01",
+      "reclassified_status": "HARNESS_NO_EXECUTION",
+      "reason": "structural_tag object was passed where StructuredOutputsParams requires its JSON string; no native/mixed compile occurred in this attempt",
+      "first_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/XML01/result.json",
+      "replacement_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/XML01/result.json"
+    },
+    {
+      "id": "XML02",
+      "reclassified_status": "HARNESS_NO_EXECUTION",
+      "reason": "structural_tag object was passed where StructuredOutputsParams requires its JSON string; no native/mixed compile occurred in this attempt",
+      "first_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/XML02/result.json",
+      "replacement_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/XML02/result.json"
+    },
+    {
+      "id": "XML03",
+      "reclassified_status": "HARNESS_NO_EXECUTION",
+      "reason": "structural_tag object was passed where StructuredOutputsParams requires its JSON string; no native/mixed compile occurred in this attempt",
+      "first_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/XML03/result.json",
+      "replacement_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/XML03/result.json"
+    },
+    {
+      "id": "XML04",
+      "reclassified_status": "HARNESS_NO_EXECUTION",
+      "reason": "structural_tag object was passed where StructuredOutputsParams requires its JSON string; no native/mixed compile occurred in this attempt",
+      "first_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/XML04/result.json",
+      "replacement_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/XML04/result.json"
+    },
+    {
+      "id": "XML05",
+      "reclassified_status": "HARNESS_NO_EXECUTION",
+      "reason": "structural_tag object was passed where StructuredOutputsParams requires its JSON string; no native/mixed compile occurred in this attempt",
+      "first_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/XML05/result.json",
+      "replacement_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/XML05/result.json"
+    }
+  ],
+  "excluded_harness_attempt_count": 16,
+  "actual_native_library_sha256": "10c533e85e171f25f83fa12f71ea23e4d68e341ca2a74723b979dc36e902dcb2",
+  "case_count": 85,
+  "profile_attempt_count": 170,
+  "category_count": 17,
+  "case_status_counts": {
+    "COMPILED_ARTIFACT_EQUAL": 75,
+    "MASK_MISMATCH": 5,
+    "NATIVE_SEMANTIC_DEFECT": 5
+  },
+  "per_profile": {
+    "P4": {
+      "cases": 85,
+      "actual_candidate_compiled": 85,
+      "normalized_serialized_artifact_equal": 85,
+      "normalized_serialized_artifact_mismatch": 0,
+      "adaptive_cache_equal": 85,
+      "adaptive_cache_mismatch": 0,
+      "mask_equal_on_trace": 81,
+      "mask_mismatch": 4,
+      "compile_failed": 0,
+      "prepare_failed": 0,
+      "no_execution": 0,
+      "native_semantic_warning_cases": 5,
+      "full_mask_comparisons": 960,
+      "inspect_trace_compared": 17,
+      "inspect_trace_equal": 16
+    },
+    "P6": {
+      "cases": 85,
+      "actual_candidate_compiled": 85,
+      "normalized_serialized_artifact_equal": 85,
+      "normalized_serialized_artifact_mismatch": 0,
+      "adaptive_cache_equal": 85,
+      "adaptive_cache_mismatch": 0,
+      "mask_equal_on_trace": 80,
+      "mask_mismatch": 5,
+      "compile_failed": 0,
+      "prepare_failed": 0,
+      "no_execution": 0,
+      "native_semantic_warning_cases": 5,
+      "full_mask_comparisons": 944,
+      "inspect_trace_compared": 17,
+      "inspect_trace_equal": 16
+    }
+  },
+  "categories": [
+    {
+      "category": "AJ",
+      "case_ids": [
+        "AJ01",
+        "AJ02",
+        "AJ03",
+        "AJ04",
+        "AJ05"
+      ],
+      "case_count": 5,
+      "case_status_counts": {
+        "COMPILED_ARTIFACT_EQUAL": 5
+      },
+      "P4": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 57,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      },
+      "P6": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 57,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      }
+    },
+    {
+      "category": "CF",
+      "case_ids": [
+        "CF01",
+        "CF02",
+        "CF03",
+        "CF04",
+        "CF05"
+      ],
+      "case_count": 5,
+      "case_status_counts": {
+        "COMPILED_ARTIFACT_EQUAL": 5
+      },
+      "P4": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 43,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      },
+      "P6": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 43,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      }
+    },
+    {
+      "category": "CR",
+      "case_ids": [
+        "CR01",
+        "CR02",
+        "CR03",
+        "CR04",
+        "CR05"
+      ],
+      "case_count": 5,
+      "case_status_counts": {
+        "NATIVE_SEMANTIC_DEFECT": 5
+      },
+      "P4": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 5,
+        "full_mask_comparisons": 28,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      },
+      "P6": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 5,
+        "full_mask_comparisons": 28,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      }
+    },
+    {
+      "category": "FC",
+      "case_ids": [
+        "FC01",
+        "FC02",
+        "FC03",
+        "FC04",
+        "FC05"
+      ],
+      "case_count": 5,
+      "case_status_counts": {
+        "COMPILED_ARTIFACT_EQUAL": 5
+      },
+      "P4": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 50,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      },
+      "P6": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 50,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      }
+    },
+    {
+      "category": "JO",
+      "case_ids": [
+        "JO01",
+        "JO02",
+        "JO03",
+        "JO04",
+        "JO05"
+      ],
+      "case_count": 5,
+      "case_status_counts": {
+        "COMPILED_ARTIFACT_EQUAL": 5
+      },
+      "P4": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 85,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      },
+      "P6": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 85,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      }
+    },
+    {
+      "category": "RJ",
+      "case_ids": [
+        "RJ01",
+        "RJ02",
+        "RJ03",
+        "RJ04",
+        "RJ05"
+      ],
+      "case_count": 5,
+      "case_status_counts": {
+        "COMPILED_ARTIFACT_EQUAL": 5
+      },
+      "P4": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 92,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      },
+      "P6": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 92,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      }
+    },
+    {
+      "category": "UQ",
+      "case_ids": [
+        "UQ01",
+        "UQ02",
+        "UQ03",
+        "UQ04",
+        "UQ05"
+      ],
+      "case_count": 5,
+      "case_status_counts": {
+        "COMPILED_ARTIFACT_EQUAL": 5
+      },
+      "P4": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 30,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      },
+      "P6": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 30,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      }
+    },
+    {
+      "category": "WS",
+      "case_ids": [
+        "WS01",
+        "WS02",
+        "WS03",
+        "WS04",
+        "WS05"
+      ],
+      "case_count": 5,
+      "case_status_counts": {
+        "COMPILED_ARTIFACT_EQUAL": 5
+      },
+      "P4": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 73,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      },
+      "P6": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 73,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      }
+    },
+    {
+      "category": "choice_entry",
+      "case_ids": [
+        "CH01",
+        "CH02",
+        "CH03",
+        "CH04",
+        "CH05"
+      ],
+      "case_count": 5,
+      "case_status_counts": {
+        "COMPILED_ARTIFACT_EQUAL": 5
+      },
+      "P4": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 22,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      },
+      "P6": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 22,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      }
+    },
+    {
+      "category": "lark_frontend",
+      "case_ids": [
+        "LARK01",
+        "LARK02",
+        "LARK03",
+        "LARK04",
+        "LARK05"
+      ],
+      "case_count": 5,
+      "case_status_counts": {
+        "COMPILED_ARTIFACT_EQUAL": 5
+      },
+      "P4": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 40,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      },
+      "P6": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 40,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      }
+    },
+    {
+      "category": "lazy_suffix_stop",
+      "case_ids": [
+        "LAZY01",
+        "LAZY02",
+        "LAZY03",
+        "LAZY04",
+        "LAZY05"
+      ],
+      "case_count": 5,
+      "case_status_counts": {
+        "COMPILED_ARTIFACT_EQUAL": 5
+      },
+      "P4": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 41,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      },
+      "P6": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 41,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      }
+    },
+    {
+      "category": "rule_token_budget",
+      "case_ids": [
+        "BUD01",
+        "BUD02",
+        "BUD03",
+        "BUD04",
+        "BUD05"
+      ],
+      "case_count": 5,
+      "case_status_counts": {
+        "COMPILED_ARTIFACT_EQUAL": 5
+      },
+      "P4": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 35,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      },
+      "P6": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 35,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      }
+    },
+    {
+      "category": "schema_format_options",
+      "case_ids": [
+        "FMT01",
+        "FMT02",
+        "FMT03",
+        "FMT04",
+        "FMT05"
+      ],
+      "case_count": 5,
+      "case_status_counts": {
+        "COMPILED_ARTIFACT_EQUAL": 5
+      },
+      "P4": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 54,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      },
+      "P6": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 54,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      }
+    },
+    {
+      "category": "structural_tag",
+      "case_ids": [
+        "TAG01",
+        "TAG02",
+        "TAG03",
+        "TAG04",
+        "TAG05"
+      ],
+      "case_count": 5,
+      "case_status_counts": {
+        "COMPILED_ARTIFACT_EQUAL": 5
+      },
+      "P4": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 72,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      },
+      "P6": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 72,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      }
+    },
+    {
+      "category": "token_terminals",
+      "case_ids": [
+        "TOK01",
+        "TOK02",
+        "TOK03",
+        "TOK04",
+        "TOK05"
+      ],
+      "case_count": 5,
+      "case_status_counts": {
+        "COMPILED_ARTIFACT_EQUAL": 5
+      },
+      "P4": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 28,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      },
+      "P6": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 28,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      }
+    },
+    {
+      "category": "unicode_character_budget",
+      "case_ids": [
+        "CHAR01",
+        "CHAR02",
+        "CHAR03",
+        "CHAR04",
+        "CHAR05"
+      ],
+      "case_count": 5,
+      "case_status_counts": {
+        "MASK_MISMATCH": 5
+      },
+      "P4": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 1,
+        "mask_mismatch": 4,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 36,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      },
+      "P6": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 0,
+        "mask_mismatch": 5,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 20,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 1
+      }
+    },
+    {
+      "category": "xml_tool_parameter_styles",
+      "case_ids": [
+        "XML01",
+        "XML02",
+        "XML03",
+        "XML04",
+        "XML05"
+      ],
+      "case_count": 5,
+      "case_status_counts": {
+        "COMPILED_ARTIFACT_EQUAL": 5
+      },
+      "P4": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 174,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 0
+      },
+      "P6": {
+        "cases": 5,
+        "actual_candidate_compiled": 5,
+        "normalized_serialized_artifact_equal": 5,
+        "normalized_serialized_artifact_mismatch": 0,
+        "adaptive_cache_equal": 5,
+        "adaptive_cache_mismatch": 0,
+        "mask_equal_on_trace": 5,
+        "mask_mismatch": 0,
+        "compile_failed": 0,
+        "prepare_failed": 0,
+        "no_execution": 0,
+        "native_semantic_warning_cases": 0,
+        "full_mask_comparisons": 174,
+        "inspect_trace_compared": 1,
+        "inspect_trace_equal": 0
+      }
+    }
+  ],
+  "interpretation": "Normalized serialized artifacts and actual full-mask trajectories are separate measurements. Equality is sample evidence, not a new proof for every string. Native semantic defects are retained even when native and mixed outputs agree.",
+  "execution_dependency_snapshot_sha256": "9fa1202579aab21e4a215bdda3a003cfa73db0733d8327187dfe77db1075ed9e",
+  "diagnostic_trace_mismatches": [
+    {
+      "id": "XML01",
+      "profile": "P4",
+      "source_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/XML01/result.json",
+      "difference": {
+        "path": "$[0].fallback_indices",
+        "native_length": 355,
+        "candidate_length": 120849
+      },
+      "compiled_artifact_status": "COMPILED_ARTIFACT_EQUAL",
+      "mask_status": "MASK_EQUAL_ON_TRACE"
+    },
+    {
+      "id": "XML01",
+      "profile": "P6",
+      "source_result_path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/XML01/result.json",
+      "difference": {
+        "path": "$[0].fallback_indices",
+        "native_length": 355,
+        "candidate_length": 120849
+      },
+      "compiled_artifact_status": "COMPILED_ARTIFACT_EQUAL",
+      "mask_status": "MASK_EQUAL_ON_TRACE"
+    }
+  ]
+}

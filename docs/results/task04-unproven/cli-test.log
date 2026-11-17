@@ -1,0 +1,6 @@
+test_cli_default_matches_native_service_whitespace_switch (test_task04_unproven_compile.UnprovenCompileTests.test_cli_default_matches_native_service_whitespace_switch) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.717s
+
+OK

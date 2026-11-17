@@ -1,0 +1,453 @@
+diff --git a/cpp/byte_compilation_plan.cc b/cpp/byte_compilation_plan.cc
+index 132a48c3d34fbe3d1bd530415336a369458fd52a..0af4aaa12c7b768e17917b3c4401723275f52940 100644
+--- a/cpp/byte_compilation_plan.cc
++++ b/cpp/byte_compilation_plan.cc
+@@ -125,11 +125,15 @@ ByteLookaheadObserver BuildObserver(
+ }
+ }  // namespace
+ 
+-void ValidateOptimizedByteGrammar(const Grammar& grammar) {
++void ValidateOptimizedByteGrammar(const Grammar& grammar, bool experimental_unproven) {
+   Require(!grammar.IsNull(), "missing grammar");
+   if (auto error = grammar->Validate()) throw std::invalid_argument(*error);
+   Require(grammar->optimized, "an already optimized grammar is required");
+   for (int32_t rule_id = 0; rule_id < grammar->NumRules(); ++rule_id) {
++    // These exclusions delimit the proved serving subset, not the native
++    // grammar representation. Diagnostic compilation retains all metadata and
++    // exercises the actual compiler so unsupported behavior remains observable.
++    if (experimental_unproven) continue;
+     const auto& rule = grammar->GetRule(rule_id);
+     Require(
+         grammar->GetSuffixStopInfo(rule_id) == nullptr, "suffix/capture metadata is unsupported"
+@@ -150,12 +154,12 @@ void ValidateOptimizedByteGrammar(const Grammar& grammar) {
+     for (int32_t state = 0; state < fsm.NumStates(); ++state) {
+       for (const auto& edge : fsm.GetEdges(state)) {
+         Require(
+-            !edge.IsToken() && !edge.IsExcludeToken(),
++            experimental_unproven || (!edge.IsToken() && !edge.IsExcludeToken()),
+             "explicit Token/ExcludeToken edges are unsupported"
+         );
+         Require(
+             edge.IsCharRange() || edge.IsEpsilon() || edge.IsRuleRef() || edge.IsRepeatRef() ||
+-                edge.IsEOS(),
++                edge.IsEOS() || edge.IsToken() || edge.IsExcludeToken(),
+             "unknown FSM edge type"
+         );
+         Require(
+@@ -170,9 +174,12 @@ void ValidateOptimizedByteGrammar(const Grammar& grammar) {
+ }
+ 
+ ByteCompilationPlan BuildByteCompilationPlan(
+-    const Grammar& grammar, const TokenizerInfo& tokenizer, int64_t max_observer_nodes
++    const Grammar& grammar,
++    const TokenizerInfo& tokenizer,
++    int64_t max_observer_nodes,
++    bool experimental_unproven
+ ) {
+-  ValidateOptimizedByteGrammar(grammar);
++  ValidateOptimizedByteGrammar(grammar, experimental_unproven);
+   Require(
+       max_observer_nodes > 0 && max_observer_nodes <= kMaxObserverNodes,
+       "observer node budget must be in [1, 10000000]"
+@@ -210,12 +217,14 @@ ByteCompilationPlan BuildByteCompilationPlan(
+       );
+     }
+   }
+-  plan.ValidateAndIndex(grammar, tokenizer);
++  plan.ValidateAndIndex(grammar, tokenizer, experimental_unproven);
+   return plan;
+ }
+ 
+-void ByteCompilationPlan::ValidateAndIndex(const Grammar& grammar, const TokenizerInfo& tokenizer) {
+-  ValidateOptimizedByteGrammar(grammar);
++void ByteCompilationPlan::ValidateAndIndex(
++    const Grammar& grammar, const TokenizerInfo& tokenizer, bool experimental_unproven
++) {
++  ValidateOptimizedByteGrammar(grammar, experimental_unproven);
+   Require(format == "xgrammar-mixed-byte-plan-v1", "unsupported plan ABI");
+   Require(vocab_size == tokenizer.GetVocabSize(), "vocabulary width mismatch");
+   const auto& vocab = tokenizer.GetSortedDecodedVocab();
+@@ -256,7 +265,21 @@ void ByteCompilationPlan::ValidateAndIndex(const Grammar& grammar, const Tokeniz
+         interval_index.emplace(StateKey(interval.rule_id, interval.state_id), index).second,
+         "duplicate interval state"
+     );
+-    Require(!interval.ranges.empty(), "missing byte candidate intervals");
++    if (interval.ranges.empty()) {
++      // Token-only scan states legitimately have no byte candidate interval.
++      // Do not synthesize an interval or erase the explicit Token/ExcludeToken
++      // edge. A state containing any byte edge still needs its native plan.
++      const auto edges = grammar->per_rule_fsms[interval.rule_id]->GetFsm().GetFsm().GetEdges(
++          interval.state_id
++      );
++      const bool no_byte_edges = std::none_of(edges.begin(), edges.end(), [](const auto& edge) {
++        return edge.IsCharRange();
++      });
++      Require(
++          experimental_unproven && interval.possible_token_num == 0 && no_byte_edges,
++          "missing byte candidate intervals"
++      );
++    }
+     int64_t count = 0;
+     int64_t previous_end = 0;
+     for (const auto& range : interval.ranges) {
+diff --git a/cpp/byte_compilation_plan.h b/cpp/byte_compilation_plan.h
+index cde8c9f7909df78ce8be8ed91225997beafa42d3..1fdb474a1a5d73d2747aa11497d73deb8377490f 100644
+--- a/cpp/byte_compilation_plan.h
++++ b/cpp/byte_compilation_plan.h
+@@ -54,7 +54,9 @@ struct ByteCompilationPlan {
+   std::unordered_map<uint64_t, size_t> interval_index;
+   std::unordered_map<int64_t, size_t> observer_index;
+ 
+-  void ValidateAndIndex(const Grammar& grammar, const TokenizerInfo& tokenizer);
++  void ValidateAndIndex(
++      const Grammar& grammar, const TokenizerInfo& tokenizer, bool experimental_unproven = false
++  );
+   const ByteIntervalPlan& GetIntervals(int32_t rule_id, int32_t state_id) const;
+   std::pair<bool, bool> Probe(
+       int32_t lookahead_id, const std::string& token, const std::vector<bool>& end_positions
+@@ -63,10 +65,14 @@ struct ByteCompilationPlan {
+   static std::shared_ptr<ByteCompilationPlan> DeserializeJSON(const std::string& json);
+ };
+ 
+-// Both stages reject unsupported semantic features before an optimized AST is sanitized.
+-void ValidateOptimizedByteGrammar(const Grammar& grammar);
++// The explicit diagnostic mode skips only proven-scope gates. Structural safety
++// and plan/tokenizer consistency remain mandatory; no semantic metadata is removed.
++void ValidateOptimizedByteGrammar(const Grammar& grammar, bool experimental_unproven = false);
+ ByteCompilationPlan BuildByteCompilationPlan(
+-    const Grammar& grammar, const TokenizerInfo& tokenizer, int64_t max_observer_nodes
++    const Grammar& grammar,
++    const TokenizerInfo& tokenizer,
++    int64_t max_observer_nodes,
++    bool experimental_unproven = false
+ );
+ 
+ // Build each dependency-closed rule context once. Global rule/state numbers,
+diff --git a/cpp/grammar_compiler.cc b/cpp/grammar_compiler.cc
+index 0dd2cc95a77d7f6a9fa2821022d4193c5c698e42..16531b045e570598bd7b147c4f76f7c04fe5e3bc 100644
+--- a/cpp/grammar_compiler.cc
++++ b/cpp/grammar_compiler.cc
+@@ -1117,9 +1117,15 @@ class GrammarCompilerSub {
+ 
+   CompiledGrammar CompileGrammar(const std::string& ebnf_str, std::string root_rule_name);
+ 
+-  std::string PrepareByteGrammar(const Grammar& grammar, int64_t max_observer_nodes);
+-  CompiledGrammar CompileOptimizedByteGrammar(const Grammar& grammar, const std::string& plan_json);
+-  std::string InspectCompilation(const Grammar& grammar, const std::string& plan_json);
++  std::string PrepareByteGrammar(
++      const Grammar& grammar, int64_t max_observer_nodes, bool experimental_unproven
++  );
++  CompiledGrammar CompileOptimizedByteGrammar(
++      const Grammar& grammar, const std::string& plan_json, bool experimental_unproven
++  );
++  std::string InspectCompilation(
++      const Grammar& grammar, const std::string& plan_json, bool experimental_unproven
++  );
+ 
+  private:
+   /*! \brief The main logic. Compile the grammar with multi-threading. */
+@@ -1316,14 +1322,16 @@ CompiledGrammar GrammarCompilerSub::MultiThreadCompileGrammar(
+ }
+ 
+ std::string GrammarCompilerSub::PrepareByteGrammar(
+-    const Grammar& grammar, int64_t max_observer_nodes
++    const Grammar& grammar, int64_t max_observer_nodes, bool experimental_unproven
+ ) {
+   XGRAMMAR_CHECK(max_threads_ >= 1 && max_threads_ <= 8 && !rule_level_cache_.has_value())
+       << "mixed byte compilation requires max_threads in [1, 8] and cache_enabled=False";
+   // Thread count is a resource setting for later per-state cache construction.
+   // Preparation stays sequential and exports exactly the same immutable plan.
+   Grammar optimized = GrammarOptimizer::Apply(grammar);
+-  auto plan = BuildByteCompilationPlan(optimized, tokenizer_info_, max_observer_nodes);
++  auto plan = BuildByteCompilationPlan(
++      optimized, tokenizer_info_, max_observer_nodes, experimental_unproven
++  );
+   picojson::object result;
+   result["grammar_json"] = picojson::value(optimized.SerializeJSON());
+   result["plan_json"] = picojson::value(plan.SerializeJSON());
+@@ -1331,26 +1339,31 @@ std::string GrammarCompilerSub::PrepareByteGrammar(
+ }
+ 
+ CompiledGrammar GrammarCompilerSub::CompileOptimizedByteGrammar(
+-    const Grammar& grammar, const std::string& plan_json
++    const Grammar& grammar, const std::string& plan_json, bool experimental_unproven
+ ) {
+   XGRAMMAR_CHECK(max_threads_ >= 1 && max_threads_ <= 8)
+       << "mixed byte compilation requires max_threads in [1, 8]";
++  // The exact cross-rule key covers the proved serving subset only. An
++  // unproven metadata/edge experiment must compute every state independently;
++  // otherwise a key omitting that new semantic input could create a false hit.
++  XGRAMMAR_CHECK(!experimental_unproven || !rule_level_cache_.has_value())
++      << "experimental_unproven compilation requires cache_enabled=False";
+   auto plan = ByteCompilationPlan::DeserializeJSON(plan_json);
+   // Complete all derived indexes before workers receive the const shared plan.
+   // Worker matchers and scratch vectors remain private to each state task.
+-  plan->ValidateAndIndex(grammar, tokenizer_info_);
++  plan->ValidateAndIndex(grammar, tokenizer_info_, experimental_unproven);
+   return MultiThreadCompileGrammar(grammar, std::move(plan));
+ }
+ 
+ std::string GrammarCompilerSub::InspectCompilation(
+-    const Grammar& grammar, const std::string& plan_json
++    const Grammar& grammar, const std::string& plan_json, bool experimental_unproven
+ ) {
+   XGRAMMAR_CHECK(max_threads_ >= 1 && max_threads_ <= 8 && !rule_level_cache_.has_value())
+       << "compiler diagnostics require max_threads in [1, 8] and cache_enabled=False";
+   std::shared_ptr<ByteCompilationPlan> plan;
+   if (!plan_json.empty()) {
+     plan = ByteCompilationPlan::DeserializeJSON(plan_json);
+-    plan->ValidateAndIndex(grammar, tokenizer_info_);
++    plan->ValidateAndIndex(grammar, tokenizer_info_, experimental_unproven);
+   }
+   std::vector<ByteStateTrace> traces;
+   auto compiled = MultiThreadCompileGrammar(grammar, plan, &traces);
+@@ -1657,20 +1670,24 @@ class GrammarCompiler::Impl {
+ 
+   CompiledGrammar CompileGrammar(const std::string& ebnf_str, std::string root_rule_name);
+ 
+-  std::string PrepareByteGrammar(const Grammar& grammar, int64_t max_observer_nodes) {
++  std::string PrepareByteGrammar(
++      const Grammar& grammar, int64_t max_observer_nodes, bool experimental_unproven
++  ) {
+     XGRAMMAR_CHECK(!cache_enabled_) << "mixed byte compilation requires cache_enabled=False";
+-    return no_cache_compiler_.PrepareByteGrammar(grammar, max_observer_nodes);
++    return no_cache_compiler_.PrepareByteGrammar(grammar, max_observer_nodes, experimental_unproven);
+   }
+ 
+   CompiledGrammar CompileOptimizedByteGrammar(
+-      const Grammar& grammar, const std::string& plan_json
++      const Grammar& grammar, const std::string& plan_json, bool experimental_unproven
+   ) {
+-    return no_cache_compiler_.CompileOptimizedByteGrammar(grammar, plan_json);
++    return no_cache_compiler_.CompileOptimizedByteGrammar(grammar, plan_json, experimental_unproven);
+   }
+ 
+-  std::string InspectCompilation(const Grammar& grammar, const std::string& plan_json) {
++  std::string InspectCompilation(
++      const Grammar& grammar, const std::string& plan_json, bool experimental_unproven
++  ) {
+     XGRAMMAR_CHECK(!cache_enabled_) << "compiler diagnostics require cache_enabled=False";
+-    return no_cache_compiler_.InspectCompilation(grammar, plan_json);
++    return no_cache_compiler_.InspectCompilation(grammar, plan_json, experimental_unproven);
+   }
+ 
+   void ClearCache();
+@@ -1923,21 +1940,21 @@ CompiledGrammar GrammarCompiler::CompileGrammar(
+ }
+ 
+ std::string GrammarCompiler::PrepareByteGrammar(
+-    const Grammar& grammar, int64_t max_observer_nodes
++    const Grammar& grammar, int64_t max_observer_nodes, bool experimental_unproven
+ ) {
+-  return pimpl_->PrepareByteGrammar(grammar, max_observer_nodes);
++  return pimpl_->PrepareByteGrammar(grammar, max_observer_nodes, experimental_unproven);
+ }
+ 
+ CompiledGrammar GrammarCompiler::CompileOptimizedByteGrammar(
+-    const Grammar& grammar, const std::string& plan_json
++    const Grammar& grammar, const std::string& plan_json, bool experimental_unproven
+ ) {
+-  return pimpl_->CompileOptimizedByteGrammar(grammar, plan_json);
++  return pimpl_->CompileOptimizedByteGrammar(grammar, plan_json, experimental_unproven);
+ }
+ 
+ std::string GrammarCompiler::InspectCompilation(
+-    const Grammar& grammar, const std::string& plan_json
++    const Grammar& grammar, const std::string& plan_json, bool experimental_unproven
+ ) {
+-  return pimpl_->InspectCompilation(grammar, plan_json);
++  return pimpl_->InspectCompilation(grammar, plan_json, experimental_unproven);
+ }
+ 
+ void GrammarCompiler::ClearCache() { pimpl_->ClearCache(); }
+diff --git a/cpp/tvm_ffi/tvm_ffi.cc b/cpp/tvm_ffi/tvm_ffi.cc
+index 705e5ccaa947b7fa9225311de7aefca6e766ed62..42c01e999f4046f257ca15d16e210e78e5f04c8f 100644
+--- a/cpp/tvm_ffi/tvm_ffi.cc
++++ b/cpp/tvm_ffi/tvm_ffi.cc
+@@ -595,21 +595,23 @@ TVM_FFI_STATIC_INIT_BLOCK() {
+       )
+       .def(
+           "prepare_byte_grammar",
+-          [](GrammarCompilerObj* o, O grammar_ref, int64_t max_nodes) {
++          [](GrammarCompilerObj* o, O grammar_ref, int64_t max_nodes, bool experimental_unproven) {
+             XGRAMMAR_FFI_TRY_BEGIN();
+             return ffi::String(
+-                o->value.PrepareByteGrammar(grammar_ref.as<GrammarObj>()->value, max_nodes)
++                o->value.PrepareByteGrammar(
++                    grammar_ref.as<GrammarObj>()->value, max_nodes, experimental_unproven
++                )
+             );
+             XGRAMMAR_FFI_TRY_END();
+           }
+       )
+       .def(
+           "compile_optimized_byte_grammar",
+-          [](GrammarCompilerObj* o, O grammar_ref, ffi::String plan_json) {
++          [](GrammarCompilerObj* o, O grammar_ref, ffi::String plan_json, bool experimental_unproven) {
+             XGRAMMAR_FFI_TRY_BEGIN();
+             return ffi::ObjectRef(
+                 ffi::make_object<CompiledGrammarObj>(o->value.CompileOptimizedByteGrammar(
+-                    grammar_ref.as<GrammarObj>()->value, plan_json
++                    grammar_ref.as<GrammarObj>()->value, plan_json, experimental_unproven
+                 ))
+             );
+             XGRAMMAR_FFI_TRY_END();
+@@ -617,10 +619,12 @@ TVM_FFI_STATIC_INIT_BLOCK() {
+       )
+       .def(
+           "inspect_compilation",
+-          [](GrammarCompilerObj* o, O grammar_ref, ffi::String plan_json) {
++          [](GrammarCompilerObj* o, O grammar_ref, ffi::String plan_json, bool experimental_unproven) {
+             XGRAMMAR_FFI_TRY_BEGIN();
+             return ffi::String(
+-                o->value.InspectCompilation(grammar_ref.as<GrammarObj>()->value, plan_json)
++                o->value.InspectCompilation(
++                    grammar_ref.as<GrammarObj>()->value, plan_json, experimental_unproven
++                )
+             );
+             XGRAMMAR_FFI_TRY_END();
+           }
+diff --git a/include/xgrammar/compiler.h b/include/xgrammar/compiler.h
+index 9466d48e4a342f511b0d93d8a5074825fda615cb..0e43c16d2a0d36322117297d00a1fa439125673e 100644
+--- a/include/xgrammar/compiler.h
++++ b/include/xgrammar/compiler.h
+@@ -111,18 +111,32 @@ class GrammarCompiler {
+   /*! \brief Trusted scheme-3 export: optimized Grammar and native observations.
+    * No token mask/cache is transported. Requires cache disabled and max_threads in [1, 8].
+    * Export stays sequential; max_threads controls only later per-state cache construction.
++   * experimental_unproven relaxes scope gates only for explicit offline diagnosis.
+    */
+-  std::string PrepareByteGrammar(const Grammar& grammar, int64_t max_observer_nodes = 2000000);
++  std::string PrepareByteGrammar(
++      const Grammar& grammar,
++      int64_t max_observer_nodes = 2000000,
++      bool experimental_unproven = false
++  );
+ 
+   /*! \brief Rebuild caches directly from a validated byte-translated optimized Grammar.
+    * The plan has reference indices/intervals and mapped helper observers, no inverse map.
+    * Requires max_threads in [1, 8]. When cache is enabled, exact final state masks
+    * are reused through RuleLevelCache; ordinary compile APIs are unchanged.
++   * experimental_unproven requires cache disabled and keeps structural validation.
+    */
+-  CompiledGrammar CompileOptimizedByteGrammar(const Grammar& grammar, const std::string& plan_json);
++  CompiledGrammar CompileOptimizedByteGrammar(
++      const Grammar& grammar,
++      const std::string& plan_json,
++      bool experimental_unproven = false
++  );
+ 
+   /*! \brief Test-only actual compilation and index-only trace; empty plan selects native mode. */
+-  std::string InspectCompilation(const Grammar& grammar, const std::string& plan_json = "");
++  std::string InspectCompilation(
++      const Grammar& grammar,
++      const std::string& plan_json = "",
++      bool experimental_unproven = false
++  );
+ 
+   /*! \brief Clear the internal cache of compiled grammars. */
+   void ClearCache();
+diff --git a/python/xgrammar/compiler.py b/python/xgrammar/compiler.py
+index 5d9fcbc5cda270deb4329f801a89e45ab2a396b2..2411b6d62c2fe7dd0a519f8b168e36c2c2009d1d 100644
+--- a/python/xgrammar/compiler.py
++++ b/python/xgrammar/compiler.py
+@@ -371,21 +371,42 @@ class GrammarCompiler(XGRObject):
+         else:
+             raise ValueError("Invalid grammar type. Please pass a string or a Grammar object.")
+ 
+-    def prepare_byte_grammar(self, grammar: Grammar, *, max_observer_nodes: int = 2000000) -> str:
++    def prepare_byte_grammar(
++        self,
++        grammar: Grammar,
++        *,
++        max_observer_nodes: int = 2000000,
++        experimental_unproven: bool = False,
++    ) -> str:
+         """Export optimized Grammar and native scheme-3 compilation sidecars as JSON.
+ 
+         This trusted preprocessing creates no final mask cache. The caller translates
+         byte fields and binds the result to an immutable model/profile. Cache must be
+         disabled, and max_threads must be in [1, 8]. Preparation itself stays
+         sequential; the thread setting does not change its serialized output.
++        experimental_unproven explicitly relaxes only the proved feature-scope
++        gates for offline comparisons. It does not repair unsupported semantics
++        or weaken structural/plan validation, and is never a serving default.
+         """
+         if not isinstance(grammar, Grammar):
+             raise TypeError("prepare_byte_grammar requires a Grammar object")
+         if type(max_observer_nodes) is not int or not 1 <= max_observer_nodes <= 10000000:
+             raise ValueError("max_observer_nodes must be in [1, 10000000]")
+-        return str(self._handle.prepare_byte_grammar(grammar._handle, max_observer_nodes))
++        if type(experimental_unproven) is not bool:
++            raise TypeError("experimental_unproven must be a bool")
++        return str(
++            self._handle.prepare_byte_grammar(
++                grammar._handle, max_observer_nodes, experimental_unproven
++            )
++        )
+ 
+-    def compile_optimized_byte_grammar(self, grammar: Grammar, plan_json: str) -> CompiledGrammar:
++    def compile_optimized_byte_grammar(
++        self,
++        grammar: Grammar,
++        plan_json: str,
++        *,
++        experimental_unproven: bool = False,
++    ) -> CompiledGrammar:
+         """Build native caches without reoptimizing a translated, sanitized Grammar.
+ 
+         Sidecars supply reference intervals, the permuted ASCII predicate and finite
+@@ -396,14 +417,27 @@ class GrammarCompiler(XGRObject):
+         cache_enabled=True reuses exact final state masks across compatible
+         rules, after validating each new plan. Native AST/base-mask lookahead
+         adaptation is deliberately bypassed for this byte-only entry.
++        experimental_unproven requires cache_enabled=False: the production
++        exact key is not proved to include every newly admitted semantic input.
++        This mode makes a real compilation attempt, not a support guarantee.
+         """
+         if not isinstance(grammar, Grammar) or not isinstance(plan_json, str):
+             raise TypeError("expected a Grammar and byte-plan JSON string")
++        if type(experimental_unproven) is not bool:
++            raise TypeError("experimental_unproven must be a bool")
+         return CompiledGrammar._create_from_handle(
+-            self._handle.compile_optimized_byte_grammar(grammar._handle, plan_json)
++            self._handle.compile_optimized_byte_grammar(
++                grammar._handle, plan_json, experimental_unproven
++            )
+         )
+ 
+-    def inspect_compilation(self, grammar: Grammar, plan_json: Optional[str] = None) -> str:
++    def inspect_compilation(
++        self,
++        grammar: Grammar,
++        plan_json: Optional[str] = None,
++        *,
++        experimental_unproven: bool = False,
++    ) -> str:
+         """Test-only actual compilation and index/branch trace, without token text.
+ 
+         None selects native optimization and cache construction. A plan selects the
+@@ -411,6 +445,8 @@ class GrammarCompiler(XGRObject):
+         This diagnostic entry requires cache disabled and max_threads in [1, 8].
+         Traces are published safely and sorted by rule/state after all workers join,
+         so thread completion order is not part of the comparison contract.
++        experimental_unproven affects only an explicitly supplied byte plan;
++        the native reference compilation with plan_json=None remains unchanged.
+         """
+         if not isinstance(grammar, Grammar) or (
+             plan_json is not None and not isinstance(plan_json, str)
+@@ -418,7 +454,13 @@ class GrammarCompiler(XGRObject):
+             raise TypeError("expected a Grammar and optional byte-plan JSON string")
+         if plan_json is not None and not plan_json.strip():
+             raise ValueError("an explicit byte plan must not be empty")
+-        return str(self._handle.inspect_compilation(grammar._handle, plan_json or ""))
++        if type(experimental_unproven) is not bool:
++            raise TypeError("experimental_unproven must be a bool")
++        return str(
++            self._handle.inspect_compilation(
++                grammar._handle, plan_json or "", experimental_unproven
++            )
++        )
+ 
+     def clear_cache(self) -> None:
+         """Clear all cached compiled grammars."""

@@ -1,10 +1,14 @@
 # 混淆 tokenizer 与 vLLM 集中式 Demo
 
-当前交付：2026-11-16 用户已确认 T04 性能优化，授权先本地 commit，再发布至既有远端默认分支 `demo/scheme3`。T04 实现已提交为 `695014e937988d3ab8d2e9a345a1b5c03fdb506c`（`demo-t04-optimized`），完整交付固定为 `demo-t04-handoff`；三个仓库的配套版本及安装关系见 [T04 交付说明](docs/T04_HANDOFF.md)。本地与远端继续使用 `demo/scheme3`，不新建 prototype 分支或更改默认分支。旧 Word/JSON 中的待审或未推送状态保留为生成时记录。
+**最新修复：字符预算 `max_chars` 在混淆字节下保持原生计数。** 本轮同时发布空白配置对齐和未证明范围实际编译测试入口。升级需重建XGrammar，重新生成旧字符预算Grammar；tokenizer制品可复用。请先读[本轮交付与复现](docs/CHAR_BUDGET_HANDOFF.md)、[设计与一致性增补](docs/task04_char_budget_fix.md)。下文既有测试数字及T04标签为历史检查点。
 
-优化前基线为 `ee648c7ced3be2679b978ab4312fda2c31d4b505`（`demo-t04-performance-baseline`）。本轮优化的生产改动仅在独立模块 `bpe.py` 和 `grammar_runtime.py`，没有新增 vLLM/XGrammar 补丁。最终回归为 219 项单元、180 条功能请求和 82 次生命周期调用均按预期通过。结果入口为[性能归因与优化回归报告](docs/design/混淆字节约束解码_方案3_T04性能归因与优化回归报告.docx)和[本轮证据清单](docs/results/task04opt/review-manifest.json)。异步模型调度仍仅分析与时序模拟，不新增 CPU 异步平台代码。
+前轮诊断增补（本次一并发布）：在基线 `431f482` 上完成[空白配置修复与未证明范围实际编译对照](docs/task04_unproven_compile.md)。JSON 制品可显式对齐原生空白参数；实验开关允许未证明约束进入真实编译比较，不代表扩大生产支持承诺。修复前结果见[历史实际编译复测](docs/task04_unproven_results.md)。此增补更新了 XGrammar 补丁，需按文档重建库；严格模式默认不变，实验模式必须关闭跨规则缓存。以下 T04 交付信息描述已发布检查点，不包含此次字符预算及实验编译增补；最新版本以上方交付说明为准。
 
-本轮实现包括短段精确BPE与有界结果复用、冷制品规范化字符串复用、完整文法热查询与冷构建锁隔离。设计、等价证明和测试规格分别见[输入优化](docs/task04opt_input_design.md)及[冷导入与锁隔离](docs/task04opt_grammar_design.md)，性能原因见[逐请求时序分析](docs/task04opt_trace_analysis.md)。已有固定T03环境继续使用同一vLLM/XGrammar及动态库，本轮无需重建第三方库；测试探针只在显式测试配置中启用。
+历史T04交付：2026-11-16 用户已确认 T04 性能优化，授权先本地 commit，再发布至既有远端默认分支 `demo/scheme3`。T04 实现已提交为 `695014e937988d3ab8d2e9a345a1b5c03fdb506c`（`demo-t04-optimized`），完整交付固定为 `demo-t04-handoff`；三个仓库的配套版本及安装关系见 [T04 交付说明](docs/T04_HANDOFF.md)。本地与远端继续使用 `demo/scheme3`，不新建 prototype 分支或更改默认分支。旧 Word/JSON 中的待审或未推送状态保留为生成时记录。
+
+优化前基线为 `ee648c7ced3be2679b978ab4312fda2c31d4b505`（`demo-t04-performance-baseline`）。当时性能优化的生产改动仅在独立模块 `bpe.py` 和 `grammar_runtime.py`，没有新增 vLLM/XGrammar 补丁。最终回归为 219 项单元、180 条功能请求和 82 次生命周期调用均按预期通过。结果入口为[性能归因与优化回归报告](docs/design/混淆字节约束解码_方案3_T04性能归因与优化回归报告.docx)和[本轮证据清单](docs/results/task04opt/review-manifest.json)。异步模型调度仍仅分析与时序模拟，不新增 CPU 异步平台代码。
+
+历史性能优化实现包括短段精确BPE与有界结果复用、冷制品规范化字符串复用、完整文法热查询与冷构建锁隔离。设计、等价证明和测试规格分别见[输入优化](docs/task04opt_input_design.md)及[冷导入与锁隔离](docs/task04opt_grammar_design.md)，性能原因见[逐请求时序分析](docs/task04opt_trace_analysis.md)。已有固定T03环境继续使用同一vLLM/XGrammar及动态库，当时无需重建第三方库，本次字符预算修复需要重建XGrammar；测试探针只在显式测试配置中启用。
 
 针对性能批注的结果见[TTFT与TPOT归因补充](docs/task04_latency_analysis.md)和[组件测量](docs/task04_latency_components.md)。旧T04-E长请求主组混合了首次冷导入与后续热请求；补充组42.953/118.507ms对应相同3500输入、并发1/4。固定schema显式预热的补测已完成，旧样本保持冻结；该检查点仅新增测试和报告，没有相对T04-A的生产源码修改。后续优化以此为基线，历史报告中的未提交状态不重写。
 
@@ -22,7 +26,7 @@ V3 最终全量单元测试为 143 项通过。8 个真实小模型服务完成 
 
 启动配置 `MIXED_GRAMMAR_MAX_THREADS=1..8` 默认 `8`，控制单个 Grammar 编译中状态缓存计算的工作线程上限；同一个编译器实例仍串行处理不同 schema。原有制品中的 `max_threads=1, cache_enabled=False` 保留为离线准备/参考合同，旧制品无需重建。V3 在线 `MIXED_GRAMMAR_RULE_CACHE=0` 默认关闭规则缓存；设为 `1` 可显式启用已验证的跨规则复用。本机大约束在8线程下暂未获得加速，默认关闭可避免这一测量场景的性能退化；`MIXED_GRAMMAR_CACHE_LIMIT_BYTES=67108864` 为原生总预算，其中约三分之一分给规则缓存，另有八项完整编译上下文 LRU。参数在实例创建后冻结，不能由请求更改。`MIXED_GRAMMAR_CACHE_DIAGNOSTICS=1` 可记录实际冷编译的规则缓存统计，默认关闭，与深层制品校验开关独立。
 
-全新环境应用当前累计 XGrammar 补丁；已安装 V2 的环境仅应用 [V3 增量补丁](patches/xgrammar-0.2.8-scheme3-rule-cache.patch) 后重建。仍停留 V1 的环境先应用 [V2 增量补丁](patches/xgrammar-0.2.8-scheme3-threads.patch)，再应用 V3 增量。累计和增量安装路径不能重复使用。具体命令及能力限制见 [T03 复现指南](docs/task03_reproduction.md)。本轮复用原生分片 LRU，以完整混淆语义键缓存最终状态结果；未复用原生 basic 缓存按不同 lookahead 二次适配的优化。
+全新环境应用当前累计 XGrammar 补丁；以下V1/V2步骤只升级到V3，之后还需按最新交付说明追加unproven与char-budget增量。已安装 V2 的环境应用 [V3 增量补丁](patches/xgrammar-0.2.8-scheme3-rule-cache.patch) 后重建。仍停留 V1 的环境先应用 [V2 增量补丁](patches/xgrammar-0.2.8-scheme3-threads.patch)，再应用 V3 增量。累计和增量安装路径不能重复使用。具体命令及能力限制见 [T03 复现指南](docs/task03_reproduction.md)。本轮复用原生分片 LRU，以完整混淆语义键缓存最终状态结果；未复用原生 basic 缓存按不同 lookahead 二次适配的优化。
 
 | 检查点 | commit | tag |
 |---|---|---|
@@ -44,7 +48,8 @@ git checkout demo-t02-handoff
 ## 1. 选择运行路径
 
 - **完整复现原 T02**：按 [CPU 环境准备](docs/CPU_REPRODUCTION.md)安装固定 vLLM，再执行第 2–7 节。
-- **复现当前 T04**：先按 [T04 交付说明](docs/T04_HANDOFF.md)固定三个仓库版本；补丁方式仍见 [T03 指南](docs/task03_reproduction.md)，已包含修改的 fork 不能重复应用同一补丁。再按 [T04-A](docs/task04a_context_length.md)生成长度中性部署与 8192 模型配置；B–F 命令见 [T04 汇总](docs/task04_summary.md)，本轮性能优化见上方报告。T02 标签不包含 T03/T04 改动。
+- **复现最新字符预算修复**：先读[最新交付与复现](docs/CHAR_BUDGET_HANDOFF.md)，使用配套XGrammar及新字符预算Grammar。
+- **复现历史 T04**：先按 [T04 交付说明](docs/T04_HANDOFF.md)固定三个仓库版本；补丁方式仍见 [T03 指南](docs/task03_reproduction.md)，已包含修改的 fork 不能重复应用同一补丁。再按 [T04-A](docs/task04a_context_length.md)生成长度中性部署与 8192 模型配置；B–F 命令见 [T04 汇总](docs/task04_summary.md)，本轮性能优化见上方报告。T02 标签不包含 T03/T04 改动。
 - **910B 接入验证**：保留现场匹配 vLLM 0.32.0 的 Ascend 环境，执行第 2–4 节准备制品，按第 8 节启动。不要使用 CPU 启动器、CPU 依赖或 CPU 补丁。
 
 以下命令从仓库根目录执行，使用 Bash/Zsh；`PY` 和其他变量均为绝对路径。新开终端时重新设置。参考环境为 Python 3.12.14；T01 核心要求 Python ≥ 3.10。

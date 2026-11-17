@@ -1,0 +1,246 @@
+{
+  "P4": {
+    "source": {
+      "native": {
+        "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/XML01/P4/comparison/trace.native.json",
+        "sha256": "83b1ad0cca1ead581057fb49be2e02b20e1b554d1f3919d9f086b249038e99b6"
+      },
+      "mixed": {
+        "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/XML01/P4/comparison/trace.mixed.json",
+        "sha256": "f8d2259abd540cc3c08acd1b46fb15c3fefa5ef4ea51c3271310e339337484e1"
+      }
+    },
+    "summary": {
+      "native": {
+        "state_count": 80,
+        "fallback_total": 136182,
+        "ordinary_fast_path_total": 2110
+      },
+      "mixed": {
+        "state_count": 80,
+        "fallback_total": 2962217,
+        "ordinary_fast_path_total": 129343
+      }
+    },
+    "changed_states": [
+      {
+        "rule_id": 0,
+        "state_id": 0,
+        "native_fallback": 355,
+        "candidate_fallback": 120849,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 127227
+      },
+      {
+        "rule_id": 0,
+        "state_id": 1,
+        "native_fallback": 1433,
+        "candidate_fallback": 248070,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 6
+      },
+      {
+        "rule_id": 0,
+        "state_id": 2,
+        "native_fallback": 1492,
+        "candidate_fallback": 248076,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      },
+      {
+        "rule_id": 0,
+        "state_id": 3,
+        "native_fallback": 4095,
+        "candidate_fallback": 248076,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      },
+      {
+        "rule_id": 0,
+        "state_id": 4,
+        "native_fallback": 1601,
+        "candidate_fallback": 248076,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      },
+      {
+        "rule_id": 0,
+        "state_id": 5,
+        "native_fallback": 4095,
+        "candidate_fallback": 248076,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      },
+      {
+        "rule_id": 0,
+        "state_id": 6,
+        "native_fallback": 1103,
+        "candidate_fallback": 248076,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      },
+      {
+        "rule_id": 0,
+        "state_id": 7,
+        "native_fallback": 2976,
+        "candidate_fallback": 248076,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      },
+      {
+        "rule_id": 0,
+        "state_id": 8,
+        "native_fallback": 1363,
+        "candidate_fallback": 248076,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      },
+      {
+        "rule_id": 0,
+        "state_id": 9,
+        "native_fallback": 2976,
+        "candidate_fallback": 248076,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      },
+      {
+        "rule_id": 0,
+        "state_id": 10,
+        "native_fallback": 1601,
+        "candidate_fallback": 248076,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      },
+      {
+        "rule_id": 0,
+        "state_id": 11,
+        "native_fallback": 355,
+        "candidate_fallback": 247877,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      }
+    ]
+  },
+  "P6": {
+    "source": {
+      "native": {
+        "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/XML01/P6/comparison/trace.native.json",
+        "sha256": "83b1ad0cca1ead581057fb49be2e02b20e1b554d1f3919d9f086b249038e99b6"
+      },
+      "mixed": {
+        "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/XML01/P6/comparison/trace.mixed.json",
+        "sha256": "f8d2259abd540cc3c08acd1b46fb15c3fefa5ef4ea51c3271310e339337484e1"
+      }
+    },
+    "summary": {
+      "native": {
+        "state_count": 80,
+        "fallback_total": 136182,
+        "ordinary_fast_path_total": 2110
+      },
+      "mixed": {
+        "state_count": 80,
+        "fallback_total": 2962217,
+        "ordinary_fast_path_total": 129343
+      }
+    },
+    "changed_states": [
+      {
+        "rule_id": 0,
+        "state_id": 0,
+        "native_fallback": 355,
+        "candidate_fallback": 120849,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 127227
+      },
+      {
+        "rule_id": 0,
+        "state_id": 1,
+        "native_fallback": 1433,
+        "candidate_fallback": 248070,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 6
+      },
+      {
+        "rule_id": 0,
+        "state_id": 2,
+        "native_fallback": 1492,
+        "candidate_fallback": 248076,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      },
+      {
+        "rule_id": 0,
+        "state_id": 3,
+        "native_fallback": 4095,
+        "candidate_fallback": 248076,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      },
+      {
+        "rule_id": 0,
+        "state_id": 4,
+        "native_fallback": 1601,
+        "candidate_fallback": 248076,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      },
+      {
+        "rule_id": 0,
+        "state_id": 5,
+        "native_fallback": 4095,
+        "candidate_fallback": 248076,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      },
+      {
+        "rule_id": 0,
+        "state_id": 6,
+        "native_fallback": 1103,
+        "candidate_fallback": 248076,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      },
+      {
+        "rule_id": 0,
+        "state_id": 7,
+        "native_fallback": 2976,
+        "candidate_fallback": 248076,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      },
+      {
+        "rule_id": 0,
+        "state_id": 8,
+        "native_fallback": 1363,
+        "candidate_fallback": 248076,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      },
+      {
+        "rule_id": 0,
+        "state_id": 9,
+        "native_fallback": 2976,
+        "candidate_fallback": 248076,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      },
+      {
+        "rule_id": 0,
+        "state_id": 10,
+        "native_fallback": 1601,
+        "candidate_fallback": 248076,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      },
+      {
+        "rule_id": 0,
+        "state_id": 11,
+        "native_fallback": 355,
+        "candidate_fallback": 247877,
+        "native_ordinary_fast_path": 0,
+        "candidate_ordinary_fast_path": 0
+      }
+    ]
+  }
+}

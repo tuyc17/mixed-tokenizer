@@ -1,0 +1,1555 @@
+{
+  "base_commit": "431f482608a354d5ef8f3c494738ec44d4a03f6c",
+  "build_commit": "431f482608a354d5ef8f3c494738ec44d4a03f6c",
+  "source_manifest": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04c/inputs-v2/manifest.json",
+  "source_cases": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_coverage/cases.json": "92b87e8c731a04a1ac8dc86d8dd060a021e800dec5edbdb560cd9512d492360e",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_coverage/supplementary_cases.json": "8a6778408e29c23cd8f33e444dfcc13c5d9c0e786af1373731d9a3ee6e4ad849"
+  },
+  "source_dir": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/handoff-source",
+  "native_model": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04a/e2e-run2/tiny-8192",
+  "profiles": {
+    "P4": {
+      "deployment": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04a/e2e-run2/P4/service",
+      "diagnostic_handle": "mgram_45ca1301d60bca25bc0ffaf1b3a23789c4f8035a1def074f8ccb2d1034173ae4",
+      "grammar_directory": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04c/inputs-v2/P4/grammars",
+      "trusted_map": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P4/trusted-bundle/trusted/byte_permutation.json"
+    },
+    "P6": {
+      "deployment": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04a/e2e-run2/P6/service",
+      "diagnostic_handle": "mgram_17750cc52e0f4ab6072a8c3e65b3882adf56374a0858ecb730403f4752c38011",
+      "grammar_directory": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04c/inputs-v2/P6/grammars",
+      "trusted_map": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/e2e-inputs/P6/trusted-bundle/trusted/byte_permutation.json"
+    }
+  },
+  "build_source_sha256": {
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/vllm/vllm/v1/structured_output/backend_xgrammar.py": "c702832ff1b6de3d8696e7552ab9dbfe1370e92cfe4a8e5e0bf6b7a7f6fe79c8",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/byte_compilation_plan.cc": "3eb9598e48db6885f005b3070cd468c01756777f3f72838249e0cba27bee91d9",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/byte_compilation_plan.h": "42607af1bf507da345698ab8d9bd5a60a1eedcd19067760afec2be9eb1da4c9e",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/compiled_grammar.cc": "05192c1694b94dc1902ddbac4eac7d636578ad18988639b82b17d80cb4beac84",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/compiled_grammar_impl.h": "d5724d35513db6e8954260a0bce1f5efa10ee175781060cac170c043d7b5a515",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/config.cc": "fa354078987a4c71d7d3973c94bd1ffa18887f4bebc8ea28f17ef3d9ff639008",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/converter_ext/cohere.cc": "0fe6417313858923d0eee01d84946c84fc0540c102c2be8aecd25e6bc168b805",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/converter_ext/deepseek.cc": "a7cbfbca935d8c75c0d6e1cf40216d8189c0a29a80eacde0c50823777b3165b0",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/converter_ext/glm.cc": "21130b66fb2f38744fac2fa6b25899771ce8a830c48fce5b7ef69f49d1db03dd",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/converter_ext/kimi_k3.cc": "fcb5c0925af4b4af53375b87f71d0292d6b04e1c89111af43625b222231cc51f",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/converter_ext/minimax.cc": "5e15be1b473655cb114a076b1741fbc22025a4d6e6410b0434dbd41fae0306df",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/converter_ext/minimax_m3.cc": "3ec650be80a7e6af6ca6c9d4cc45d571283a51006ea968631c43ef1e26aefe71",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/converter_ext/qwen.cc": "bb3f0edb9f9dabb9f612bd771a35d5bacebe2c46e146d8fc17950e6a7269340c",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/earley_parser.cc": "11d702ec6eec2f85856e09e31e9faa1dfcf8948a53ecadfa44193c8a7c38c975",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/earley_parser.h": "02dbb10d2aa05698a2a23892a3fabad0b55fd2f3ab7e1965281119ff77931c85",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/ebnf_script_creator.h": "04fac7e23b0b6dda4f0b715f33c4665d354586d7a665c9854db02e1d200672c4",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/fsm.cc": "9fffe80e6885502af99882b4618563f369dad6a300cb9d24f6d785410854680b",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/fsm.h": "75812b459ca560a82852f6aa766e0a6a47712b936c7d8e521073ae38f49741e4",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/fsm_builder.cc": "5779221b45c4e515d375dc64caec937668e4f780c82dc215a81a2ce9553bf890",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/fsm_builder.h": "6788e7acb48282722d706d2fe734bc671ae1f9caf8f925f93ba7ae07539cf0f5",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar.cc": "826418ed4c948bff5223bf93d96f1de3687a15a139245f617f67caa0c1ab902a",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_builder.cc": "a905bdb8889ec7f5227a367d2fda772cab937d4f6ce73af7f21b49ba0e450677",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_builder.h": "ebdc0fd5f52e2784ecacafbfbe32eeebc24d03e1ebb5d0f0e7a8a2678e86c2e5",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_compiler.cc": "e0ed2c38ef9b1eb01fe4e1fd3f8218d2b8fae652e5ddfea676f8fba5b9b6bafa",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_functor.cc": "038e0fac738735a34fbf850543131e40379ba0f6558886eb25ab160712a97297",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_functor.h": "4eb4f11836104d40452951ed071a25d1b8aff354ad0d9e79cdd872a160be1f4a",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_impl.h": "144c4219ca0d1702a063e9b00d0c075075c51b9d1f865f2d03e1a061f66f63af",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_matcher.cc": "aeeca070eedd2e2cf83aadf28e6bb85789e2942707b9afb3b89f85c476b1d522",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_parser.cc": "c7646f6111ae61fc6f6a6b172326ddcc0b17a865caf4a8f09af79df69ded321f",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_parser.h": "3e0c7ff2f3c14e2fd84ab9ac5f9ca0dba8162690ce4dbc4fd9060764d67c3b0d",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_printer.cc": "a445109e05504fe7fdf87462d41b2f6902672a470d58d578cbc728a6ab5d3c06",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_printer.h": "6711b94c7db1fea4f7a187d86e3dfc6bb7e0836ac073c70215cc811a2c3b5b3c",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/json_schema_converter.cc": "f9d2ef9ca78c4adabb514580b4ce1f13af7ba6189d2faa4f5a1217c2727b8782",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/json_schema_converter.h": "3716d1f32d1a3e8f9f62abab32374b1ce578d269c63158dda248f4cefa3a4998",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/json_schema_converter_ext.h": "e4b2d1cfbe39eda61d4df63f3e72c7790081a1ff9c307e020a2bf24a36c7b2fc",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/lark_converter.cc": "f8c48852326d7ae54067a001e5633bd86b379bc2daa0ef54c7b9d153ee465904",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/lark_converter.h": "21cac1cbdd3b99ea102233f2af3748900858b60cf79ce931401e8756ccba332d",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/regex_converter.cc": "7c05edf9de628b4168a8b501945ce93525ead8a47e0051449ad871f0d1fdf560",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/regex_converter.h": "0eb21e9b80780994f34400a6e15e4c99f51e8404270757e8f9f70ddc3582ff46",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/structural_tag.cc": "6ff30b28e19fab8b9c1ad540fe330f705c63a631741c96e4c20761d77302bea9",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/structural_tag.h": "08a6e38d515f743e42d72db4aa0a2713d1d3bc5a527fa8928336d32f9c03083d",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/suffix_automata.cc": "6dd6d00e7fc82e9019f5d9fda20aa9b021de0ebb55d044cfbd9bd29faac45b13",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/suffix_automata.h": "24d3ec5ee219b2c74deb7c2f83a46c7e9614453dfb579045950608b30cc3a459",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/support/compact_2d_array.h": "b5f78b5de431f199deab0288f054181e06527e919c2e4d0eb9bd7fb4037581a5",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/support/container.h": "3ea92bf9284fcac70384646761e39bc36c19e79fde52fd328e9c143ae79bcbfa",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/support/cpptrace.h": "69a708d695b50ed15c3289ba653bc52986429dabf24e412d0633b7fe4c76ae27",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/support/dynamic_bitset.h": "bc80603c20ca7ca2a59d6a2d32099d6d48285755d3cff6cc4a14a30fa7735bb3",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/support/encoding.h": "c5a37a89bc98407428672337b0541a8c81668d6b6deec6b543de0bc1814bb813",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/support/int_set.h": "ee505061700aa681f5c1611f4fe51cff34f994804306a7d772f380d7b4512b38",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/support/json_parse.h": "c2d94a0fadc80d4a161fa23062d1595b33eacdc37e93933548b551dd64e38ea2",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/support/json_serializer.h": "aab697808bda78b2dfcef75eb7ebb5f7a8385e81ae485dde94781078176c15df",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/support/logging.cc": "bd50844a7690edaa76dbae497b20b8a33fd42edae90f31f4f3b49d3bbe133997",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/support/logging.h": "251e60322eb79b618a5894550fd1815d89488b7e317e4c2279f5c70d17299d85",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/support/memory_size.h": "3f513b525828f5450d6760c28a86cb85d7cd6a247057cb007d28ebb84e5d5f0d",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/support/recursion_guard.cc": "53ec00d4ea80eb6d2e259a40a52a520c79d875c2e22aaf482215c6c972c7efb2",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/support/recursion_guard.h": "68da6b1ca16153ba44aa08e7e6c176a454d3152741f7489216b95d7530011fdf",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/support/reflection.h": "13c1824695b30a99a0a058d9d54861bb8c36bf475329054eea525db56b6e3682",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/support/thread_pool.h": "56eaf68cf00798c634be948dcfc7045c10ac18dbea2bf7c211782c435f1d144e",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/support/thread_safe_cache.h": "49eb7167b247c9640aad57885eea55a7f0fc281e01f5525757a31dee271aa765",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/support/union_find_set.h": "3a088b2649768ad766809d0da5281cbd40712cf836f9d4064229012497f6e2f4",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/support/utils.h": "5eead266e6b99d907dbb4f9f6744ec6d4ca69a455591ac6ccde8a05e07c4e5d7",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/testing.cc": "98f18ba87856b0262ac74ef5e8a69cf7d3b106e202066b7511342f9be1fc62a6",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/testing.h": "73b9a7166578cad07dc7bbf96d7a177fafb56af6d7bbc22247c1e986d84c251b",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/tokenizer_info.cc": "4d4329a19d53ac3873fb288e9788be8f0c4984c22e9e68684e1f22b89c5c339c",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/tokenizer_info_impl.h": "4be8c575ff8b4f724f0267177164173b8e8f3b879c4f719e56d6d709201135c3",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/tvm_ffi/python_methods.cc": "61fba24758a9fd8373c98571dec9c7a19b4c56099e7eaf8ae84f43cac5bc2bc5",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/tvm_ffi/python_methods.h": "d335457ffb91cfe493fa7cfc7e2ef3c6e7db5b6f22743a8e5c7d9c3819e998da",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/tvm_ffi/tvm_ffi.cc": "19883cb81a15524fb34dc70bdefb8e9f2c444a9c6c8058527bdfac38bc6d2c95",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/include/xgrammar/compiler.h": "9d03869be5eacc4b7c661893fd83415a406129044b179d5a73c1058f3240881e",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/include/xgrammar/config.h": "fc71c2658ef30620676604bd9db726751ed0c474a41e7179484f683f93222286",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/include/xgrammar/exception.h": "b8119c45641f9391d40c2e4bb1ef4abcdd4f650dc5cd621366faf9f0a3133b13",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/include/xgrammar/grammar.h": "184b7e7c98a3cc6a080c0188ca6061b64dd530187181b719ac39aa8c40777eae",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/include/xgrammar/matcher.h": "0b2d022b308e9d98b6990f932f7d0289bdbcda8e39706098713c5da1fa95f0ec",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/include/xgrammar/object.h": "fe69a7684dc53565aa3f6e14f1d5730f3e4eec3b84eb94a67748f7ef43feed7f",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/include/xgrammar/tokenizer_info.h": "cce8e6181f5d97b26a83a06852ca22a3fd1a0430c641e238d70ac9a243c5c43a",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/include/xgrammar/xgrammar.h": "546cead15628f291feb98fe1d5a7c63b33825bdf340dc83bf0f1374685625511",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/__init__.py": "f9bbc4855891b442a676d6dcaa4e7923f7126fe40ad0e0290bcdbd3767dc162b",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/_version.py": "5dd2d6a206a8e65d1e5373c777a3fd74e4f49da09cc734014837e4a25b58db67",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/base.py": "91deece4e88c68292cee2c5c932b677a6c874f96054715ee1fc33109a60dee79",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/builtin_structural_tag.py": "e98b5f7595431dfd489c2a150047b31637bae48c52ca2e17a0cbc509e8918a1b",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/compiler.py": "4ed789b408c9610b3a56829552d4304ded35d024bf55263a4161095f4777827a",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/config.py": "e51fdb2401a9887cd3c1152f3cbea536e911d349879fbe21d101844b53e131ba",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/contrib/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/contrib/hf.py": "f81e92e9ce8465c7e4f4c8ab5785c0b660380177c0f88c7c61023b99aaa45f17",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/contrib/mlxlm.py": "7a86796dac5a209a653f4a2188163a023a1f1db8df9fa279bfdb055a2fa5c29c",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/exception.py": "9a1913663347e549c478c6bbe5378f9d8baad1bd47d3c8e9f43678ec113f3b1e",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/grammar.py": "d701312eb72b8fd0e98809fdbbfc627c6a4fa724ed460a4a4fcef077fe99e48e",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/kernels/__init__.py": "473f2c05c64c6d07986622a8c6f1b5bbb8ed7908f44bb80e27730239f256457d",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/kernels/apply_token_bitmask_inplace_cpu.py": "93666ad12042ae070469086e2fee86ea782996183c5f06b9e38df084a08ae7f4",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/kernels/apply_token_bitmask_inplace_cuda.py": "87c3fbd3ae686311b445d8b52db851902a40ddf87a815bd5fa6c7096f251c655",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/kernels/apply_token_bitmask_inplace_torch.py": "91a1e3b5d1593daf34bddde54ac906d4d27ffad5231416e4ac22a66c36f79e00",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/kernels/apply_token_bitmask_inplace_torch_compile.py": "9b6fb04c156f4b28beb1e6c48122917d022183cff48ede598605be74f2968ece",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/kernels/apply_token_bitmask_inplace_triton.py": "9669d35701e508b93130237ef2a953f8c59f47a1afad911a81a9a1948a8b8aa9",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/kernels/apply_token_bitmask_mlx.py": "37585b5a20b273478eb8ad11d828fd2c75958b50e73aa6635953f94ef42582c5",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/load_binding.py": "0d2be9f814f3a34f3fec8b98b6dfb834f214381dac146da18e3bf81b03cce190",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/matcher.py": "02fe4d9507c7feb3c7498306d47be52751a332fb7499c375483768898eb46f01",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/openai_tool_call_schema.py": "62d92f0e58d1c2e6f30fd808b16d23f4ac26d56395b74de69a9e07c1905d70eb",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/structural_tag.py": "06edc9a2b819d3c6c214cdb11ab0dbf27f1c901780480d2fc8def23170d74721",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/testing.py": "43307e8242ab8a3c950f9aa707df357685c6c6018d560e3e3956ea59e21c670d",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/tokenizer_info.py": "05afed275b89b868568cebbea53606a046e4894fc1b62121dbcb23f97e8d6871",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/tvm_ffi_binding/__init__.py": "153d446f150093172f8364468a7f3a09716e22eaf2282c469d40da9699181cd4",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/tvm_ffi_binding/_ffi_api.py": "a40b314c5300f4ca6ed00abd73370b366cab5b2edf7521dced9443e2cc19ebb9",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/tvm_ffi_binding/config/__init__.py": "615e9623d99c0144801950646f35c92ca84019e859c126aa13436d6cfc792d02",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/tvm_ffi_binding/config/_ffi_api.py": "db5b24e5e5bd99fbae507e1a63182a2cd56d4dfb2d8b466fbbcae1deed87996c",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/tvm_ffi_binding/kernels/__init__.py": "c7038a1ee259b3531cfd8798ba062b2273d433db3c62db89dea3975145a4d64f",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/tvm_ffi_binding/kernels/_ffi_api.py": "39e8de26835da5d1c1d1e70390e8d914ec93733ffa2232cca2ddc325116c11fd",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/tvm_ffi_binding/testing/__init__.py": "a78697f4d44872d2eb7f1ebddfb0769c3c479522c55704f7d75c9eafffe62f50",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/tvm_ffi_binding/testing/_ffi_api.py": "645c6416b3b86d82c13a9351fb906ff77ab698748be0194d88e5f90e2d2262af",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/tvm_ffi_binding/testing/grammar_functor/__init__.py": "ef6966198e61297b7d65fabc99f1e74f580e662c3d9b4689d75edfac201deefd",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/python/xgrammar/tvm_ffi_binding/testing/grammar_functor/_ffi_api.py": "c85be1c82504bc2d37ee6e0165103c7989dcd007fe1e6de417833a666cff94ea",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/benchmark_task03_rule_cache.py": "bd1cba31bd03464fc610fcec955480d534714115ca9599983789a1520637c954",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/run_task02_e2e.py": "68029a24e6019bb2928e3034710f935ad923735ad9f17f2be3c052447853cfe1",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/scripts/run_task03_e2e.py": "6ff32f470a841a2cb6689b8e65f53f59738f6c272ef4a2033659a597fbe7b64f",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/__init__.py": "9ceb3f4e1574be7e67957e8e7ebb4b35a2bdb9b35e005204727a194ef6fa5614",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/__main__.py": "6d8b7d7846a845059d7a3107143f11131f63c5511d669b44085b15ec5e3d2279",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/bpe.py": "e6aed4c2ab37783ac8771bb2be91532e2bf7d9ed053ed408dbe1b35bfbc4d063",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/build.py": "e2d2906ad5b197c2b0b210316015d51a24cbeac0b214b7ade8aa37dd8444169a",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/bytelevel.py": "1abb6492d69765a4c00a85ee716e63054decd985f7589d1d084cf61ecbb71cc0",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/cli.py": "47d7283f44fae222947fdd143d4b069d4b6fc38cb709c5edeaefec222986cc07",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/client.py": "67ab20f5f2c217e1ca5a1cf6977e26575a8be39a94c74f1e2fbc65c4b3052549",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/codec.py": "f2da5a6d92422c16e5b046e191cc64173576fc5331c50bc828664c8ee509ea73",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/deployment.py": "f9e88d600e71bac237876a57cb7a5720efe5d1425cb47fc7703d2d9cfb2fbae0",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/frontend.py": "4c1ee204e4b468362fb3810d8a3ed25e4bb6006405482796fc624f84e42314f1",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/grammar_build.py": "8d63227f55b9bd9fd96df7a84f2b3943342c5c8f092ad37d63d57e7968a8f068",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/grammar_gate.py": "f0750d878794358169d73aa7ab3b125555628352144b3710a4753e4879c1a082",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/grammar_ir.py": "c52dc5bf07b351df2d0acf60b77dd8d3f35c3bdcbeab46b42e7043f1177c47ac",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/grammar_options.py": "8d650bdb0b22e9993dac14c492472cf0a080d5315ac59a81ee424bfe28a3afc4",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/grammar_runtime.py": "480c9b39c72830d601366071da1524360ba57a124af1a33bd2e5a112aa7f40dd",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/permutation.py": "eae70146224cc507c7edc5e26f6820f794fe382dd5abc48980bea5747f1b62cc",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/reference.py": "e1ff11d088b5e6fa17729c06492f5879e217518c7a9c769083bb7c86f4c4a22b",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/runtime.py": "b328706f78f312a06f4c99f3262a6d372eeb51d0df06b7120fc757c7067f61ab",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/service.py": "a2c37e6e653dad683c80b8e1ea69a100d69b06d90854ca3a7498330dc9312607",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/service_guard.py": "8608315c1aee8e3bbc18d0ac9a7ac01d1f758614fe39ebfb0554b0352f8bee1b",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/tiny_model.py": "f0a775017132a1b2a7089183445bd6604f71d38a8de9ae395a02083e41f8d727",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/transport.py": "1e22e15b4c272400b0bafeda08ce63cd19dac594fa24ed15074183f328990ef5",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/vllm_plugin.py": "948bc437f23046ea68e2630f03418a9721b8a89ce8a630a9c4dad580d8e63880",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/vllm_renderer.py": "e30965edec447ac04ed1cb0428601f573b88079d69a54db3259cfd633fddf46a",
+    "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/src/mixed_tokenizer/vllm_tokenizer.py": "fa62072665c4b638fbcb14bd2c78455cb56c0caed83644c4ad5081988863714a"
+  },
+  "phases": {
+    "character_budget": {
+      "frontend_options": {},
+      "disable_any_whitespace": false,
+      "cases": [
+        {
+          "id": "CHAR01",
+          "category": "unicode_character_budget",
+          "scenario": "英文修复状态最多五个 Unicode 码点",
+          "native_kind": "lark",
+          "source": "start: summary \"!\"\nsummary[max_chars=5]: /[a-z]*/",
+          "witness": "fixed!",
+          "scheme_kind": "lark",
+          "population": "unproved_native",
+          "native_contract": "普通字节文本路径按 Unicode 码点而非 Token 或 UTF-8 字节计数；该例正好5码点。",
+          "invalid_witness": "fixedx!",
+          "witness_ids": [
+            21343,
+            0
+          ]
+        },
+        {
+          "id": "CHAR02",
+          "category": "unicode_character_budget",
+          "scenario": "中文修复状态最多三个 Unicode 码点",
+          "native_kind": "lark",
+          "source": "start: summary \"!\"\nsummary[max_chars=3]: TEXT\nTEXT: /(.|\\n)*/",
+          "witness": "已修复!",
+          "scheme_kind": "lark",
+          "population": "unproved_native",
+          "native_contract": "中文每字是一个Unicode码点；该例3码点、9个UTF-8字节。",
+          "invalid_witness": "已修复好!",
+          "witness_ids": [
+            96221,
+            103833,
+            0
+          ]
+        },
+        {
+          "id": "CHAR03",
+          "category": "unicode_character_budget",
+          "scenario": "Agent 状态图标最多两个 Unicode 码点",
+          "native_kind": "lark",
+          "source": "start: summary \"!\"\nsummary[max_chars=2]: TEXT\nTEXT: /(.|\\n)*/",
+          "witness": "✅🦋!",
+          "scheme_kind": "lark",
+          "population": "unproved_native",
+          "native_contract": "计数单位是Unicode码点；四字节标量可跨Token但仍算一个；此例不采用显式原子Token终结符。",
+          "invalid_witness": "✅🦋A!",
+          "witness_ids": [
+            169286,
+            9008,
+            99,
+            233,
+            0
+          ]
+        },
+        {
+          "id": "CHAR04",
+          "category": "unicode_character_budget",
+          "scenario": "Agent 本地化标签包含组合重音",
+          "native_kind": "lark",
+          "source": "start: label \"!\"\nlabel[max_chars=2]: TEXT\nTEXT: /(.|\\n)*/",
+          "witness": "x́!",
+          "scheme_kind": "lark",
+          "population": "unproved_native",
+          "native_contract": "x加组合重音是2个Unicode码点（目标tokenizer的NFC不合成为单码点）、一个常见视觉字素；max_chars并非字素计数。",
+          "invalid_witness": "x́y!",
+          "witness_ids": [
+            87,
+            52033,
+            0
+          ]
+        },
+        {
+          "id": "CHAR05",
+          "category": "unicode_character_budget",
+          "scenario": "Agent 标签说明采用 AnyTextFormat 字符预算",
+          "native_kind": "structural_tag",
+          "source": {
+            "type": "structural_tag",
+            "format": {
+              "type": "tag",
+              "begin": "<summary>",
+              "content": {
+                "type": "any_text",
+                "max_chars": 3
+              },
+              "end": "</summary>"
+            }
+          },
+          "witness": "<summary>OK中</summary>",
+          "scheme_kind": "structural_tag",
+          "population": "unproved_native",
+          "native_contract": "max_chars仅限制AnyTextFormat内容，不计外层标签；ASCII与中文混合共3码点。",
+          "invalid_witness": "<summary>OK中文</summary>",
+          "witness_ids": [
+            27,
+            1648,
+            29,
+            3793,
+            95789,
+            510,
+            1648,
+            29
+          ]
+        }
+      ],
+      "profiles": {
+        "P4": {
+          "grammar_directory": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/character_budget/P4",
+          "handles": {
+            "CHAR01": "mgram_10e61068d0eb0294948525ef007882c649481d78fe37c7b97cfa4a0efe3608d8",
+            "CHAR02": "mgram_4454eb2274c80f4c22261ccfcf5aadec0c6e276ffdc20d1cd1fd741e91c3d079",
+            "CHAR03": "mgram_41a233139410c9f7cf42fdb3118f4a63e9dea312509db027a323bdd88181c31b",
+            "CHAR04": "mgram_41a233139410c9f7cf42fdb3118f4a63e9dea312509db027a323bdd88181c31b",
+            "CHAR05": "mgram_fc002eebd8fd0b40c440b9290a9a3223e548e35a0c95ecbe05c02648fd74db82"
+          },
+          "builds": {
+            "CHAR01": {
+              "handle": "mgram_10e61068d0eb0294948525ef007882c649481d78fe37c7b97cfa4a0efe3608d8",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/character_budget/P4/mgram_10e61068d0eb0294948525ef007882c649481d78fe37c7b97cfa4a0efe3608d8.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {},
+              "semantic_risks": [],
+              "grammar": {
+                "raw_bytes": 740,
+                "gzip9_bytes": 312
+              },
+              "plan": {
+                "raw_bytes": 3254565,
+                "gzip9_bytes": 1129551
+              },
+              "envelope": {
+                "raw_bytes": 3256097,
+                "gzip9_bytes": 1130529
+              },
+              "prepare_and_export_seconds": 5.495042374939658,
+              "file_sha256": "5d46679d00021457dad38ae091fd46600e409aef1f848af101e57437175ba6b9"
+            },
+            "CHAR02": {
+              "handle": "mgram_4454eb2274c80f4c22261ccfcf5aadec0c6e276ffdc20d1cd1fd741e91c3d079",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/character_budget/P4/mgram_4454eb2274c80f4c22261ccfcf5aadec0c6e276ffdc20d1cd1fd741e91c3d079.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {},
+              "semantic_risks": [
+                "semantic gate F14: root language can contain CR CR LF; the fixed native tokenizer-trie defect requires separate certification"
+              ],
+              "grammar": {
+                "raw_bytes": 2964,
+                "gzip9_bytes": 501
+              },
+              "plan": {
+                "raw_bytes": 3255057,
+                "gzip9_bytes": 1129631
+              },
+              "envelope": {
+                "raw_bytes": 3258940,
+                "gzip9_bytes": 1130928
+              },
+              "prepare_and_export_seconds": 4.573801290942356,
+              "file_sha256": "0eacae2508c2e1422bab878dfbaf3b0cbc92dc39d3dd33b7811ea63a503938b7"
+            },
+            "CHAR03": {
+              "handle": "mgram_41a233139410c9f7cf42fdb3118f4a63e9dea312509db027a323bdd88181c31b",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/character_budget/P4/mgram_41a233139410c9f7cf42fdb3118f4a63e9dea312509db027a323bdd88181c31b.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {},
+              "semantic_risks": [
+                "semantic gate F14: root language can contain CR CR LF; the fixed native tokenizer-trie defect requires separate certification"
+              ],
+              "grammar": {
+                "raw_bytes": 2964,
+                "gzip9_bytes": 502
+              },
+              "plan": {
+                "raw_bytes": 3255057,
+                "gzip9_bytes": 1129631
+              },
+              "envelope": {
+                "raw_bytes": 3258940,
+                "gzip9_bytes": 1130925
+              },
+              "prepare_and_export_seconds": 4.795737790991552,
+              "file_sha256": "1421b1f30a920e8df8088c8e7f98576819ad892b7b75423ff0d9cea113f0ac59"
+            },
+            "CHAR04": {
+              "handle": "mgram_41a233139410c9f7cf42fdb3118f4a63e9dea312509db027a323bdd88181c31b",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/character_budget/P4/mgram_41a233139410c9f7cf42fdb3118f4a63e9dea312509db027a323bdd88181c31b.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {},
+              "semantic_risks": [
+                "semantic gate F14: root language can contain CR CR LF; the fixed native tokenizer-trie defect requires separate certification"
+              ],
+              "grammar": {
+                "raw_bytes": 2964,
+                "gzip9_bytes": 502
+              },
+              "plan": {
+                "raw_bytes": 3255057,
+                "gzip9_bytes": 1129631
+              },
+              "envelope": {
+                "raw_bytes": 3258940,
+                "gzip9_bytes": 1130925
+              },
+              "prepare_and_export_seconds": 4.489337250008248,
+              "file_sha256": "1421b1f30a920e8df8088c8e7f98576819ad892b7b75423ff0d9cea113f0ac59"
+            },
+            "CHAR05": {
+              "handle": "mgram_fc002eebd8fd0b40c440b9290a9a3223e548e35a0c95ecbe05c02648fd74db82",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/character_budget/P4/mgram_fc002eebd8fd0b40c440b9290a9a3223e548e35a0c95ecbe05c02648fd74db82.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {},
+              "semantic_risks": [
+                "semantic gate F14: root language can contain CR CR LF; the fixed native tokenizer-trie defect requires separate certification"
+              ],
+              "grammar": {
+                "raw_bytes": 5356,
+                "gzip9_bytes": 630
+              },
+              "plan": {
+                "raw_bytes": 3257340,
+                "gzip9_bytes": 1129857
+              },
+              "envelope": {
+                "raw_bytes": 3263625,
+                "gzip9_bytes": 1131220
+              },
+              "prepare_and_export_seconds": 4.5398823749274015,
+              "file_sha256": "b95d9d2a55081fe2f6c3236027ce6acecb5d3372931855db98a699c16c1a25a7"
+            }
+          }
+        },
+        "P6": {
+          "grammar_directory": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/character_budget/P6",
+          "handles": {
+            "CHAR01": "mgram_d92cca777addaa485a7e1a1680d56aecb11d3281cde736941352bbdfc4feda53",
+            "CHAR02": "mgram_e9b056a6b5fa07ce2901cbd2f4c409f9f23b7311965a6e443be7dd0686033c91",
+            "CHAR03": "mgram_50585fbca4f5c84a80aa34d30630dfa2641342c14c32319c55c3ac65620a8a53",
+            "CHAR04": "mgram_50585fbca4f5c84a80aa34d30630dfa2641342c14c32319c55c3ac65620a8a53",
+            "CHAR05": "mgram_47bec5010e86d81907bfd828188a2af473ecdf1d4e62bcc3dd1aaca07b7d051a"
+          },
+          "builds": {
+            "CHAR01": {
+              "handle": "mgram_d92cca777addaa485a7e1a1680d56aecb11d3281cde736941352bbdfc4feda53",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/character_budget/P6/mgram_d92cca777addaa485a7e1a1680d56aecb11d3281cde736941352bbdfc4feda53.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {},
+              "semantic_risks": [],
+              "grammar": {
+                "raw_bytes": 1448,
+                "gzip9_bytes": 414
+              },
+              "plan": {
+                "raw_bytes": 3254641,
+                "gzip9_bytes": 1129444
+              },
+              "envelope": {
+                "raw_bytes": 3256881,
+                "gzip9_bytes": 1130565
+              },
+              "prepare_and_export_seconds": 4.635962000000291,
+              "file_sha256": "079a9e4653bf1f5c9021349ff17b164a92e12f8c64cdcd9bfac92a9ce6dea6cd"
+            },
+            "CHAR02": {
+              "handle": "mgram_e9b056a6b5fa07ce2901cbd2f4c409f9f23b7311965a6e443be7dd0686033c91",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/character_budget/P6/mgram_e9b056a6b5fa07ce2901cbd2f4c409f9f23b7311965a6e443be7dd0686033c91.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {},
+              "semantic_risks": [
+                "semantic gate F14: root language can contain CR CR LF; the fixed native tokenizer-trie defect requires separate certification"
+              ],
+              "grammar": {
+                "raw_bytes": 26958,
+                "gzip9_bytes": 1826
+              },
+              "plan": {
+                "raw_bytes": 3255133,
+                "gzip9_bytes": 1129535
+              },
+              "envelope": {
+                "raw_bytes": 3283010,
+                "gzip9_bytes": 1132221
+              },
+              "prepare_and_export_seconds": 4.715249791042879,
+              "file_sha256": "b7343cf5d09ca44c110635d73d52a7d2b2f47653726645900012d65bce91e0c6"
+            },
+            "CHAR03": {
+              "handle": "mgram_50585fbca4f5c84a80aa34d30630dfa2641342c14c32319c55c3ac65620a8a53",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/character_budget/P6/mgram_50585fbca4f5c84a80aa34d30630dfa2641342c14c32319c55c3ac65620a8a53.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {},
+              "semantic_risks": [
+                "semantic gate F14: root language can contain CR CR LF; the fixed native tokenizer-trie defect requires separate certification"
+              ],
+              "grammar": {
+                "raw_bytes": 26958,
+                "gzip9_bytes": 1827
+              },
+              "plan": {
+                "raw_bytes": 3255133,
+                "gzip9_bytes": 1129535
+              },
+              "envelope": {
+                "raw_bytes": 3283010,
+                "gzip9_bytes": 1132220
+              },
+              "prepare_and_export_seconds": 4.9571815830422565,
+              "file_sha256": "31e3e2b9403b9d4c117023255e40feee1f1e8c5fad078ef685a2f4c7de570daf"
+            },
+            "CHAR04": {
+              "handle": "mgram_50585fbca4f5c84a80aa34d30630dfa2641342c14c32319c55c3ac65620a8a53",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/character_budget/P6/mgram_50585fbca4f5c84a80aa34d30630dfa2641342c14c32319c55c3ac65620a8a53.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {},
+              "semantic_risks": [
+                "semantic gate F14: root language can contain CR CR LF; the fixed native tokenizer-trie defect requires separate certification"
+              ],
+              "grammar": {
+                "raw_bytes": 26958,
+                "gzip9_bytes": 1827
+              },
+              "plan": {
+                "raw_bytes": 3255133,
+                "gzip9_bytes": 1129535
+              },
+              "envelope": {
+                "raw_bytes": 3283010,
+                "gzip9_bytes": 1132220
+              },
+              "prepare_and_export_seconds": 4.445858207996935,
+              "file_sha256": "31e3e2b9403b9d4c117023255e40feee1f1e8c5fad078ef685a2f4c7de570daf"
+            },
+            "CHAR05": {
+              "handle": "mgram_47bec5010e86d81907bfd828188a2af473ecdf1d4e62bcc3dd1aaca07b7d051a",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/character_budget/P6/mgram_47bec5010e86d81907bfd828188a2af473ecdf1d4e62bcc3dd1aaca07b7d051a.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {},
+              "semantic_risks": [
+                "semantic gate F14: root language can contain CR CR LF; the fixed native tokenizer-trie defect requires separate certification"
+              ],
+              "grammar": {
+                "raw_bytes": 63005,
+                "gzip9_bytes": 2033
+              },
+              "plan": {
+                "raw_bytes": 3257434,
+                "gzip9_bytes": 1129768
+              },
+              "envelope": {
+                "raw_bytes": 3321368,
+                "gzip9_bytes": 1132738
+              },
+              "prepare_and_export_seconds": 4.650409915950149,
+              "file_sha256": "d5bce43fb05a54b6a8fa080b0b7ef46379a246c2fd55770e77f95eceef4f03ed"
+            }
+          }
+        }
+      }
+    },
+    "any_whitespace": {
+      "frontend_options": {
+        "any_whitespace": true,
+        "indent": null,
+        "separators": null,
+        "strict_mode": true,
+        "max_whitespace_cnt": null,
+        "any_order": false
+      },
+      "disable_any_whitespace": false,
+      "cases": [
+        {
+          "id": "WS01",
+          "category": "WS",
+          "scenario": "可读工具结果",
+          "native_kind": "json_schema",
+          "source": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "ok"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          "witness": "{\n  \"status\": \"ok\"\n}",
+          "native_options": {
+            "any_whitespace": true
+          },
+          "expectation": "CONFIG_GAP",
+          "native_request_fragment": {
+            "structured_outputs": {
+              "json": "{\"type\": \"object\", \"properties\": {\"status\": {\"enum\": [\"ok\"]}}, \"required\": [\"status\"], \"additionalProperties\": false}"
+            }
+          }
+        },
+        {
+          "id": "WS02",
+          "category": "WS",
+          "scenario": "可读执行计划",
+          "native_kind": "json_schema",
+          "source": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "enum": [
+                  "run_tests"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ],
+            "additionalProperties": false
+          },
+          "witness": "{\n  \"action\": \"run_tests\"\n}",
+          "native_options": {
+            "any_whitespace": true
+          },
+          "expectation": "CONFIG_GAP",
+          "native_request_fragment": {
+            "structured_outputs": {
+              "json": "{\"type\": \"object\", \"properties\": {\"action\": {\"enum\": [\"run_tests\"]}}, \"required\": [\"action\"], \"additionalProperties\": false}"
+            }
+          }
+        },
+        {
+          "id": "WS03",
+          "category": "WS",
+          "scenario": "可读文件清单",
+          "native_kind": "json_schema",
+          "source": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "enum": [
+                  "src/main.py"
+                ]
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "witness": "{\n  \"path\": \"src/main.py\"\n}",
+          "native_options": {
+            "any_whitespace": true
+          },
+          "expectation": "CONFIG_GAP",
+          "native_request_fragment": {
+            "structured_outputs": {
+              "json": "{\"type\": \"object\", \"properties\": {\"path\": {\"enum\": [\"src/main.py\"]}}, \"required\": [\"path\"], \"additionalProperties\": false}"
+            }
+          }
+        },
+        {
+          "id": "WS04",
+          "category": "WS",
+          "scenario": "可读诊断",
+          "native_kind": "json_schema",
+          "source": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "enum": [
+                  "warning"
+                ]
+              }
+            },
+            "required": [
+              "level"
+            ],
+            "additionalProperties": false
+          },
+          "witness": "{\n  \"level\": \"warning\"\n}",
+          "native_options": {
+            "any_whitespace": true
+          },
+          "expectation": "CONFIG_GAP",
+          "native_request_fragment": {
+            "structured_outputs": {
+              "json": "{\"type\": \"object\", \"properties\": {\"level\": {\"enum\": [\"warning\"]}}, \"required\": [\"level\"], \"additionalProperties\": false}"
+            }
+          }
+        },
+        {
+          "id": "WS05",
+          "category": "WS",
+          "scenario": "可读审阅结论",
+          "native_kind": "json_schema",
+          "source": {
+            "type": "object",
+            "properties": {
+              "decision": {
+                "enum": [
+                  "approve"
+                ]
+              }
+            },
+            "required": [
+              "decision"
+            ],
+            "additionalProperties": false
+          },
+          "witness": "{\n  \"decision\": \"approve\"\n}",
+          "native_options": {
+            "any_whitespace": true
+          },
+          "expectation": "CONFIG_GAP",
+          "native_request_fragment": {
+            "structured_outputs": {
+              "json": "{\"type\": \"object\", \"properties\": {\"decision\": {\"enum\": [\"approve\"]}}, \"required\": [\"decision\"], \"additionalProperties\": false}"
+            }
+          }
+        }
+      ],
+      "profiles": {
+        "P4": {
+          "grammar_directory": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/any_whitespace/P4",
+          "handles": {
+            "WS01": "mgram_c3eb7c6ceb2ef18c08cf7ef9eab6eb3f6fd35991c09f19f50f5ab0459046e09b",
+            "WS02": "mgram_afe332aad65b7aa50c57497c83078f95306760584db124f174400cae91af4db8",
+            "WS03": "mgram_eedc0b773c50495c57a34291e1d77361ca37de2552b2c0e856e0dd20c75b3dec",
+            "WS04": "mgram_d1748f1d1ae59acbca91e7f4861394a303520529d219a49749c5a8e5be829828",
+            "WS05": "mgram_1e6c7dbb4234d9f7907c9cd64e35b93f76c4c0cbe7f0eef6657192150ede3021"
+          },
+          "builds": {
+            "WS01": {
+              "handle": "mgram_c3eb7c6ceb2ef18c08cf7ef9eab6eb3f6fd35991c09f19f50f5ab0459046e09b",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/any_whitespace/P4/mgram_c3eb7c6ceb2ef18c08cf7ef9eab6eb3f6fd35991c09f19f50f5ab0459046e09b.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": true,
+                "indent": null,
+                "separators": null,
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [
+                "semantic gate F14: root language can contain CR CR LF; the fixed native tokenizer-trie defect requires separate certification"
+              ],
+              "grammar": {
+                "raw_bytes": 1789,
+                "gzip9_bytes": 445
+              },
+              "plan": {
+                "raw_bytes": 3314445,
+                "gzip9_bytes": 1134167
+              },
+              "envelope": {
+                "raw_bytes": 3317276,
+                "gzip9_bytes": 1135290
+              },
+              "prepare_and_export_seconds": 6.198630249942653,
+              "file_sha256": "cd9557fb5dfc0badf038ee370938c737eb19be98357a4900d161264e7477fca8"
+            },
+            "WS02": {
+              "handle": "mgram_afe332aad65b7aa50c57497c83078f95306760584db124f174400cae91af4db8",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/any_whitespace/P4/mgram_afe332aad65b7aa50c57497c83078f95306760584db124f174400cae91af4db8.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": true,
+                "indent": null,
+                "separators": null,
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [
+                "semantic gate F14: root language can contain CR CR LF; the fixed native tokenizer-trie defect requires separate certification"
+              ],
+              "grammar": {
+                "raw_bytes": 2109,
+                "gzip9_bytes": 494
+              },
+              "plan": {
+                "raw_bytes": 3315011,
+                "gzip9_bytes": 1134250
+              },
+              "envelope": {
+                "raw_bytes": 3318162,
+                "gzip9_bytes": 1135423
+              },
+              "prepare_and_export_seconds": 4.622806833009236,
+              "file_sha256": "eebeca8712dc1e1ebbd02ec7f264692851a472298e9404ea1a8c1eea7daa423c"
+            },
+            "WS03": {
+              "handle": "mgram_eedc0b773c50495c57a34291e1d77361ca37de2552b2c0e856e0dd20c75b3dec",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/any_whitespace/P4/mgram_eedc0b773c50495c57a34291e1d77361ca37de2552b2c0e856e0dd20c75b3dec.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": true,
+                "indent": null,
+                "separators": null,
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [
+                "semantic gate F14: root language can contain CR CR LF; the fixed native tokenizer-trie defect requires separate certification"
+              ],
+              "grammar": {
+                "raw_bytes": 2091,
+                "gzip9_bytes": 497
+              },
+              "plan": {
+                "raw_bytes": 3315009,
+                "gzip9_bytes": 1134265
+              },
+              "envelope": {
+                "raw_bytes": 3318142,
+                "gzip9_bytes": 1135445
+              },
+              "prepare_and_export_seconds": 4.877764625009149,
+              "file_sha256": "6278599ff458468781b872dbf2ec8b3a47441d509e6040fc5dbe3862350c5b61"
+            },
+            "WS04": {
+              "handle": "mgram_d1748f1d1ae59acbca91e7f4861394a303520529d219a49749c5a8e5be829828",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/any_whitespace/P4/mgram_d1748f1d1ae59acbca91e7f4861394a303520529d219a49749c5a8e5be829828.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": true,
+                "indent": null,
+                "separators": null,
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [
+                "semantic gate F14: root language can contain CR CR LF; the fixed native tokenizer-trie defect requires separate certification"
+              ],
+              "grammar": {
+                "raw_bytes": 1982,
+                "gzip9_bytes": 471
+              },
+              "plan": {
+                "raw_bytes": 3314765,
+                "gzip9_bytes": 1134202
+              },
+              "envelope": {
+                "raw_bytes": 3317789,
+                "gzip9_bytes": 1135362
+              },
+              "prepare_and_export_seconds": 5.071510208072141,
+              "file_sha256": "c5b26a91c4586c660672c0c7ed5b1b00a6331a49e6bf3350d5c89e06aae8dca2"
+            },
+            "WS05": {
+              "handle": "mgram_1e6c7dbb4234d9f7907c9cd64e35b93f76c4c0cbe7f0eef6657192150ede3021",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/any_whitespace/P4/mgram_1e6c7dbb4234d9f7907c9cd64e35b93f76c4c0cbe7f0eef6657192150ede3021.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": true,
+                "indent": null,
+                "separators": null,
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [
+                "semantic gate F14: root language can contain CR CR LF; the fixed native tokenizer-trie defect requires separate certification"
+              ],
+              "grammar": {
+                "raw_bytes": 2108,
+                "gzip9_bytes": 493
+              },
+              "plan": {
+                "raw_bytes": 3315010,
+                "gzip9_bytes": 1134237
+              },
+              "envelope": {
+                "raw_bytes": 3318160,
+                "gzip9_bytes": 1135413
+              },
+              "prepare_and_export_seconds": 5.165156083996408,
+              "file_sha256": "dd2ca3f3cb60b66b8b4727d61a84ff796736cd9477b3725d52dd35adbf05a84d"
+            }
+          }
+        },
+        "P6": {
+          "grammar_directory": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/any_whitespace/P6",
+          "handles": {
+            "WS01": "mgram_db6269d29fa836f92e7b6485d5305ffce55047f6238dcfcb3a0eeb1655ab80a1",
+            "WS02": "mgram_3c68f16d1a722ffd8e0d6916e7aba724efb50bf8d26142a4c28f48e141db46d1",
+            "WS03": "mgram_58555f9dadb3ba8d32205174720c365458b6eb3733782c0bd761554462159d27",
+            "WS04": "mgram_f8ab07b7d63e031a37c3f70f5db8325a12d4dd008423e486d2ee136edb5655fe",
+            "WS05": "mgram_ccce9bdf3a279b7ef2847e20daf66067f60ae4d87ccb3523d1c41b4195c64412"
+          },
+          "builds": {
+            "WS01": {
+              "handle": "mgram_db6269d29fa836f92e7b6485d5305ffce55047f6238dcfcb3a0eeb1655ab80a1",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/any_whitespace/P6/mgram_db6269d29fa836f92e7b6485d5305ffce55047f6238dcfcb3a0eeb1655ab80a1.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": true,
+                "indent": null,
+                "separators": null,
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [
+                "semantic gate F14: root language can contain CR CR LF; the fixed native tokenizer-trie defect requires separate certification"
+              ],
+              "grammar": {
+                "raw_bytes": 1873,
+                "gzip9_bytes": 456
+              },
+              "plan": {
+                "raw_bytes": 3315852,
+                "gzip9_bytes": 1134227
+              },
+              "envelope": {
+                "raw_bytes": 3318767,
+                "gzip9_bytes": 1135351
+              },
+              "prepare_and_export_seconds": 5.067317917011678,
+              "file_sha256": "4e8ec2f0f2b7be15f5724473cf689b2ec403b70e28562ba36522f0584847bc2b"
+            },
+            "WS02": {
+              "handle": "mgram_3c68f16d1a722ffd8e0d6916e7aba724efb50bf8d26142a4c28f48e141db46d1",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/any_whitespace/P6/mgram_3c68f16d1a722ffd8e0d6916e7aba724efb50bf8d26142a4c28f48e141db46d1.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": true,
+                "indent": null,
+                "separators": null,
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [
+                "semantic gate F14: root language can contain CR CR LF; the fixed native tokenizer-trie defect requires separate certification"
+              ],
+              "grammar": {
+                "raw_bytes": 2187,
+                "gzip9_bytes": 505
+              },
+              "plan": {
+                "raw_bytes": 3316418,
+                "gzip9_bytes": 1134320
+              },
+              "envelope": {
+                "raw_bytes": 3319647,
+                "gzip9_bytes": 1135491
+              },
+              "prepare_and_export_seconds": 5.22727441706229,
+              "file_sha256": "d9298f6d0360f6e73dd1caefa6dc58444fc69e868d0a104c9514a6335bd7e2a0"
+            },
+            "WS03": {
+              "handle": "mgram_58555f9dadb3ba8d32205174720c365458b6eb3733782c0bd761554462159d27",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/any_whitespace/P6/mgram_58555f9dadb3ba8d32205174720c365458b6eb3733782c0bd761554462159d27.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": true,
+                "indent": null,
+                "separators": null,
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [
+                "semantic gate F14: root language can contain CR CR LF; the fixed native tokenizer-trie defect requires separate certification"
+              ],
+              "grammar": {
+                "raw_bytes": 2175,
+                "gzip9_bytes": 504
+              },
+              "plan": {
+                "raw_bytes": 3316416,
+                "gzip9_bytes": 1134338
+              },
+              "envelope": {
+                "raw_bytes": 3319633,
+                "gzip9_bytes": 1135507
+              },
+              "prepare_and_export_seconds": 5.522442750050686,
+              "file_sha256": "da055b7b7b08c5d3d7ce24feba703befe10ca77b5630fb8ef967c60a41ad83cc"
+            },
+            "WS04": {
+              "handle": "mgram_f8ab07b7d63e031a37c3f70f5db8325a12d4dd008423e486d2ee136edb5655fe",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/any_whitespace/P6/mgram_f8ab07b7d63e031a37c3f70f5db8325a12d4dd008423e486d2ee136edb5655fe.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": true,
+                "indent": null,
+                "separators": null,
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [
+                "semantic gate F14: root language can contain CR CR LF; the fixed native tokenizer-trie defect requires separate certification"
+              ],
+              "grammar": {
+                "raw_bytes": 2060,
+                "gzip9_bytes": 487
+              },
+              "plan": {
+                "raw_bytes": 3316172,
+                "gzip9_bytes": 1134275
+              },
+              "envelope": {
+                "raw_bytes": 3319274,
+                "gzip9_bytes": 1135410
+              },
+              "prepare_and_export_seconds": 5.522741874912754,
+              "file_sha256": "99751dd0559b79e0923760cbdf9712484952b55135fd07a716ac3cebd41e8477"
+            },
+            "WS05": {
+              "handle": "mgram_ccce9bdf3a279b7ef2847e20daf66067f60ae4d87ccb3523d1c41b4195c64412",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/any_whitespace/P6/mgram_ccce9bdf3a279b7ef2847e20daf66067f60ae4d87ccb3523d1c41b4195c64412.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": true,
+                "indent": null,
+                "separators": null,
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [
+                "semantic gate F14: root language can contain CR CR LF; the fixed native tokenizer-trie defect requires separate certification"
+              ],
+              "grammar": {
+                "raw_bytes": 2192,
+                "gzip9_bytes": 509
+              },
+              "plan": {
+                "raw_bytes": 3316417,
+                "gzip9_bytes": 1134313
+              },
+              "envelope": {
+                "raw_bytes": 3319651,
+                "gzip9_bytes": 1135490
+              },
+              "prepare_and_export_seconds": 5.288819666020572,
+              "file_sha256": "5236eb9540499c817485ef47c844ec551c930154d7d95a99b63e2594be77f3f1"
+            }
+          }
+        }
+      }
+    },
+    "compact": {
+      "frontend_options": {
+        "any_whitespace": false,
+        "indent": null,
+        "separators": [
+          ",",
+          ":"
+        ],
+        "strict_mode": true,
+        "max_whitespace_cnt": null,
+        "any_order": false
+      },
+      "disable_any_whitespace": true,
+      "cases": [
+        {
+          "id": "WS01",
+          "category": "WS",
+          "scenario": "可读工具结果",
+          "native_kind": "json_schema",
+          "source": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "ok"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          "witness": "{\n  \"status\": \"ok\"\n}",
+          "native_options": {
+            "any_whitespace": true
+          },
+          "expectation": "CONFIG_GAP",
+          "native_request_fragment": {
+            "structured_outputs": {
+              "json": "{\"type\": \"object\", \"properties\": {\"status\": {\"enum\": [\"ok\"]}}, \"required\": [\"status\"], \"additionalProperties\": false}"
+            }
+          }
+        },
+        {
+          "id": "WS02",
+          "category": "WS",
+          "scenario": "可读执行计划",
+          "native_kind": "json_schema",
+          "source": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "enum": [
+                  "run_tests"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ],
+            "additionalProperties": false
+          },
+          "witness": "{\n  \"action\": \"run_tests\"\n}",
+          "native_options": {
+            "any_whitespace": true
+          },
+          "expectation": "CONFIG_GAP",
+          "native_request_fragment": {
+            "structured_outputs": {
+              "json": "{\"type\": \"object\", \"properties\": {\"action\": {\"enum\": [\"run_tests\"]}}, \"required\": [\"action\"], \"additionalProperties\": false}"
+            }
+          }
+        },
+        {
+          "id": "WS03",
+          "category": "WS",
+          "scenario": "可读文件清单",
+          "native_kind": "json_schema",
+          "source": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "enum": [
+                  "src/main.py"
+                ]
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "witness": "{\n  \"path\": \"src/main.py\"\n}",
+          "native_options": {
+            "any_whitespace": true
+          },
+          "expectation": "CONFIG_GAP",
+          "native_request_fragment": {
+            "structured_outputs": {
+              "json": "{\"type\": \"object\", \"properties\": {\"path\": {\"enum\": [\"src/main.py\"]}}, \"required\": [\"path\"], \"additionalProperties\": false}"
+            }
+          }
+        },
+        {
+          "id": "WS04",
+          "category": "WS",
+          "scenario": "可读诊断",
+          "native_kind": "json_schema",
+          "source": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "enum": [
+                  "warning"
+                ]
+              }
+            },
+            "required": [
+              "level"
+            ],
+            "additionalProperties": false
+          },
+          "witness": "{\n  \"level\": \"warning\"\n}",
+          "native_options": {
+            "any_whitespace": true
+          },
+          "expectation": "CONFIG_GAP",
+          "native_request_fragment": {
+            "structured_outputs": {
+              "json": "{\"type\": \"object\", \"properties\": {\"level\": {\"enum\": [\"warning\"]}}, \"required\": [\"level\"], \"additionalProperties\": false}"
+            }
+          }
+        },
+        {
+          "id": "WS05",
+          "category": "WS",
+          "scenario": "可读审阅结论",
+          "native_kind": "json_schema",
+          "source": {
+            "type": "object",
+            "properties": {
+              "decision": {
+                "enum": [
+                  "approve"
+                ]
+              }
+            },
+            "required": [
+              "decision"
+            ],
+            "additionalProperties": false
+          },
+          "witness": "{\n  \"decision\": \"approve\"\n}",
+          "native_options": {
+            "any_whitespace": true
+          },
+          "expectation": "CONFIG_GAP",
+          "native_request_fragment": {
+            "structured_outputs": {
+              "json": "{\"type\": \"object\", \"properties\": {\"decision\": {\"enum\": [\"approve\"]}}, \"required\": [\"decision\"], \"additionalProperties\": false}"
+            }
+          }
+        }
+      ],
+      "profiles": {
+        "P4": {
+          "grammar_directory": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/compact/P4",
+          "handles": {
+            "WS01": "mgram_d1716d0e6eca01611c3b9445575626bf4de76f355d20ee58f35e0565535a1b47",
+            "WS02": "mgram_dec59aa7ad113b555ebe309001812f7a30d1e362b93bf7bc4c2ee63595ea66d2",
+            "WS03": "mgram_3b01ccebc175ba09cf31677353af2ce9311671d599b12c046c64f509bb834944",
+            "WS04": "mgram_028c5587e7f5f682782ed2b6b70b8eaf5ba54f517b235172a30faf81ec448359",
+            "WS05": "mgram_54caade2ae3dcc2197f078f8aafd1ebb534e51fe0089ca9154abca7d103e7801"
+          },
+          "builds": {
+            "WS01": {
+              "handle": "mgram_d1716d0e6eca01611c3b9445575626bf4de76f355d20ee58f35e0565535a1b47",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/compact/P4/mgram_d1716d0e6eca01611c3b9445575626bf4de76f355d20ee58f35e0565535a1b47.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": false,
+                "indent": null,
+                "separators": [
+                  ",",
+                  ":"
+                ],
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [],
+              "grammar": {
+                "raw_bytes": 1240,
+                "gzip9_bytes": 374
+              },
+              "plan": {
+                "raw_bytes": 3254923,
+                "gzip9_bytes": 1129169
+              },
+              "envelope": {
+                "raw_bytes": 3257084,
+                "gzip9_bytes": 1130263
+              },
+              "prepare_and_export_seconds": 4.992104167002253,
+              "file_sha256": "46efaa2b67b2e19586cdf120a00ec4b4f95a193377165f05ba34e3103d2e9a47"
+            },
+            "WS02": {
+              "handle": "mgram_dec59aa7ad113b555ebe309001812f7a30d1e362b93bf7bc4c2ee63595ea66d2",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/compact/P4/mgram_dec59aa7ad113b555ebe309001812f7a30d1e362b93bf7bc4c2ee63595ea66d2.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": false,
+                "indent": null,
+                "separators": [
+                  ",",
+                  ":"
+                ],
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [],
+              "grammar": {
+                "raw_bytes": 1560,
+                "gzip9_bytes": 421
+              },
+              "plan": {
+                "raw_bytes": 3255489,
+                "gzip9_bytes": 1129271
+              },
+              "envelope": {
+                "raw_bytes": 3257970,
+                "gzip9_bytes": 1130381
+              },
+              "prepare_and_export_seconds": 4.725821499945596,
+              "file_sha256": "9cfb29a80cfb138aa7cc7ffda9934203a6aed1de7a3f7d24ce52526bed2831a0"
+            },
+            "WS03": {
+              "handle": "mgram_3b01ccebc175ba09cf31677353af2ce9311671d599b12c046c64f509bb834944",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/compact/P4/mgram_3b01ccebc175ba09cf31677353af2ce9311671d599b12c046c64f509bb834944.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": false,
+                "indent": null,
+                "separators": [
+                  ",",
+                  ":"
+                ],
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [],
+              "grammar": {
+                "raw_bytes": 1542,
+                "gzip9_bytes": 427
+              },
+              "plan": {
+                "raw_bytes": 3255487,
+                "gzip9_bytes": 1129289
+              },
+              "envelope": {
+                "raw_bytes": 3257950,
+                "gzip9_bytes": 1130397
+              },
+              "prepare_and_export_seconds": 4.7453709580004215,
+              "file_sha256": "be05d3f09ad076bab721d4955ec1864f55d11454a3dc11b2f4898b1558f273b4"
+            },
+            "WS04": {
+              "handle": "mgram_028c5587e7f5f682782ed2b6b70b8eaf5ba54f517b235172a30faf81ec448359",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/compact/P4/mgram_028c5587e7f5f682782ed2b6b70b8eaf5ba54f517b235172a30faf81ec448359.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": false,
+                "indent": null,
+                "separators": [
+                  ",",
+                  ":"
+                ],
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [],
+              "grammar": {
+                "raw_bytes": 1433,
+                "gzip9_bytes": 399
+              },
+              "plan": {
+                "raw_bytes": 3255243,
+                "gzip9_bytes": 1129216
+              },
+              "envelope": {
+                "raw_bytes": 3257597,
+                "gzip9_bytes": 1130317
+              },
+              "prepare_and_export_seconds": 4.832595541025512,
+              "file_sha256": "ff0c36842da7ad04f25c7a1a51112942cb6cf797aa5b308660ddc276f1e2742a"
+            },
+            "WS05": {
+              "handle": "mgram_54caade2ae3dcc2197f078f8aafd1ebb534e51fe0089ca9154abca7d103e7801",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/compact/P4/mgram_54caade2ae3dcc2197f078f8aafd1ebb534e51fe0089ca9154abca7d103e7801.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": false,
+                "indent": null,
+                "separators": [
+                  ",",
+                  ":"
+                ],
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [],
+              "grammar": {
+                "raw_bytes": 1559,
+                "gzip9_bytes": 421
+              },
+              "plan": {
+                "raw_bytes": 3255488,
+                "gzip9_bytes": 1129267
+              },
+              "envelope": {
+                "raw_bytes": 3257968,
+                "gzip9_bytes": 1130382
+              },
+              "prepare_and_export_seconds": 4.7472369589377195,
+              "file_sha256": "322f056811b194be5123feccf4f1f2f50dd8e7bf2df4e3b7aa725cb7513e4c6c"
+            }
+          }
+        },
+        "P6": {
+          "grammar_directory": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/compact/P6",
+          "handles": {
+            "WS01": "mgram_1dc0d093114aa67a30a3f533aba209322178a84452475bcd88a7fd7b94e52761",
+            "WS02": "mgram_8263010dc3126393eac8fa84366844d7cacf9e83975f6b95481bdc3c244ad9cd",
+            "WS03": "mgram_2bc953c6d71d5d5958c7f4f3afa478884a14919222198871743f162f71f11562",
+            "WS04": "mgram_50aedcdb571a8a189f217c483c94777ae9d70245dbc5c6f3af1168a8976b0af9",
+            "WS05": "mgram_e488d0d0192cba6c8c2c4ecb2fea7d4664bdbd3b72bbb9eebae025598c36e8c7"
+          },
+          "builds": {
+            "WS01": {
+              "handle": "mgram_1dc0d093114aa67a30a3f533aba209322178a84452475bcd88a7fd7b94e52761",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/compact/P6/mgram_1dc0d093114aa67a30a3f533aba209322178a84452475bcd88a7fd7b94e52761.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": false,
+                "indent": null,
+                "separators": [
+                  ",",
+                  ":"
+                ],
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [],
+              "grammar": {
+                "raw_bytes": 1252,
+                "gzip9_bytes": 382
+              },
+              "plan": {
+                "raw_bytes": 3254975,
+                "gzip9_bytes": 1129109
+              },
+              "envelope": {
+                "raw_bytes": 3257148,
+                "gzip9_bytes": 1130253
+              },
+              "prepare_and_export_seconds": 5.046113125048578,
+              "file_sha256": "3eb390d5d0fc1fe033aa065ddf35866207669c14beae53f7ee030558697b36d7"
+            },
+            "WS02": {
+              "handle": "mgram_8263010dc3126393eac8fa84366844d7cacf9e83975f6b95481bdc3c244ad9cd",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/compact/P6/mgram_8263010dc3126393eac8fa84366844d7cacf9e83975f6b95481bdc3c244ad9cd.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": false,
+                "indent": null,
+                "separators": [
+                  ",",
+                  ":"
+                ],
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [],
+              "grammar": {
+                "raw_bytes": 1566,
+                "gzip9_bytes": 428
+              },
+              "plan": {
+                "raw_bytes": 3255541,
+                "gzip9_bytes": 1129215
+              },
+              "envelope": {
+                "raw_bytes": 3258028,
+                "gzip9_bytes": 1130385
+              },
+              "prepare_and_export_seconds": 4.930931958020665,
+              "file_sha256": "dccc54712c32dfe78bd6f05ca13824023780ef98dcc6cc03583d9ef6e9d84fa0"
+            },
+            "WS03": {
+              "handle": "mgram_2bc953c6d71d5d5958c7f4f3afa478884a14919222198871743f162f71f11562",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/compact/P6/mgram_2bc953c6d71d5d5958c7f4f3afa478884a14919222198871743f162f71f11562.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": false,
+                "indent": null,
+                "separators": [
+                  ",",
+                  ":"
+                ],
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [],
+              "grammar": {
+                "raw_bytes": 1554,
+                "gzip9_bytes": 431
+              },
+              "plan": {
+                "raw_bytes": 3255539,
+                "gzip9_bytes": 1129236
+              },
+              "envelope": {
+                "raw_bytes": 3258014,
+                "gzip9_bytes": 1130395
+              },
+              "prepare_and_export_seconds": 4.878978959051892,
+              "file_sha256": "6f88da8b8c8ac11a0b641b537afeaf6cd70bfd283a12f95e6145a2c1292622a2"
+            },
+            "WS04": {
+              "handle": "mgram_50aedcdb571a8a189f217c483c94777ae9d70245dbc5c6f3af1168a8976b0af9",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/compact/P6/mgram_50aedcdb571a8a189f217c483c94777ae9d70245dbc5c6f3af1168a8976b0af9.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": false,
+                "indent": null,
+                "separators": [
+                  ",",
+                  ":"
+                ],
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [],
+              "grammar": {
+                "raw_bytes": 1439,
+                "gzip9_bytes": 407
+              },
+              "plan": {
+                "raw_bytes": 3255295,
+                "gzip9_bytes": 1129159
+              },
+              "envelope": {
+                "raw_bytes": 3257655,
+                "gzip9_bytes": 1130327
+              },
+              "prepare_and_export_seconds": 5.522038750001229,
+              "file_sha256": "cdb599dc8c09915bfd8e152b003a6c7b2377ffad85df55cb03d5613ddc2094c6"
+            },
+            "WS05": {
+              "handle": "mgram_e488d0d0192cba6c8c2c4ecb2fea7d4664bdbd3b72bbb9eebae025598c36e8c7",
+              "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_char_budget/http-prepared/grammars/compact/P6/mgram_e488d0d0192cba6c8c2c4ecb2fea7d4664bdbd3b72bbb9eebae025598c36e8c7.json",
+              "diagnostic_only": false,
+              "experimental_unproven": true,
+              "effective_frontend_options": {
+                "any_whitespace": false,
+                "indent": null,
+                "separators": [
+                  ",",
+                  ":"
+                ],
+                "strict_mode": true,
+                "max_whitespace_cnt": null,
+                "any_order": false
+              },
+              "semantic_risks": [],
+              "grammar": {
+                "raw_bytes": 1571,
+                "gzip9_bytes": 427
+              },
+              "plan": {
+                "raw_bytes": 3255540,
+                "gzip9_bytes": 1129209
+              },
+              "envelope": {
+                "raw_bytes": 3258032,
+                "gzip9_bytes": 1130394
+              },
+              "prepare_and_export_seconds": 6.576016208971851,
+              "file_sha256": "2f77687d3917523f9f82ccd7ccf6c2d3442f68e5a8c1f54a0ed3cb2b663fbe6c"
+            }
+          }
+        }
+      }
+    }
+  },
+  "build_library": {
+    "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+    "sha256": "b33c75580358e6038a1cddabcba790ea257a76d4ff40bfc7dbb1d0bc2cba9f26"
+  },
+  "status": "READY_NOT_RUN",
+  "services_started": 0,
+  "artifact_count": 30
+}

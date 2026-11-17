@@ -1,0 +1,40 @@
+{
+  "scripts": {
+    "run_compile_comparison.py": "8bce93ccf09148232a1ce01faa5a5af654df65767438b8d1107d439fe972e272",
+    "comparison.py": "d02b26736adf4641e1db478855e02501ee8af0884c72d58df83a1217748c7644",
+    "cases-final.json": "5cab1b5a98e559069235aa64241868a9171c08afaa318721564740d04b0392d7",
+    "test_predicate_comparison.py": "605372c2136c00a5194a3a12f0cf638d8a5b9b51a3f56b3e09182a16dc4e4f37",
+    "record_native_tag_boundary.py": "42bcbf8de952974796f7316ae4ac5925cd227dcbbaadf82f1fdc7598c2531b76",
+    "summarize.py": "de45c0d3c256777af3543d3ebe798fcc99e70bdcdf2c9526fc97483ca8ea9926",
+    "audit_predicate_presence.py": "b4642bf9b3112006aee50d651fbd70e4cfc9acbe7b21627b83389d8903399339"
+  },
+  "evidence": {
+    "summary.json": "d22528ffe2052da83d4fa2fa16439985aa7cb942a1bd9f2dadbe9e44de05ad0d",
+    "metrics.json": "6a79c11ae56da6e99eff6eacf6ead32de731ca7af461aead8d90e6afbdb51206",
+    "snapshot.json": "e385f990aef8fedb86663b8a8489ea4476e3c23e3609e5613ea3da9971cb1270",
+    "predicate-presence-audit.json": "4c4a99da93ebe5cbf89f0c3b18b3d04d2293d7d983c46178124a844efd13718f",
+    "unit-results.log": "7dc15376b820725e6ceec4e6c2f0961f9e3175344def8a83ff494aaaa1690f4b",
+    "unit-summary.json": "9134a942fbe72ca5af58f8fcc1480cd0e736a50981ed73c6dac72f7a505dfcc0",
+    "comparator-calibration.log": "18ab5e1f943ec56b571323d4b6c20aa1fd8fe7c710ec1f1e191d2b450d0ce40d",
+    "native-tagdispatch-split-boundary.json": "49998ad6e8f04fa857ddb758b7382aa0b4266ba078758d71266c6fa6e711541e",
+    "published-runner-help.txt": "a9be2cc57c4364015038ec977156ed8aaa26b2490cad1bfb74eeedf74b10aeac",
+    "published-comparator-calibration.log": "c168e409caf2851bb831f5f1f7bb28045c6a7e2be4f8a1ceb66436f5b4950295",
+    "published-unit-results.log": "e8a3e47f9d3d2accf185c7e18df0e41b881fd8df60d136ce0ea4881d9e93f672"
+  },
+  "excluded": [
+    "tokenizer assets",
+    "trusted byte maps",
+    "mixed Grammar artifacts",
+    "raw compiled Grammar/token vocabulary dumps"
+  ],
+  "unit_source_unchanged_since_direct_run": false,
+  "executed_test_source_sha256": "cffa65eb67b061644da1ac551216de4f5b2d1979c349b3a8382623cb40eb9cb8",
+  "published_test_source_sha256": "8c01ac5dfb10b34b5dd2569e417b71b85f57327cddf65ca6f0f0b691dfe501c9",
+  "published_unit_recheck": {
+    "tests": 16,
+    "passed": 16,
+    "elapsed_seconds": 0.286,
+    "source_sha256": "8c01ac5dfb10b34b5dd2569e417b71b85f57327cddf65ca6f0f0b691dfe501c9",
+    "reason": "Verify final formatted test source; original matrix runner and comparator did not change."
+  }
+}

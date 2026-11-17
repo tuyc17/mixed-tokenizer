@@ -1,0 +1,28 @@
+..................                                                       [100%]
+==================================== PASSES ====================================
+__________________ test_max_chars_atomic_token_is_best_effort __________________
+----------------------------- Captured stderr call -----------------------------
+[17:41:27] /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_matcher.cc:677: Warning: The character budget (max_chars) of a rule was exceeded: the rule could not end at the position where its budget ran out, so the budget is relaxed until the rule can end. This warning is reported once per matcher.
+============================== slowest durations ===============================
+
+(54 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+PASSED artifacts/t03/vendor/xgrammar/tests/python/test_max_chars.py::test_max_chars_counts_codepoints_across_token_boundaries
+PASSED artifacts/t03/vendor/xgrammar/tests/python/test_max_chars.py::test_max_chars_boundary_with_accepted_bitset
+PASSED artifacts/t03/vendor/xgrammar/tests/python/test_max_chars.py::test_max_chars_accept_string_is_transactional
+PASSED artifacts/t03/vendor/xgrammar/tests/python/test_max_chars.py::test_max_chars_zero_closes_at_rule_entry
+PASSED artifacts/t03/vendor/xgrammar/tests/python/test_max_chars.py::test_max_chars_codepoint_split_across_tokens
+PASSED artifacts/t03/vendor/xgrammar/tests/python/test_max_chars.py::test_max_chars_nested_budget_and_per_occurrence
+PASSED artifacts/t03/vendor/xgrammar/tests/python/test_max_chars.py::test_max_chars_combines_with_max_tokens
+PASSED artifacts/t03/vendor/xgrammar/tests/python/test_max_chars.py::test_max_chars_combines_with_temperature
+PASSED artifacts/t03/vendor/xgrammar/tests/python/test_max_chars.py::test_max_chars_suffix_can_close_inside_token
+PASSED artifacts/t03/vendor/xgrammar/tests/python/test_max_chars.py::test_max_chars_stop_capture_distinguishes_forced_close
+PASSED artifacts/t03/vendor/xgrammar/tests/python/test_max_chars.py::test_max_chars_rollback_reset_and_fork
+PASSED artifacts/t03/vendor/xgrammar/tests/python/test_max_chars.py::test_max_chars_atomic_token_is_best_effort
+PASSED artifacts/t03/vendor/xgrammar/tests/python/test_max_chars.py::test_max_chars_round_trip_and_validation
+PASSED artifacts/t03/vendor/xgrammar/tests/python/test_max_chars.py::test_max_chars_is_ignored_on_dynamic_dispatch_rules
+PASSED artifacts/t03/vendor/xgrammar/tests/python/test_max_chars.py::test_max_chars_compiler_cache_and_serialization
+PASSED artifacts/t03/vendor/xgrammar/tests/python/test_max_chars.py::test_token_edges_are_retried_in_place_under_char_budget
+PASSED artifacts/t03/vendor/xgrammar/tests/python/test_max_chars.py::test_unbudgeted_rule_masks_match_budget_free_grammar
+PASSED artifacts/t03/vendor/xgrammar/tests/python/test_max_chars.py::test_token_crossing_into_budgeted_sibling_rule_is_masked
+18 passed in 1.05s

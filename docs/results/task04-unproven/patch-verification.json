@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "upstream_commit": "97787376faee5ed8466cfad57c99855e4ce2f6aa",
+  "prerequisite_patch_sha256": "a4bb28436f8e17f6ea6c67048d63f555d422a538c0e06ec54f498ab1684b8347",
+  "cumulative_patch_sha256": "f4f40d85693d94fc10591c6cb34e718e1848268be9a72a564f40d073aa6373a4",
+  "incremental_patch_sha256": "6f1f93493e9092c9c1cd598c6834b8ce29558c21bc7e12e66d206f69a96a8526",
+  "cumulative_patch_bytes": 70266,
+  "incremental_patch_bytes": 22784,
+  "cumulative_numstat": "253\t10\tcpp/grammar_compiler.cc\n170\t17\tcpp/grammar_functor.cc\n12\t0\tcpp/grammar_functor.h\n13\t0\tcpp/support/container.h\n45\t3\tcpp/tvm_ffi/tvm_ffi.cc\n33\t0\tinclude/xgrammar/compiler.h\n100\t0\tpython/xgrammar/compiler.py\n490\t0\tcpp/byte_compilation_plan.cc\n140\t0\tcpp/byte_compilation_plan.h\n",
+  "incremental_numstat": "32\t9\tcpp/byte_compilation_plan.cc\n10\t4\tcpp/byte_compilation_plan.h\n38\t21\tcpp/grammar_compiler.cc\n10\t6\tcpp/tvm_ffi/tvm_ffi.cc\n17\t3\tinclude/xgrammar/compiler.h\n48\t6\tpython/xgrammar/compiler.py\n",
+  "fresh_apply_check": true,
+  "fresh_apply_and_file_comparison": true,
+  "v3_plus_incremental_apply_check": true,
+  "v3_plus_incremental_apply_and_file_comparison": true,
+  "final_source_sha256": {
+    "cpp/grammar_compiler.cc": "279b55d408e00656f4f103da118a1fc9233c138bbe597bed12dff044c4f08ffa",
+    "cpp/grammar_functor.cc": "038e0fac738735a34fbf850543131e40379ba0f6558886eb25ab160712a97297",
+    "cpp/grammar_functor.h": "4eb4f11836104d40452951ed071a25d1b8aff354ad0d9e79cdd872a160be1f4a",
+    "cpp/support/container.h": "3ea92bf9284fcac70384646761e39bc36c19e79fde52fd328e9c143ae79bcbfa",
+    "cpp/tvm_ffi/tvm_ffi.cc": "19883cb81a15524fb34dc70bdefb8e9f2c444a9c6c8058527bdfac38bc6d2c95",
+    "include/xgrammar/compiler.h": "9d03869be5eacc4b7c661893fd83415a406129044b179d5a73c1058f3240881e",
+    "python/xgrammar/compiler.py": "4ed789b408c9610b3a56829552d4304ded35d024bf55263a4161095f4777827a",
+    "cpp/byte_compilation_plan.cc": "80de115fb9d57533ff94f740fafc9175daef63d86a62d85e97a4ae3a03089e93",
+    "cpp/byte_compilation_plan.h": "f922ae5acb44b0e3195e0e152ec68a0298c35e0ac1f0494628ebf03e383a08ec"
+  },
+  "native_library_sha256": "10c533e85e171f25f83fa12f71ea23e4d68e341ca2a74723b979dc36e902dcb2",
+  "vendor_head_unchanged": true
+}

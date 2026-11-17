@@ -1,0 +1,707 @@
+{
+  "case": "CHAR01",
+  "schema": "start: summary \"!\"\nsummary[max_chars=5]: /[a-z]*/",
+  "method": "Deserialize independent native/candidate compiled archives; no compilation or cache copying",
+  "count_method": "Independent recomputation sum((byte & 0xC0) != 0x80) from decoded_vocab; NOT private-array memory inspection",
+  "profiles": {
+    "P4": {
+      "compiled_archives": {
+        "native": {
+          "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/CHAR01/P4/comparison/compiled.native.json",
+          "sha256": "e969d67f9679d74c9e43c63c23d1a9a294ddf7e2a78fba2187a069a4694491e3"
+        },
+        "mixed": {
+          "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/CHAR01/P4/comparison/compiled.mixed.json",
+          "sha256": "73653ed215dcb5410aadea298bad592ee0a92a54dc4f0fecaa0aa95c011eb96f"
+        }
+      },
+      "tokenizer_info_source": {
+        "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04a/e2e-run2/P4/service/tokenizer/grammar_profile.json",
+        "sha256": "045f50ab30b4f39930dedfdc20c99cf2410e7e9593b72e49ab995fea4f275bac"
+      },
+      "tokens": {
+        "0": {
+          "native": {
+            "hex": "21",
+            "utf8_repr": "'!'",
+            "native_start_predicate_per_byte": [
+              1
+            ],
+            "independently_recomputed_native_count": 1
+          },
+          "candidate": {
+            "hex": "24",
+            "utf8_repr": "'$'",
+            "native_start_predicate_per_byte": [
+              1
+            ],
+            "independently_recomputed_native_count": 1
+          }
+        },
+        "64": {
+          "native": {
+            "hex": "61",
+            "utf8_repr": "'a'",
+            "native_start_predicate_per_byte": [
+              1
+            ],
+            "independently_recomputed_native_count": 1
+          },
+          "candidate": {
+            "hex": "01",
+            "utf8_repr": "'\\x01'",
+            "native_start_predicate_per_byte": [
+              1
+            ],
+            "independently_recomputed_native_count": 1
+          }
+        },
+        "87": {
+          "native": {
+            "hex": "78",
+            "utf8_repr": "'x'",
+            "native_start_predicate_per_byte": [
+              1
+            ],
+            "independently_recomputed_native_count": 1
+          },
+          "candidate": {
+            "hex": "77",
+            "utf8_repr": "'w'",
+            "native_start_predicate_per_byte": [
+              1
+            ],
+            "independently_recomputed_native_count": 1
+          }
+        },
+        "671": {
+          "native": {
+            "hex": "72 65 74 75 72 6e",
+            "utf8_repr": "'return'",
+            "native_start_predicate_per_byte": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "independently_recomputed_native_count": 6
+          },
+          "candidate": {
+            "hex": "71 64 73 74 71 6d",
+            "utf8_repr": "'qdstqm'",
+            "native_start_predicate_per_byte": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "independently_recomputed_native_count": 6
+          }
+        },
+        "21343": {
+          "native": {
+            "hex": "66 69 78 65 64",
+            "utf8_repr": "'fixed'",
+            "native_start_predicate_per_byte": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "independently_recomputed_native_count": 5
+          },
+          "candidate": {
+            "hex": "65 68 77 64 63",
+            "utf8_repr": "'ehwdc'",
+            "native_start_predicate_per_byte": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "independently_recomputed_native_count": 5
+          }
+        }
+      },
+      "examples": {
+        "initial_token671": {
+          "token_ids": [
+            671
+          ],
+          "original_text": "return",
+          "native": {
+            "steps": [
+              {
+                "id": 671,
+                "allowed": false,
+                "accepted": false,
+                "need_apply": true,
+                "completed": false
+              }
+            ],
+            "all_accepted": false,
+            "completed": false
+          },
+          "candidate": {
+            "steps": [
+              {
+                "id": 671,
+                "allowed": false,
+                "accepted": false,
+                "need_apply": true,
+                "completed": false
+              }
+            ],
+            "all_accepted": false,
+            "completed": false
+          }
+        },
+        "initial_token671_then_end": {
+          "token_ids": [
+            671,
+            0
+          ],
+          "original_text": "return!",
+          "native": {
+            "steps": [
+              {
+                "id": 671,
+                "allowed": false,
+                "accepted": false,
+                "need_apply": true,
+                "completed": false
+              }
+            ],
+            "all_accepted": false,
+            "completed": false
+          },
+          "candidate": {
+            "steps": [
+              {
+                "id": 671,
+                "allowed": false,
+                "accepted": false,
+                "need_apply": true,
+                "completed": false
+              }
+            ],
+            "all_accepted": false,
+            "completed": false
+          }
+        },
+        "valid_fixed": {
+          "token_ids": [
+            21343,
+            0
+          ],
+          "original_text": "fixed!",
+          "native": {
+            "steps": [
+              {
+                "id": 21343,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": false
+              },
+              {
+                "id": 0,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": true
+              }
+            ],
+            "all_accepted": true,
+            "completed": true
+          },
+          "candidate": {
+            "steps": [
+              {
+                "id": 21343,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": false
+              },
+              {
+                "id": 0,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": true
+              }
+            ],
+            "all_accepted": true,
+            "completed": true
+          }
+        },
+        "invalid_fixeda": {
+          "token_ids": [
+            21343,
+            64,
+            0
+          ],
+          "original_text": "fixeda!",
+          "native": {
+            "steps": [
+              {
+                "id": 21343,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": false
+              },
+              {
+                "id": 64,
+                "allowed": false,
+                "accepted": false,
+                "need_apply": true,
+                "completed": false
+              }
+            ],
+            "all_accepted": false,
+            "completed": false
+          },
+          "candidate": {
+            "steps": [
+              {
+                "id": 21343,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": false
+              },
+              {
+                "id": 64,
+                "allowed": false,
+                "accepted": false,
+                "need_apply": true,
+                "completed": false
+              }
+            ],
+            "all_accepted": false,
+            "completed": false
+          }
+        },
+        "invalid_fixedx": {
+          "token_ids": [
+            21343,
+            87,
+            0
+          ],
+          "original_text": "fixedx!",
+          "native": {
+            "steps": [
+              {
+                "id": 21343,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": false
+              },
+              {
+                "id": 87,
+                "allowed": false,
+                "accepted": false,
+                "need_apply": true,
+                "completed": false
+              }
+            ],
+            "all_accepted": false,
+            "completed": false
+          },
+          "candidate": {
+            "steps": [
+              {
+                "id": 21343,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": false
+              },
+              {
+                "id": 87,
+                "allowed": false,
+                "accepted": false,
+                "need_apply": true,
+                "completed": false
+              }
+            ],
+            "all_accepted": false,
+            "completed": false
+          }
+        }
+      }
+    },
+    "P6": {
+      "compiled_archives": {
+        "native": {
+          "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/CHAR01/P6/comparison/compiled.native.json",
+          "sha256": "e969d67f9679d74c9e43c63c23d1a9a294ddf7e2a78fba2187a069a4694491e3"
+        },
+        "mixed": {
+          "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/CHAR01/P6/comparison/compiled.mixed.json",
+          "sha256": "fe1a86c1767c5c5b17ce5efe52dcd2eaf8ea42ce70a62112ccbc7050c6386a53"
+        }
+      },
+      "tokenizer_info_source": {
+        "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t04a/e2e-run2/P6/service/tokenizer/grammar_profile.json",
+        "sha256": "95edc7a36f0b4c4733e4d75c27f183cc9860ae19a101e104c7a789d7fd19bef8"
+      },
+      "tokens": {
+        "0": {
+          "native": {
+            "hex": "21",
+            "utf8_repr": "'!'",
+            "native_start_predicate_per_byte": [
+              1
+            ],
+            "independently_recomputed_native_count": 1
+          },
+          "candidate": {
+            "hex": "86",
+            "utf8_repr": "'\\\\x86'",
+            "native_start_predicate_per_byte": [
+              0
+            ],
+            "independently_recomputed_native_count": 0
+          }
+        },
+        "64": {
+          "native": {
+            "hex": "61",
+            "utf8_repr": "'a'",
+            "native_start_predicate_per_byte": [
+              1
+            ],
+            "independently_recomputed_native_count": 1
+          },
+          "candidate": {
+            "hex": "46",
+            "utf8_repr": "'F'",
+            "native_start_predicate_per_byte": [
+              1
+            ],
+            "independently_recomputed_native_count": 1
+          }
+        },
+        "87": {
+          "native": {
+            "hex": "78",
+            "utf8_repr": "'x'",
+            "native_start_predicate_per_byte": [
+              1
+            ],
+            "independently_recomputed_native_count": 1
+          },
+          "candidate": {
+            "hex": "05",
+            "utf8_repr": "'\\x05'",
+            "native_start_predicate_per_byte": [
+              1
+            ],
+            "independently_recomputed_native_count": 1
+          }
+        },
+        "671": {
+          "native": {
+            "hex": "72 65 74 75 72 6e",
+            "utf8_repr": "'return'",
+            "native_start_predicate_per_byte": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "independently_recomputed_native_count": 6
+          },
+          "candidate": {
+            "hex": "67 fe 21 88 67 cf",
+            "utf8_repr": "'g\\\\xfe!\\\\x88g\\\\xcf'",
+            "native_start_predicate_per_byte": [
+              1,
+              1,
+              1,
+              0,
+              1,
+              1
+            ],
+            "independently_recomputed_native_count": 5
+          }
+        },
+        "21343": {
+          "native": {
+            "hex": "66 69 78 65 64",
+            "utf8_repr": "'fixed'",
+            "native_start_predicate_per_byte": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "independently_recomputed_native_count": 5
+          },
+          "candidate": {
+            "hex": "42 12 05 fe b4",
+            "utf8_repr": "'B\\x12\\x05\\\\xfe\\\\xb4'",
+            "native_start_predicate_per_byte": [
+              1,
+              1,
+              1,
+              1,
+              0
+            ],
+            "independently_recomputed_native_count": 4
+          }
+        }
+      },
+      "examples": {
+        "initial_token671": {
+          "token_ids": [
+            671
+          ],
+          "original_text": "return",
+          "native": {
+            "steps": [
+              {
+                "id": 671,
+                "allowed": false,
+                "accepted": false,
+                "need_apply": true,
+                "completed": false
+              }
+            ],
+            "all_accepted": false,
+            "completed": false
+          },
+          "candidate": {
+            "steps": [
+              {
+                "id": 671,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": false
+              }
+            ],
+            "all_accepted": true,
+            "completed": false
+          }
+        },
+        "initial_token671_then_end": {
+          "token_ids": [
+            671,
+            0
+          ],
+          "original_text": "return!",
+          "native": {
+            "steps": [
+              {
+                "id": 671,
+                "allowed": false,
+                "accepted": false,
+                "need_apply": true,
+                "completed": false
+              }
+            ],
+            "all_accepted": false,
+            "completed": false
+          },
+          "candidate": {
+            "steps": [
+              {
+                "id": 671,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": false
+              },
+              {
+                "id": 0,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": true
+              }
+            ],
+            "all_accepted": true,
+            "completed": true
+          }
+        },
+        "valid_fixed": {
+          "token_ids": [
+            21343,
+            0
+          ],
+          "original_text": "fixed!",
+          "native": {
+            "steps": [
+              {
+                "id": 21343,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": false
+              },
+              {
+                "id": 0,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": true
+              }
+            ],
+            "all_accepted": true,
+            "completed": true
+          },
+          "candidate": {
+            "steps": [
+              {
+                "id": 21343,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": false
+              },
+              {
+                "id": 0,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": true
+              }
+            ],
+            "all_accepted": true,
+            "completed": true
+          }
+        },
+        "invalid_fixeda": {
+          "token_ids": [
+            21343,
+            64,
+            0
+          ],
+          "original_text": "fixeda!",
+          "native": {
+            "steps": [
+              {
+                "id": 21343,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": false
+              },
+              {
+                "id": 64,
+                "allowed": false,
+                "accepted": false,
+                "need_apply": true,
+                "completed": false
+              }
+            ],
+            "all_accepted": false,
+            "completed": false
+          },
+          "candidate": {
+            "steps": [
+              {
+                "id": 21343,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": false
+              },
+              {
+                "id": 64,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": false
+              },
+              {
+                "id": 0,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": true
+              }
+            ],
+            "all_accepted": true,
+            "completed": true
+          }
+        },
+        "invalid_fixedx": {
+          "token_ids": [
+            21343,
+            87,
+            0
+          ],
+          "original_text": "fixedx!",
+          "native": {
+            "steps": [
+              {
+                "id": 21343,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": false
+              },
+              {
+                "id": 87,
+                "allowed": false,
+                "accepted": false,
+                "need_apply": true,
+                "completed": false
+              }
+            ],
+            "all_accepted": false,
+            "completed": false
+          },
+          "candidate": {
+            "steps": [
+              {
+                "id": 21343,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": false
+              },
+              {
+                "id": 87,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": false
+              },
+              {
+                "id": 0,
+                "allowed": true,
+                "accepted": true,
+                "need_apply": true,
+                "completed": true
+              }
+            ],
+            "all_accepted": true,
+            "completed": true
+          }
+        }
+      }
+    }
+  },
+  "source_result_sha256": "44c528e02552295c2f5752a2cfb47eee811abf96ba996dcfcaa2ffdd4b1b6fa9",
+  "actual_loaded_library": {
+    "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/build/install/platlib/xgrammar/libxgrammar_bindings.dylib",
+    "sha256": "10c533e85e171f25f83fa12f71ea23e4d68e341ca2a74723b979dc36e902dcb2",
+    "method": "macOS process dyld loaded image list"
+  }
+}

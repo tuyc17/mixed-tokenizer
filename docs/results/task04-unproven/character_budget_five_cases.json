@@ -1,0 +1,351 @@
+{
+  "CHAR01": {
+    "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/CHAR01/result.json",
+    "sha256": "44c528e02552295c2f5752a2cfb47eee811abf96ba996dcfcaa2ffdd4b1b6fa9",
+    "status": "PROFILE_RESULTS_DIFFER",
+    "source": "start: summary \"!\"\nsummary[max_chars=5]: /[a-z]*/",
+    "witness": "fixed!",
+    "native_witness_valid": true,
+    "profiles": {
+      "P4": {
+        "status": "COMPILED_ARTIFACT_EQUAL",
+        "serialized_all_equal": true,
+        "first_divergence": null
+      },
+      "P6": {
+        "status": "MASK_MISMATCH",
+        "serialized_all_equal": true,
+        "first_divergence": {
+          "kind": "full_mask",
+          "position": 0,
+          "native_need_apply": true,
+          "candidate_need_apply": true,
+          "equal": false,
+          "native_sha256": "b053e7d68ea3a097961f420beb47266d7b5563b7a458a843708edfa3d89802e9",
+          "candidate_sha256": "b6a68d4b3a5801b32f8dbc1e0c7b42aa17912fd93aa6735095ce651bc86c368a",
+          "native_rule_temperature": null,
+          "candidate_rule_temperature": null,
+          "changed_words": 1909,
+          "example_differing_ids": [
+            671,
+            860,
+            921,
+            965,
+            1193,
+            1244,
+            1334,
+            1383,
+            1437,
+            1640,
+            1773,
+            1884
+          ]
+        }
+      }
+    }
+  },
+  "CHAR02": {
+    "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/CHAR02/result.json",
+    "sha256": "5f7bf31f2624dd7c2eb7758ac66df79840586031efda6300814eeb7ec1379e48",
+    "status": "MASK_MISMATCH",
+    "source": "start: summary \"!\"\nsummary[max_chars=3]: TEXT\nTEXT: /(.|\\n)*/",
+    "witness": "已修复!",
+    "native_witness_valid": true,
+    "profiles": {
+      "P4": {
+        "status": "MASK_MISMATCH",
+        "serialized_all_equal": true,
+        "first_divergence": {
+          "kind": "full_mask",
+          "position": 0,
+          "native_need_apply": true,
+          "candidate_need_apply": true,
+          "equal": false,
+          "native_sha256": "a29e6145642b74a1a350bd5912a58b565319acd4f1e5b12dc5a611cf95ededa0",
+          "candidate_sha256": "74ca2c3d76ca755bd631091f60ee9c42c52f52a4055354e4e209e5f4caac2b15",
+          "native_rule_temperature": null,
+          "candidate_rule_temperature": null,
+          "changed_words": 1550,
+          "example_differing_ids": [
+            3029,
+            3849,
+            4548,
+            14317,
+            16854,
+            27684,
+            30206,
+            33437,
+            35902,
+            36340,
+            38159,
+            39605
+          ]
+        }
+      },
+      "P6": {
+        "status": "MASK_MISMATCH",
+        "serialized_all_equal": true,
+        "first_divergence": {
+          "kind": "full_mask",
+          "position": 0,
+          "native_need_apply": true,
+          "candidate_need_apply": true,
+          "equal": false,
+          "native_sha256": "a29e6145642b74a1a350bd5912a58b565319acd4f1e5b12dc5a611cf95ededa0",
+          "candidate_sha256": "a4f4063de12343d45b89b9dac1ef441b85e18db73036fd4c825bf3eb85e1d12f",
+          "native_rule_temperature": null,
+          "candidate_rule_temperature": null,
+          "changed_words": 7383,
+          "example_differing_ids": [
+            279,
+            321,
+            404,
+            422,
+            481,
+            488,
+            527,
+            559,
+            561,
+            568,
+            584,
+            601,
+            612,
+            639,
+            657,
+            673,
+            677,
+            680,
+            682,
+            687
+          ]
+        }
+      }
+    }
+  },
+  "CHAR03": {
+    "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/CHAR03/result.json",
+    "sha256": "8972379d12b254ccdf6f3dff942edcc3259d026aced868d6b009c2a9a3a629cc",
+    "status": "MASK_MISMATCH",
+    "source": "start: summary \"!\"\nsummary[max_chars=2]: TEXT\nTEXT: /(.|\\n)*/",
+    "witness": "✅🦋!",
+    "native_witness_valid": true,
+    "profiles": {
+      "P4": {
+        "status": "MASK_MISMATCH",
+        "serialized_all_equal": true,
+        "first_divergence": {
+          "kind": "full_mask",
+          "position": 0,
+          "native_need_apply": true,
+          "candidate_need_apply": true,
+          "equal": false,
+          "native_sha256": "7ac397af86cbdcac6add67e0b98c17fdded418a6b271fbbfd52ca606c3c659af",
+          "candidate_sha256": "285e93d897f57f4d9b0040ef5b386b7ab929a4ae470ec91fa4076e565a7cb741",
+          "native_rule_temperature": null,
+          "candidate_rule_temperature": null,
+          "changed_words": 1274,
+          "example_differing_ids": [
+            725,
+            1357,
+            4110,
+            6709,
+            8283,
+            9059,
+            9866,
+            10878,
+            13650,
+            16493,
+            18976,
+            19009
+          ]
+        }
+      },
+      "P6": {
+        "status": "MASK_MISMATCH",
+        "serialized_all_equal": true,
+        "first_divergence": {
+          "kind": "full_mask",
+          "position": 0,
+          "native_need_apply": true,
+          "candidate_need_apply": true,
+          "equal": false,
+          "native_sha256": "7ac397af86cbdcac6add67e0b98c17fdded418a6b271fbbfd52ca606c3c659af",
+          "candidate_sha256": "4472de3947ff0034098d4b5f1764194409b7350fd1d8a05bf6cfcf5334ec42e2",
+          "native_rule_temperature": null,
+          "candidate_rule_temperature": null,
+          "changed_words": 7089,
+          "example_differing_ids": [
+            270,
+            392,
+            400,
+            401,
+            402,
+            403,
+            405,
+            412,
+            422,
+            429,
+            463,
+            474,
+            484,
+            509,
+            521,
+            526,
+            538,
+            542,
+            551,
+            552
+          ]
+        }
+      }
+    }
+  },
+  "CHAR04": {
+    "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-final/CHAR04/result.json",
+    "sha256": "d021205a95302bcb5053a0d50428c601798a7e8377980dc934d4ffdd1e51957a",
+    "status": "MASK_MISMATCH",
+    "source": "start: label \"!\"\nlabel[max_chars=2]: TEXT\nTEXT: /(.|\\n)*/",
+    "witness": "x́!",
+    "native_witness_valid": true,
+    "profiles": {
+      "P4": {
+        "status": "MASK_MISMATCH",
+        "serialized_all_equal": true,
+        "first_divergence": {
+          "kind": "full_mask",
+          "position": 0,
+          "native_need_apply": true,
+          "candidate_need_apply": true,
+          "equal": false,
+          "native_sha256": "7ac397af86cbdcac6add67e0b98c17fdded418a6b271fbbfd52ca606c3c659af",
+          "candidate_sha256": "285e93d897f57f4d9b0040ef5b386b7ab929a4ae470ec91fa4076e565a7cb741",
+          "native_rule_temperature": null,
+          "candidate_rule_temperature": null,
+          "changed_words": 1274,
+          "example_differing_ids": [
+            725,
+            1357,
+            4110,
+            6709,
+            8283,
+            9059,
+            9866,
+            10878,
+            13650,
+            16493,
+            18976,
+            19009
+          ]
+        }
+      },
+      "P6": {
+        "status": "MASK_MISMATCH",
+        "serialized_all_equal": true,
+        "first_divergence": {
+          "kind": "full_mask",
+          "position": 0,
+          "native_need_apply": true,
+          "candidate_need_apply": true,
+          "equal": false,
+          "native_sha256": "7ac397af86cbdcac6add67e0b98c17fdded418a6b271fbbfd52ca606c3c659af",
+          "candidate_sha256": "4472de3947ff0034098d4b5f1764194409b7350fd1d8a05bf6cfcf5334ec42e2",
+          "native_rule_temperature": null,
+          "candidate_rule_temperature": null,
+          "changed_words": 7089,
+          "example_differing_ids": [
+            270,
+            392,
+            400,
+            401,
+            402,
+            403,
+            405,
+            412,
+            422,
+            429,
+            463,
+            474,
+            484,
+            509,
+            521,
+            526,
+            538,
+            542,
+            551,
+            552
+          ]
+        }
+      }
+    }
+  },
+  "CHAR05": {
+    "path": "/Users/chuwenjie/Documents/ChatGPT/StructuredOutput/report/work/scheme3_unproven_compile/results-structural-transport/CHAR05/result.json",
+    "sha256": "c0ad378766eca086e006cf3fcefbc846c236797c68c1d82fb8de5e4800f0150e",
+    "status": "MASK_MISMATCH",
+    "source": "{\"type\": \"structural_tag\", \"format\": {\"type\": \"tag\", \"begin\": \"<summary>\", \"content\": {\"type\": \"any_text\", \"max_chars\": 3}, \"end\": \"</summary>\"}}",
+    "witness": "<summary>OK中</summary>",
+    "native_witness_valid": true,
+    "profiles": {
+      "P4": {
+        "status": "MASK_MISMATCH",
+        "serialized_all_equal": true,
+        "first_divergence": {
+          "kind": "full_mask",
+          "position": 3,
+          "native_need_apply": true,
+          "candidate_need_apply": true,
+          "equal": false,
+          "native_sha256": "be2abe1544b97842bd414dbf20123745be389028d1f19401c7cb78205b3b6b2d",
+          "candidate_sha256": "9116609ca301f24adfa3913ef4a17eb78a88b76f649fc1b5e284ca445c955f4f",
+          "native_rule_temperature": null,
+          "candidate_rule_temperature": null,
+          "changed_words": 2009,
+          "example_differing_ids": [
+            3029,
+            3849,
+            4548,
+            8283,
+            9901,
+            11929,
+            13650,
+            14317,
+            16493,
+            16854,
+            18976,
+            25253
+          ]
+        }
+      },
+      "P6": {
+        "status": "MASK_MISMATCH",
+        "serialized_all_equal": true,
+        "first_divergence": {
+          "kind": "full_mask",
+          "position": 2,
+          "native_need_apply": true,
+          "candidate_need_apply": true,
+          "equal": false,
+          "native_sha256": "39ad0a5bb0825f3f4bb93ac1a92dc28e9743e13ca31edf5c6e65e4c59c979bc4",
+          "candidate_sha256": "2507f0daec87a48bd299acb3768250206bca3becf4bf199f190522c6059b93ad",
+          "native_rule_temperature": null,
+          "candidate_rule_temperature": null,
+          "changed_words": 14,
+          "example_differing_ids": [
+            12916,
+            32181,
+            40606,
+            43186,
+            47751,
+            51094,
+            61206,
+            72616,
+            73665,
+            83409,
+            85337,
+            86719
+          ]
+        }
+      }
+    }
+  }
+}

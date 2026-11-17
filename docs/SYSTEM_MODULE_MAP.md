@@ -1,5 +1,7 @@
 # 集中式Demo系统模块改动清单
 
+最新字符预算修复新增独立模块2文件和XGrammar8文件；连同空白配置及实验编译增量，XGrammar当前累计14文件。vLLM没有新增修改。模块职责与证明见[字符预算修复](task04_char_budget_fix.md)，测试与发布见[本轮交付](CHAR_BUDGET_HANDOFF.md)。下段及T04性能数据保留历史阶段含义。
+
 2026-11-16 用户确认 T04 性能优化并授权三个仓库的提交与发布，T04 实现已提交为 `695014e937988d3ab8d2e9a345a1b5c03fdb506c`，完整交付使用 `demo-t04-handoff`。发布目标和配套版本见 [T04 交付说明](T04_HANDOFF.md)，本轮生产增量仅在独立包 `bpe.py`、`grammar_runtime.py`；vLLM、XGrammar 没有新增修改，发布的是下述既有累计实现。方案3.1不在本次范围内。
 
 T04-A已确认并提交为 `fa6a09498fd4bf6294622d7bd39d95556bd9744d`（`demo-t04a-length`）。该项修改独立包中的 `deployment.py`、`vllm_tokenizer.py`、`tiny_model.py`、`service.py`，使新tokenizer制品不含服务长度，模型位置上限及启动长度单独配置；旧v1只读兼容。实现及证据见[长度解耦增补](task04a_context_length.md)。
@@ -8,7 +10,7 @@ T04-B至T04-F仅增加测试、测量与文档，没有新增独立生产模块�
 
 后续性能优化在该基线上增加短段精确 BPE、有界结果缓存、规范化结果复用和冷热锁隔离。最终 219 项单元、180 条功能请求及 82 次生命周期调用按预期通过，验证仍限本地 CPU 和固定随机权重小模型。设计、等价论证、测试规格及性能代价分别见[输入优化](task04opt_input_design.md)、[冷导入与锁隔离](task04opt_grammar_design.md)和[时序归因](task04opt_trace_analysis.md)。
 
-下文记录方案3集中式Demo的T01、T02、T03及V1校验优化、V2多线程、V3跨规则缓存。主要业务逻辑在独立Python包；vLLM业务源码改4个文件，另有1个本机CPU环境补丁；XGrammar累计改动9个源码文件，其中2个新增文件。边云缓存讨论仅记录，未加入运行时代码。
+下文记录方案3集中式Demo的T01、T02、T03及V1校验优化、V2多线程、V3跨规则缓存。主要业务逻辑在独立Python包；vLLM业务源码改4个文件，另有1个本机CPU环境补丁；XGrammar当前累计改动14个源码文件，其中2个新增文件。边云缓存讨论仅记录，未加入运行时代码。
 
 ## 系统调用关系
 
@@ -78,13 +80,18 @@ T01/T02的混淆业务集成通过独立插件完成。T03的V1至V3增补没有
 
 ## XGrammar源码
 
-固定审阅版本v0.2.8、commit `97787376faee5ed8466cfad57c99855e4ce2f6aa`、serializer v16。实际累计补丁包含以下9个文件；仅看vendor的tracked diff会漏掉两个新增Plan文件。
+固定审阅版本v0.2.8、commit `97787376faee5ed8466cfad57c99855e4ce2f6aa`、serializer v16。实际累计补丁包含以下14个文件；仅看vendor的tracked diff会漏掉两个新增Plan文件。
 
 | XGrammar文件 | 修改内容 |
 |---|---|
 | `cpp/byte_compilation_plan.h`（新增） | 定义候选区间、ASCII谓词、lookahead observer、布局绑定以及规则缓存语义上下文接口 |
 | `cpp/byte_compilation_plan.cc`（新增） | 准备/序列化/导入/校验Plan；查询候选和observer；V3构造完整引用闭包及状态缓存键 |
 | `cpp/grammar_compiler.cc` | 三个专用编译入口及四处字节编译适配；V2线程门禁与诊断同步；V3规则查询、未命中计算及Join成功后发布 |
+| `cpp/compiled_grammar_impl.h` | 新增只读CharacterBudgetInfo与共享指针，保持TI不变。 |
+| `cpp/compiled_grammar.cc` | 创建计数视图、序列化谓词、恢复计数及内存计账。 |
+| `cpp/earley_parser.h` | 接入对象局部字符分类，定义统一计数查询。 |
+| `cpp/earley_parser.cc` | 逐字节和原子Token路径使用同一字符分类。 |
+| `cpp/grammar_matcher.cc` | 位图、uncertain回退及最大token字符数改用编译产物内的视图。 |
 | `cpp/grammar_functor.h` | 为原`RuleLevelCache`增加混淆精确键域与查询、发布、统计接口 |
 | `cpp/grammar_functor.cc` | 完整语义键相等比较、复用原生分片LRU、容量记账、淘汰释放、清理和统计；隔离普通原生键域 |
 | `cpp/support/container.h` | 新增限定无异常move的列表入队接口，支持缓存发布的异常安全；原接口保留 |
@@ -101,10 +108,13 @@ T01/T02的混淆业务集成通过独立插件完成。T03的V1至V3增补没有
 3. ASCII快速判定使用映射后的π({0…127})谓词。
 4. 使用映射后的有限lookahead observer，保持原查询次序、成功/完成结果和首次完成行为。
 
-V2复用原生线程池，只开放专用入口1–8线程并保护新增诊断写入；V3复用原生规则缓存容器，但为混淆路径缓存最终状态分类，未复用basic缓存跨不同lookahead的二次适配。Matcher、EarleyParser、ThreadPool及原生optimizer实现没有修改；普通原生入口继续保留。
+V2复用原生线程池，只开放专用入口1–8线程并保护新增诊断写入；V3复用原生规则缓存容器，但为混淆路径缓存最终状态分类，未复用basic缓存跨不同lookahead的二次适配。V3当时未修改Matcher/EarleyParser；当前字符预算修复已增加其计数适配。ThreadPool与原生optimizer保持原实现，普通原生入口保留缺省计数语义。
+
+本轮新增独立 `grammar_options.py` 对齐原生空白等前端参数；builder/gate/IR/runtime增加显式实验能力路径与隔离。字符预算进一步在IR中转译谓词，在runtime做最低必要字段校验。未证明范围仅在实验开关下进入实际编译，实验模式禁止规则缓存。
 
 ## 补丁与代码交付关系
 
+- 旧V3升级需追加unproven及char-budget两个增量；已安装unproven只追加char-budget。详见[当前补丁说明](task03_xgrammar_patch.md)。以下V1/V2步骤只升级到历史V3。
 - 新环境使用累计[XGrammar字节编译补丁](../patches/xgrammar-0.2.8-scheme3-byte-grammar.patch)。
 - 已安装V2的环境只应用[规则缓存增量补丁](../patches/xgrammar-0.2.8-scheme3-rule-cache.patch)并重建；不能再重复应用累计补丁。
 - 已安装V1的环境依次应用[多线程增量](../patches/xgrammar-0.2.8-scheme3-threads.patch)和规则缓存增量。

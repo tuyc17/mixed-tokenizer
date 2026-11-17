@@ -238,3 +238,28 @@ def semantic_gate(original_optimized: dict) -> None:
         raise ValueError("semantic gate requires the fixed v16 serializer")
     _reject_unicode_lookahead(original_optimized)
     _reject_crcrlf_language(original_optimized)
+
+
+def semantic_risks(original_optimized: dict) -> list[str]:
+    """Record conservative families during an actual-compilation experiment.
+
+    F13/F14 do not prove every grammar in the family inconsistent. For example,
+    a JSON whitespace loop containing CRCRLF can compile and match correctly.
+    The experiment must retain concrete native/mixed failures as evidence,
+    rather than turn a family warning into a failed comparison before compile.
+    Malformed inputs and exhausted analysis budgets are not silently ignored.
+    """
+    risks = []
+    for check in (_reject_unicode_lookahead, _reject_crcrlf_language):
+        try:
+            check(original_optimized)
+        except ValueError as exc:
+            message = str(exc)
+            if (
+                message.startswith(("semantic gate F13:", "semantic gate F14:"))
+                or message == "semantic gate requires byte-only FSM edges"
+            ):
+                risks.append(message)
+            else:
+                raise
+    return risks

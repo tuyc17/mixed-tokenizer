@@ -1,0 +1,385 @@
+diff --git a/cpp/byte_compilation_plan.cc b/cpp/byte_compilation_plan.cc
+--- a/cpp/byte_compilation_plan.cc
++++ b/cpp/byte_compilation_plan.cc
+@@ -191,6 +191,13 @@
+   const auto& trie = tokenizer.GetTrieSubtreeNodesRange();
+   plan.trie_subtree_nodes_range.assign(trie.begin(), trie.end());
+   for (int64_t i = 0; i < 128; ++i) plan.ascii_bytes.push_back(i);
++  for (int32_t rule_id = 0; rule_id < grammar->NumRules(); ++rule_id) {
++    if (grammar->GetRule(rule_id).max_chars < 0) continue;
++    for (int64_t byte = 0; byte < 256; ++byte) {
++      if ((byte & 0xC0) != 0x80) plan.utf8_start_bytes.push_back(byte);
++    }
++    break;
++  }
+   for (const auto& [rule, state] : ScanableStates(grammar)) {
+     std::bitset<256> first_chars;
+     const auto& fsm = grammar->per_rule_fsms[rule]->GetFsm().GetFsm();
+@@ -244,6 +251,32 @@
+   for (int64_t byte : ascii_bytes) {
+     Require(byte >= 0 && byte <= 255 && !ascii_mask[byte], "invalid or duplicate ASCII byte");
+     ascii_mask.set(byte);
++  }
++  bool has_character_budget = false;
++  for (int32_t rule_id = 0; rule_id < grammar->NumRules(); ++rule_id) {
++    has_character_budget |= grammar->GetRule(rule_id).max_chars >= 0;
++  }
++  // A legacy mixed budget artifact is known to count the wrong alphabet. Do
++  // not silently treat a missing predicate as the native UTF-8 predicate.
++  Require(
++      !has_character_budget || !utf8_start_bytes.empty(),
++      "character budget requires utf8_start_bytes; rebuild the mixed artifact"
++  );
++  utf8_start_mask.reset();
++  if (!utf8_start_bytes.empty()) {
++    Require(utf8_start_bytes.size() == 192, "mapped UTF-8 start predicate must have 192 bytes");
++    utf8_start_mask.emplace();
++    for (int64_t byte : utf8_start_bytes) {
++      Require(
++          byte >= 0 && byte <= 255 && !(*utf8_start_mask)[byte],
++          "invalid or duplicate UTF-8 start byte"
++      );
++      utf8_start_mask->set(byte);
++    }
++    Require(
++        std::equal(ascii_bytes.begin(), ascii_bytes.end(), utf8_start_bytes.begin()),
++        "UTF-8 start predicate prefix must match the mapped ASCII bytes"
++    );
+   }
+   auto expected_states = ScanableStates(grammar);
+   Require(intervals.size() == expected_states.size(), "interval state coverage mismatch");
+@@ -477,12 +510,26 @@
+   return {context.bytes, context.hash, std::move(state)};
+ }
+ 
+-std::string ByteCompilationPlan::SerializeJSON() const { return AutoSerializeJSON(*this); }
++std::string ByteCompilationPlan::SerializeJSON() const {
++  auto value = AutoSerializeJSONValue(*this);
++  // Keep unbudgeted plans byte-compatible with their previous representation.
++  if (utf8_start_bytes.empty()) value.get<picojson::object>().erase("utf8_start_bytes");
++  return value.serialize();
++}
+ 
+ std::shared_ptr<ByteCompilationPlan> ByteCompilationPlan::DeserializeJSON(const std::string& json) {
+   Require(json.size() <= kMaxPlanBytes, "serialized plan exceeds 64 MiB");
++  picojson::value value;
++  if (auto error = ParseJSON(value, json); !error.empty()) {
++    throw InvalidJSONError("Failed to parse mixed byte plan: " + error);
++  }
++  Require(value.is<picojson::object>(), "serialized plan must be an object");
++  auto& object = value.get<picojson::object>();
++  if (!object.count("utf8_start_bytes")) {
++    object["utf8_start_bytes"] = picojson::value(picojson::array{});
++  }
+   auto result = std::make_shared<ByteCompilationPlan>();
+-  if (auto error = AutoDeserializeJSON(result.get(), json, false, "ByteCompilationPlan")) {
++  if (auto error = AutoDeserializeJSONValue(result.get(), value, "ByteCompilationPlan")) {
+     std::visit([](const auto& value) { throw value; }, *error);
+   }
+   return result;
+diff --git a/cpp/byte_compilation_plan.h b/cpp/byte_compilation_plan.h
+--- a/cpp/byte_compilation_plan.h
++++ b/cpp/byte_compilation_plan.h
+@@ -9,6 +9,7 @@
+ #include <bitset>
+ #include <cstdint>
+ #include <memory>
++#include <optional>
+ #include <string>
+ #include <unordered_map>
+ #include <utility>
+@@ -46,11 +47,15 @@
+   std::vector<int64_t> sorted_token_ids;
+   std::vector<int64_t> trie_subtree_nodes_range;
+   std::vector<int64_t> ascii_bytes;
++  // Optional for legacy plans without character budgets. These are the images
++  // of the 192 native non-continuation bytes, not an inverse byte permutation.
++  std::vector<int64_t> utf8_start_bytes;
+   std::vector<ByteIntervalPlan> intervals;
+   std::vector<ByteLookaheadObserver> observers;
+ 
+   // Derived lookup data are deliberately not part of the transport representation.
+   std::bitset<256> ascii_mask;
++  std::optional<std::bitset<256>> utf8_start_mask;
+   std::unordered_map<uint64_t, size_t> interval_index;
+   std::unordered_map<int64_t, size_t> observer_index;
+ 
+@@ -130,6 +135,8 @@
+     &ByteCompilationPlan::trie_subtree_nodes_range,
+     "ascii_bytes",
+     &ByteCompilationPlan::ascii_bytes,
++    "utf8_start_bytes",
++    &ByteCompilationPlan::utf8_start_bytes,
+     "intervals",
+     &ByteCompilationPlan::intervals,
+     "observers",
+diff --git a/cpp/compiled_grammar.cc b/cpp/compiled_grammar.cc
+--- a/cpp/compiled_grammar.cc
++++ b/cpp/compiled_grammar.cc
+@@ -169,11 +169,37 @@
+ 
+ /************** CompiledGrammar::Impl **************/
+ 
++CharacterBudgetInfo::CharacterBudgetInfo(
++    const TokenizerInfo& tokenizer_info, const std::vector<int64_t>& start_bytes
++) : utf8_start_bytes(start_bytes) {
++  if (start_bytes.size() != 192) {
++    throw std::invalid_argument("mapped UTF-8 start predicate must have 192 bytes");
++  }
++  for (int64_t byte : start_bytes) {
++    if (byte < 0 || byte > 255 || utf8_start_mask[byte]) {
++      throw std::invalid_argument("invalid or duplicate UTF-8 start byte");
++    }
++    utf8_start_mask.set(byte);
++  }
++  const auto& vocab = tokenizer_info.GetSortedDecodedVocab();
++  token_char_counts.reserve(vocab.size());
++  for (const auto& entry : vocab) {
++    int32_t count = 0;
++    for (uint8_t byte : entry.second) count += utf8_start_mask[byte];
++    token_char_counts.push_back(count);
++    max_token_chars = std::max(max_token_chars, count);
++  }
++}
++
+ picojson::value SerializeJSONValue(const CompiledGrammar::Impl& impl) {
+   auto result = picojson::object{};
+   result["grammar"] = AutoSerializeJSONValue(impl.grammar);
+   result["tokenizer_metadata"] = impl.tokenizer_info->DumpMetadataValue();
+   result["adaptive_token_mask_cache"] = AutoSerializeJSONValue(impl.adaptive_token_mask_cache);
++  if (impl.character_budget_info) {
++    result["utf8_start_bytes"] =
++        AutoSerializeJSONValue(impl.character_budget_info->utf8_start_bytes);
++  }
+   return picojson::value(result);
+ }
+ 
+@@ -206,6 +232,21 @@
+     );
+   }
+   impl->tokenizer_info = tokenizer_info;
++  // Native/legacy compiled grammars omit this optional field and retain their
++  // original UTF-8 semantics. Mixed-budget imports carry it explicitly; their
++  // counts are rebuilt in the supplied vocabulary's sorted-index order.
++  if (auto found = object.find("utf8_start_bytes"); found != object.end()) {
++    std::vector<int64_t> start_bytes;
++    if (auto error = AutoDeserializeJSONValue(&start_bytes, found->second, type_name)) {
++      return error;
++    }
++    try {
++      impl->character_budget_info =
++          std::make_shared<const CharacterBudgetInfo>(tokenizer_info, start_bytes);
++    } catch (const std::invalid_argument& error) {
++      return ConstructDeserializeError(error.what(), type_name);
++    }
++  }
+   if (object.find("adaptive_token_mask_cache") == object.end()) {
+     return ConstructDeserializeError("Expect a 'adaptive_token_mask_cache' field", type_name);
+   }
+@@ -242,7 +283,13 @@
+ /************** CompiledGrammar **************/
+ 
+ std::size_t MemorySize(const CompiledGrammar::Impl& impl) {
+-  return MemorySize(impl.grammar) + MemorySize(impl.adaptive_token_mask_cache);
++  auto bytes = MemorySize(impl.grammar) + MemorySize(impl.adaptive_token_mask_cache);
++  if (impl.character_budget_info) {
++    bytes += sizeof(CharacterBudgetInfo) +
++             impl.character_budget_info->utf8_start_bytes.capacity() * sizeof(int64_t) +
++             impl.character_budget_info->token_char_counts.capacity() * sizeof(int32_t);
++  }
++  return bytes;
+ }
+ 
+ std::size_t CompiledGrammar::MemorySizeBytes() const { return MemorySize(*pimpl_); }
+diff --git a/cpp/compiled_grammar_impl.h b/cpp/compiled_grammar_impl.h
+--- a/cpp/compiled_grammar_impl.h
++++ b/cpp/compiled_grammar_impl.h
+@@ -24,6 +24,23 @@
+ namespace xgrammar {
+ 
+ /******************* CompiledGrammar Datastructures *******************/
++
++/*!
++ * \brief Character-count view over one fixed TokenizerInfo and byte alphabet.
++ *
++ * Only mixed grammars with max_chars need this view. The vocabulary itself is
++ * shared unchanged; the derived counts replace the native UTF-8 counts only
++ * for this compiled grammar. Published through shared_ptr<const ...> so worker
++ * threads, matchers and profiles cannot mutate each other's character semantics.
++ */
++struct CharacterBudgetInfo {
++  std::vector<int64_t> utf8_start_bytes;
++  std::bitset<256> utf8_start_mask;
++  std::vector<int32_t> token_char_counts;
++  int32_t max_token_chars = 0;
++
++  CharacterBudgetInfo(const TokenizerInfo& tokenizer_info, const std::vector<int64_t>& start_bytes);
++};
+ 
+ /*!
+  * \brief Preprocessed information, for a given specific ParserState, divides the token set
+@@ -112,6 +129,10 @@
+   /*! \brief The tokenizer information. */
+   TokenizerInfo tokenizer_info{NullObj{}};
+ 
++  // Not serialized as derived arrays: transport the predicate and rebuild
++  // against the TokenizerInfo supplied to DeserializeJSON instead.
++  std::shared_ptr<const CharacterBudgetInfo> character_budget_info;
++
+   /*! \brief Default constructor. */
+   Impl() = default;
+ 
+diff --git a/cpp/earley_parser.cc b/cpp/earley_parser.cc
+--- a/cpp/earley_parser.cc
++++ b/cpp/earley_parser.cc
+@@ -454,8 +454,13 @@
+   );
+ }
+ 
+-EarleyParser::EarleyParser(const Grammar& grammar, std::optional<ParserState> initial_state)
++EarleyParser::EarleyParser(
++    const Grammar& grammar,
++    std::optional<ParserState> initial_state,
++    std::optional<std::bitset<256>> utf8_start_mask
++)
+     : grammar_(grammar),
++      utf8_start_mask_(std::move(utf8_start_mask)),
+       fsm_state_flags_cache_(grammar->NumRules()),
+       rule_is_nullable_(grammar->NumRules(), 0) {
+   if (!grammar->optimized) {
+diff --git a/cpp/earley_parser.h b/cpp/earley_parser.h
+--- a/cpp/earley_parser.h
++++ b/cpp/earley_parser.h
+@@ -7,6 +7,7 @@
+ #ifndef XGRAMMAR_EARLEY_PARSER_H_
+ #define XGRAMMAR_EARLEY_PARSER_H_
+ #include <algorithm>
++#include <bitset>
+ #include <cstdint>
+ #include <limits>
+ #include <optional>
+@@ -326,6 +327,10 @@
+   /*! \brief The grammar to be parsed. */
+   Grammar grammar_;
+ 
++  // Immutable after construction. A mixed compiled grammar supplies the
++  // transported Unicode-start predicate; ordinary native parsers use nullopt.
++  const std::optional<std::bitset<256>> utf8_start_mask_;
++
+   /*! \brief In this round of advancing, check if the stop token can be accepted. */
+   bool tmp_accept_stop_token_ = false;
+ 
+@@ -451,7 +456,9 @@
+     return state.char_budget_deadline >= 0 && GetCurrentCharIndex() >= state.char_budget_deadline;
+   }
+ 
+-  static bool StartsUTF8Codepoint(uint8_t byte) { return (byte & 0xC0) != 0x80; }
++  bool StartsUTF8Codepoint(uint8_t byte) const {
++    return utf8_start_mask_ ? (*utf8_start_mask_)[byte] : (byte & 0xC0) != 0x80;
++  }
+ 
+   /*! \brief Whether any rule of the grammar has a capture or stop_capture name. Fixed at
+    * construction. When false, the capture machinery is fully disabled and has no overhead. */
+@@ -672,7 +679,9 @@
+    * from the root rule of the grammar.
+    */
+   explicit EarleyParser(
+-      const Grammar& grammar, std::optional<ParserState> initial_state = std::nullopt
++      const Grammar& grammar,
++      std::optional<ParserState> initial_state = std::nullopt,
++      std::optional<std::bitset<256>> utf8_start_mask = std::nullopt
+   );
+ 
+   /*!
+diff --git a/cpp/grammar_compiler.cc b/cpp/grammar_compiler.cc
+--- a/cpp/grammar_compiler.cc
++++ b/cpp/grammar_compiler.cc
+@@ -88,7 +88,7 @@
+       std::shared_ptr<const ByteCompilationPlan> byte_plan = nullptr,
+       ByteStateTrace* trace = nullptr
+   )
+-      : EarleyParser(grammar, init_state),
++      : EarleyParser(grammar, init_state, byte_plan ? byte_plan->utf8_start_mask : std::nullopt),
+         init_rule_id_(init_state.rule_id),
+         initial_state_(init_state),
+         tag_dispatch_rule_id_to_second_slicing_bitset_(tag_dispatch_rule_id_to_second_slicing_bitset
+@@ -1186,6 +1186,14 @@
+   compiled_grammar_impl->grammar =
+       byte_plan ? grammar_unoptimized : GrammarOptimizer::Apply(grammar_unoptimized);
+   compiled_grammar_impl->tokenizer_info = tokenizer_info_;
++  if (byte_plan && !byte_plan->utf8_start_bytes.empty()) {
++    for (int32_t rule_id = 0; rule_id < compiled_grammar_impl->grammar->NumRules(); ++rule_id) {
++      if (compiled_grammar_impl->grammar->GetRule(rule_id).max_chars < 0) continue;
++      compiled_grammar_impl->character_budget_info =
++          std::make_shared<const CharacterBudgetInfo>(tokenizer_info_, byte_plan->utf8_start_bytes);
++      break;
++    }
++  }
+   CheckTokenIdsInVocab(compiled_grammar_impl->grammar, tokenizer_info_.GetVocabSize());
+   if (tokenizer_info_.GetVocabSize() == 0) {
+     return CompiledGrammar(compiled_grammar_impl);
+diff --git a/cpp/grammar_matcher.cc b/cpp/grammar_matcher.cc
+--- a/cpp/grammar_matcher.cc
++++ b/cpp/grammar_matcher.cc
+@@ -474,7 +474,15 @@
+       int max_rollback_tokens = -1,
+       std::optional<float> default_temperature = std::nullopt
+   )
+-      : EarleyParser(compiled_grammar->grammar),
++      : EarleyParser(
++            compiled_grammar->grammar,
++            std::nullopt,
++            compiled_grammar->character_budget_info
++                ? std::optional<std::bitset<256>>(
++                      compiled_grammar->character_budget_info->utf8_start_mask
++                  )
++                : std::nullopt
++        ),
+         compiled_grammar_(compiled_grammar),
+         tokenizer_info_(compiled_grammar->tokenizer_info),
+         stop_token_ids_(override_stop_tokens.value_or(tokenizer_info_.GetStopTokenIds())),
+@@ -712,6 +720,17 @@
+ 
+   CompiledGrammar compiled_grammar_;
+   TokenizerInfo tokenizer_info_;
++
++  const std::vector<int32_t>& GetTokenCharCounts() const {
++    return compiled_grammar_->character_budget_info
++               ? compiled_grammar_->character_budget_info->token_char_counts
++               : tokenizer_info_.ImplPtr()->GetTokenCharCounts();
++  }
++  int32_t GetMaxTokenChars() const {
++    return compiled_grammar_->character_budget_info
++               ? compiled_grammar_->character_budget_info->max_token_chars
++               : tokenizer_info_.ImplPtr()->GetMaxTokenChars();
++  }
+   std::vector<int> stop_token_ids_;
+   bool terminate_without_stop_token_;
+   std::optional<float> default_temperature_;
+@@ -1743,7 +1762,7 @@
+ void GrammarMatcher::Impl::FillBitmaskForCharBudgetBoundary(
+     const AdaptiveTokenMask& adaptive_token_mask, int32_t remaining_chars
+ ) {
+-  const auto& token_char_counts = tokenizer_info_.ImplPtr()->GetTokenCharCounts();
++  const auto& token_char_counts = GetTokenCharCounts();
+   const auto& vocab = tokenizer_info_.GetSortedDecodedVocab();
+ 
+   std::vector<int32_t> tokens_to_check = adaptive_token_mask.uncertain_indices;
+@@ -1906,7 +1925,7 @@
+     const auto& adaptive_token_mask = adaptive_token_mask_it->second;
+     if (state.char_budget_deadline >= 0) {
+       int32_t remaining_chars = state.char_budget_deadline - GetCurrentCharIndex();
+-      if (remaining_chars <= tokenizer_info_.ImplPtr()->GetMaxTokenChars()) {
++      if (remaining_chars <= GetMaxTokenChars()) {
+         FillBitmaskForCharBudgetBoundary(adaptive_token_mask, std::max(remaining_chars, 0));
+         continue;
+       }
+@@ -1921,7 +1940,7 @@
+     }
+   }
+ 
+-  const auto& token_char_counts = tokenizer_info_.ImplPtr()->GetTokenCharCounts();
++  const auto& token_char_counts = GetTokenCharCounts();
+   for (const auto& [state, adaptive_token_mask_it] : latest_states_with_masks) {
+     const auto& adaptive_token_mask = adaptive_token_mask_it->second;
+ 

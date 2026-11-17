@@ -1,0 +1,29 @@
+test_accept_string_failure_is_transactional (test_task04_char_budget.CharacterBudgetTests.test_accept_string_failure_is_transactional) ... ok
+test_ascii_exact_boundary_and_reported_negative_witnesses (test_task04_char_budget.CharacterBudgetTests.test_ascii_exact_boundary_and_reported_negative_witnesses) ... ok
+test_atomic_token_keeps_native_character_accounting (test_task04_char_budget.CharacterBudgetTests.test_atomic_token_keeps_native_character_accounting) ... [17:03:15] /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_matcher.cc:677: Warning: The character budget (max_chars) of a rule was exceeded: the rule could not end at the position where its budget ran out, so the budget is relaxed until the rule can end. This warning is reported once per matcher.
+[17:03:15] /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_matcher.cc:677: Warning: The character budget (max_chars) of a rule was exceeded: the rule could not end at the position where its budget ran out, so the budget is relaxed until the rule can end. This warning is reported once per matcher.
+[17:03:15] /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_matcher.cc:677: Warning: The character budget (max_chars) of a rule was exceeded: the rule could not end at the position where its budget ran out, so the budget is relaxed until the rule can end. This warning is reported once per matcher.
+[17:03:15] /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_matcher.cc:677: Warning: The character budget (max_chars) of a rule was exceeded: the rule could not end at the position where its budget ran out, so the budget is relaxed until the rule can end. This warning is reported once per matcher.
+[17:03:15] /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_matcher.cc:677: Warning: The character budget (max_chars) of a rule was exceeded: the rule could not end at the position where its budget ran out, so the budget is relaxed until the rule can end. This warning is reported once per matcher.
+[17:03:15] /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_matcher.cc:677: Warning: The character budget (max_chars) of a rule was exceeded: the rule could not end at the position where its budget ran out, so the budget is relaxed until the rule can end. This warning is reported once per matcher.
+[17:03:15] /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_matcher.cc:677: Warning: The character budget (max_chars) of a rule was exceeded: the rule could not end at the position where its budget ran out, so the budget is relaxed until the rule can end. This warning is reported once per matcher.
+[17:03:15] /Users/chuwenjie/Documents/ChatGPT/StructuredOutput/prototype/artifacts/t03/vendor/xgrammar/cpp/grammar_matcher.cc:677: Warning: The character budget (max_chars) of a rule was exceeded: the rule could not end at the position where its budget ran out, so the budget is relaxed until the rule can end. This warning is reported once per matcher.
+ok
+test_character_predicate_all_bytes_and_native_default (test_task04_char_budget.CharacterBudgetTests.test_character_predicate_all_bytes_and_native_default) ... ok
+test_dense_accepted_bitset_at_character_boundary (test_task04_char_budget.CharacterBudgetTests.test_dense_accepted_bitset_at_character_boundary) ... ok
+test_legacy_non_character_compilation_remains_compatible (test_task04_char_budget.CharacterBudgetTests.test_legacy_non_character_compilation_remains_compatible) ... ok
+test_malformed_character_predicate_is_rejected (test_task04_char_budget.CharacterBudgetTests.test_malformed_character_predicate_is_rejected) ... ok
+test_minimal_runtime_validation_binds_predicate_to_ascii (test_task04_char_budget.CharacterBudgetTests.test_minimal_runtime_validation_binds_predicate_to_ascii) ... ok
+test_mixed_character_plan_requires_explicit_predicate (test_task04_char_budget.CharacterBudgetTests.test_mixed_character_plan_requires_explicit_predicate) ... ok
+test_native_structural_tag_split_scalar_defect_is_preserved (test_task04_char_budget.CharacterBudgetTests.test_native_structural_tag_split_scalar_defect_is_preserved) ... ok
+test_nested_and_repeated_budget_entry_points (test_task04_char_budget.CharacterBudgetTests.test_nested_and_repeated_budget_entry_points) ... ok
+test_split_codepoint_rollback_fork_reset_and_roundtrip (test_task04_char_budget.CharacterBudgetTests.test_split_codepoint_rollback_fork_reset_and_roundtrip) ... ok
+test_structural_tag_character_content_excludes_wrapper (test_task04_char_budget.CharacterBudgetTests.test_structural_tag_character_content_excludes_wrapper) ... ok
+test_token_budget_only_and_joint_budget (test_task04_char_budget.CharacterBudgetTests.test_token_budget_only_and_joint_budget) ... ok
+test_unicode_scalar_boundaries_and_combining_marks (test_task04_char_budget.CharacterBudgetTests.test_unicode_scalar_boundaries_and_combining_marks) ... ok
+test_zero_budget_and_empty_body (test_task04_char_budget.CharacterBudgetTests.test_zero_budget_and_empty_body) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.332s
+
+OK
