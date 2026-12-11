@@ -7,3 +7,6 @@ setuptools-scm==10.3.4
 apache-tvm-ffi==0.1.15.post2
 jsonschema==4.26.0
 regex==2026.11.9
+# Signed-manifest verification and verified-HTTPS deployment transport.
+cryptography==50.0.2
+urllib3==2.8.0

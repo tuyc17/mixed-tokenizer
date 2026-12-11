@@ -106,7 +106,8 @@ class VllmNativeOutputTests(unittest.TestCase):
         prototype = Path(__file__).resolve().parents[1]
         bundle = Path(
             os.environ.get(
-                "MIXED_TOKENIZER_TEST_BUNDLE", prototype / "artifacts/task01-review"
+                "MIXED_TOKENIZER_TEST_BUNDLE",
+                prototype / "artifacts/t03/e2e/P6/trusted-bundle",
             )
         )
         # One deployment for the entire class, not one per matrix case.

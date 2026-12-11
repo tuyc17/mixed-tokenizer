@@ -233,6 +233,26 @@ class BPETests(unittest.TestCase):
             bpe.encode_segment(b"ab")
         self.assertEqual(bpe.encode_segment(b"a"), [0])
 
+    def test_ignore_merges_whole_vocabulary_precedes_short_paths(self) -> None:
+        direct = ByteBPE({b"ab": 7}, [], ignore_merges=True)
+        self.assertEqual(direct.encode_segment(b"ab"), [7])
+        self.assertEqual(direct.encode_segment(b""), [])
+        with self.assertRaises(ValueError):
+            direct.encode_segment(b"ba")
+        with self.assertRaises(ValueError):
+            ByteBPE({b"ab": 7}, []).encode_segment(b"ab")
+
+        class BytesSubclass(bytes):
+            pass
+
+        normalized = ByteBPE(
+            {BytesSubclass(b"a"): 0, BytesSubclass(b"ab"): 1},
+            [],
+            ignore_merges=True,
+        )
+        self.assertEqual(normalized.encode_segment(b"ab"), [1])
+        self.assertEqual(normalized.encode_segment(b"aa"), [0, 0])
+
     def test_duplicate_and_inconsistent_merges_rejected(self) -> None:
         vocab = {b"a": 0, b"b": 1, b"ab": 2, b"ba": 3}
         bad_rules = [
@@ -268,11 +288,14 @@ class BPETests(unittest.TestCase):
                 ByteBPE(vocab, [])
         with self.assertRaises(TypeError):
             ByteBPE({"a": 0}, [])
-        for option, value in {"dropout": 0.5, "ignore_merges": True, "byte_fallback": True,
+        for option, value in {"dropout": 0.5, "byte_fallback": True,
                               "unk_token": "?", "fuse_unk": True,
                               "continuing_subword_prefix": "##", "end_of_word_suffix": "</w>"}.items():
             with self.subTest(option=option), self.assertRaises(TypeError):
                 ByteBPE({b"a": 0}, [], **{option: value})
+        for value in (0, 1, "true", None):
+            with self.subTest(option="ignore_merges", value=value), self.assertRaises(TypeError):
+                ByteBPE({b"a": 0}, [], ignore_merges=value)
         bpe = ByteBPE({b"a": 0}, [])
         for data in ("a", "中", bytearray(b"a"), memoryview(b"a"), None):
             with self.subTest(input_type=type(data).__name__), self.assertRaises(TypeError):

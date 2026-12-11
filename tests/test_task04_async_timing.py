@@ -12,6 +12,8 @@ import json
 import os
 import pickle
 import queue
+import tempfile
+import time
 import unittest
 from collections import deque
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -36,6 +38,7 @@ from vllm.utils.hashing import sha256
 from vllm.v1.core.kv_cache_utils import init_none_hash
 from vllm.v1.core.sched.async_scheduler import AsyncScheduler
 from vllm.v1.core.single_type_kv_cache_manager import register_all_kvcache_specs
+from vllm.v1.engine import FinishReason
 from vllm.v1.engine.core import EngineCore
 from vllm.v1.kv_cache_interface import (
     FullAttentionSpec,
@@ -46,6 +49,10 @@ from vllm.v1.outputs import ModelRunnerOutput
 from vllm.v1.request import Request, RequestStatus
 from vllm.v1.structured_output import StructuredOutputManager
 from vllm.v1.structured_output.backend_xgrammar import XgrammarBackend, XgrammarGrammar
+from vllm.v1.structured_output.request import (
+    StructuredOutputGrammarWaitTimeout,
+    StructuredOutputRequestCancelled,
+)
 
 from mixed_tokenizer.vllm_tokenizer import MixedVllmTokenizer
 
@@ -67,6 +74,8 @@ class ControlledCompileExecutor:
 
     def complete(self, index, error=None):
         future, function, args = self.jobs[index]
+        if not future.set_running_or_notify_cancel():
+            return future
         try:
             if error:
                 raise error
@@ -268,6 +277,85 @@ class AsyncTimingTests(unittest.TestCase):
         self.assertEqual(len(ids), 1)
         return ids[0]
 
+    def test_AS00_real_process_proxy_scheduler_readiness_and_apply_path(self):
+        from mixed_tokenizer.process_runtime import (
+            NativeProcessGrammar,
+            close_all_process_grammars,
+        )
+
+        self.addCleanup(close_all_process_grammars)
+        with patch.dict(os.environ, {"MIXED_GRAMMAR_PROCESS_ISOLATION": "1"}):
+            self.manager = StructuredOutputManager(self.config)
+            self.manager.tokenizer = self.tokenizer
+            self.manager.executor = ControlledCompileExecutor()
+            self.manager.backend = XgrammarBackend(self.config, self.tokenizer, 248320)
+            self.scheduler.structured_output_manager = self.manager
+            isolated = self.request("isolated")
+            self.manager.executor.complete(0)
+            deadline = time.monotonic() + 30
+            while True:
+                scheduled = self.scheduler.schedule()
+                if scheduled.num_scheduled_tokens:
+                    break
+                self.assertLess(time.monotonic(), deadline)
+                time.sleep(0.005)
+
+            grammar = isolated.structured_output_request.grammar
+            self.assertIsInstance(grammar, NativeProcessGrammar)
+            self.assertNotEqual(grammar.process_id, os.getpid())
+            grammar_output = self.masks(scheduled, "real-process-ready")
+            self.assertFalse(grammar_output.use_xgrammar_apply)
+            self.accept(scheduled, {"isolated": [self.token("a")]})
+            self.assertIn("isolated", self.scheduler.requests)
+            self.assertFalse(grammar._failed)
+            grammar.close()
+            self.assertTrue(grammar.cleanup_complete)
+
+    def test_AS00_abandoned_grammar_wait_has_a_scheduler_deadline(self):
+        cold = self.request("abandoned")
+        structured_req = cold.structured_output_request
+        structured_req.arm_grammar_wait_deadline(0.001, now=time.monotonic() - 1)
+        future = self.manager.executor.jobs[0][0]
+
+        error_batch = self.scheduler.schedule()
+
+        self.assertFalse(error_batch.num_scheduled_tokens)
+        self.assertTrue(future.cancelled())
+        self.assertIn("abandoned", self.scheduler.grammar_compile_error_reqs)
+        self.assertIsInstance(
+            structured_req.grammar, StructuredOutputGrammarWaitTimeout
+        )
+        self.scheduler.update_from_output(error_batch, model_output(error_batch, {}))
+        self.assertEqual(cold.status, RequestStatus.FINISHED_ERROR)
+        self.assertNotIn("abandoned", self.scheduler.requests)
+        self.manager.executor.complete(0)
+
+    def test_AS00_saturated_running_batch_still_expires_grammar_wait(self):
+        self.scheduler.max_num_active_reqs = 1
+        filler = self.ready("filler")
+        first = self.scheduler.schedule()
+        self.accept(first, {"filler": [self.token("a")]})
+
+        abandoned = self.request("abandoned")
+        abandoned.structured_output_request.arm_grammar_wait_deadline(
+            0.001, now=time.monotonic() - 1
+        )
+        future = self.manager.executor.jobs[1][0]
+        error_batch = self.scheduler.schedule()
+
+        self.assertIn("filler", error_batch.num_scheduled_tokens)
+        self.assertNotIn("abandoned", error_batch.num_scheduled_tokens)
+        self.assertTrue(future.cancelled())
+        self.assertIn("abandoned", self.scheduler.grammar_compile_error_reqs)
+        self.scheduler.update_from_output(
+            error_batch, model_output(error_batch, {"filler": []})
+        )
+        self.assertEqual(abandoned.status, RequestStatus.FINISHED_ERROR)
+        self.assertNotIn("abandoned", self.scheduler.requests)
+        self.assertIn("filler", self.scheduler.requests)
+        self.assertIn(filler, self.scheduler.running)
+        self.manager.executor.complete(1)
+
     def test_AS01_pending_success_failure_never_falls_back(self):
         request = self.request("cold")
         self.assertFalse(request.structured_output_request.is_grammar_ready)
@@ -410,8 +498,10 @@ class AsyncTimingTests(unittest.TestCase):
         self.assertEqual(request.num_output_tokens, 0 if cancel else 1)
         if cancel:
             self.assertNotIn("a", scheduler.requests)
-            self.assertEqual(
-                request.structured_output_request.grammar.num_processed_tokens, 0
+            self.assertTrue(request.structured_output_request.cancelled)
+            self.assertIsInstance(
+                request.structured_output_request.grammar,
+                StructuredOutputRequestCancelled,
             )
         TRACE.append(
             {"test": self.id(), "event": "native_EngineCore_order", "order": events}
@@ -441,8 +531,14 @@ class AsyncTimingTests(unittest.TestCase):
 
     def test_AS05_cancellation_late_future_output_eos_and_length(self):
         cold = self.request("cold")
+        cold_future = self.manager.executor.jobs[0][0]
         self.scheduler.finish_requests("cold", RequestStatus.FINISHED_ABORTED)
+        self.assertTrue(cold_future.cancelled())
         self.manager.executor.complete(0)
+        self.assertTrue(cold.structured_output_request.cancelled)
+        self.assertIsInstance(
+            cold.structured_output_request.grammar, StructuredOutputRequestCancelled
+        )
         self.assertNotIn("cold", self.scheduler.requests)
         self.assertEqual(cold.status, RequestStatus.FINISHED_ABORTED)
         active = self.ready("a")
@@ -453,8 +549,9 @@ class AsyncTimingTests(unittest.TestCase):
             first, model_output(first, {"a": [self.token("a")]})
         )
         self.assertEqual(active.num_output_tokens, 0)
-        self.assertEqual(
-            active.structured_output_request.grammar.num_processed_tokens, 0
+        self.assertTrue(active.structured_output_request.cancelled)
+        self.assertIsInstance(
+            active.structured_output_request.grammar, StructuredOutputRequestCancelled
         )
         self.assertNotIn("a", self.scheduler.requests)
         length = self.ready("length", max_tokens=1)
@@ -462,13 +559,15 @@ class AsyncTimingTests(unittest.TestCase):
         self.accept(first, {"length": [self.token("a")]})
         self.assertEqual(length.status, RequestStatus.FINISHED_LENGTH_CAPPED)
         eos = self.ready("eos", "F01")
+        eos_grammar = eos.structured_output_request.grammar
         first = self.scheduler.schedule()
         self.accept(first, {"eos": [self.token("a")]})
         second = self.scheduler.schedule()
         self.masks(second, "before_EOS")
         self.accept(second, {"eos": [self.stops[0]]})
         self.assertEqual(eos.status, RequestStatus.FINISHED_STOPPED)
-        self.assertTrue(eos.structured_output_request.grammar.is_terminated())
+        self.assertTrue(eos.structured_output_request.cancelled)
+        self.assertTrue(eos_grammar.is_terminated())
 
     def test_AS06_active_matcher_survives_context_eviction(self):
         active = self.ready("a")
@@ -555,6 +654,209 @@ class AsyncTimingTests(unittest.TestCase):
                 "fault": "early_READY_without_grammar",
             }
         )
+
+    def test_STAGE4A_xgrammar_rejection_is_request_local_and_peer_continues(self):
+        faulty = self.ready("faulty")
+        healthy = self.ready("healthy")
+        scheduled = self.scheduler.schedule()
+        self.assertEqual(set(scheduled.num_scheduled_tokens), {"faulty", "healthy"})
+        token = self.token("a")
+        with patch.object(
+            faulty.structured_output_request.grammar,
+            "accept_tokens",
+            return_value=False,
+        ):
+            outputs = self.scheduler.update_from_output(
+                scheduled,
+                model_output(
+                    scheduled,
+                    {"faulty": [token], "healthy": [token]},
+                ),
+            )
+        self.assertEqual(faulty.status, RequestStatus.FINISHED_ERROR)
+        self.assertFalse(faulty.resumable)
+        self.assertNotIn("faulty", self.scheduler.requests)
+        self.assertEqual(healthy.status, RequestStatus.RUNNING)
+        self.assertIn("healthy", self.scheduler.requests)
+        by_id = {output.request_id: output for output in outputs[0].outputs}
+        self.assertEqual(by_id["faulty"].finish_reason, FinishReason.ERROR)
+        self.assertIsNone(by_id["healthy"].finish_reason)
+
+        continued = self.scheduler.schedule()
+        self.assertEqual(set(continued.num_scheduled_tokens), {"healthy"})
+        self.scheduler.update_from_output(
+            continued, model_output(continued, {"healthy": [self.token("b")]})
+        )
+        self.assertEqual(healthy.num_output_tokens, 2)
+        self.assertEqual(healthy.status, RequestStatus.RUNNING)
+        self.scheduler.finish_requests("healthy", RequestStatus.FINISHED_ABORTED)
+        TRACE.append(
+            {
+                "test": self.id(),
+                "event": "stage4_xgrammar_runtime_rejection",
+                "faulty_status": str(faulty.status),
+                "healthy_output_tokens": healthy.num_output_tokens,
+            }
+        )
+
+    def test_STAGE4A_mixed_accept_exception_is_contained_without_sensitive_log(self):
+        faulty = self.ready("faulty")
+        healthy = self.ready("healthy")
+        self.manager._mixed_backend = "xgrammar"
+        scheduled = self.scheduler.schedule()
+        token = self.token("a")
+        with (
+            patch.object(
+                faulty.structured_output_request.grammar,
+                "accept_tokens",
+                side_effect=RuntimeError("private matcher internals"),
+            ),
+            patch("vllm.v1.structured_output.logger.error") as sanitized,
+        ):
+            outputs = self.scheduler.update_from_output(
+                scheduled,
+                model_output(
+                    scheduled,
+                    {"faulty": [token], "healthy": [token]},
+                ),
+            )
+        self.assertEqual(faulty.status, RequestStatus.FINISHED_ERROR)
+        self.assertNotIn("faulty", self.scheduler.requests)
+        self.assertEqual(healthy.status, RequestStatus.RUNNING)
+        by_id = {output.request_id: output for output in outputs[0].outputs}
+        self.assertEqual(by_id["faulty"].finish_reason, FinishReason.ERROR)
+        sanitized.assert_called_once()
+        self.assertNotIn("private matcher internals", repr(sanitized.call_args))
+
+        continued = self.scheduler.schedule()
+        self.assertEqual(set(continued.num_scheduled_tokens), {"healthy"})
+        self.scheduler.update_from_output(
+            continued, model_output(continued, {"healthy": [self.token("b")]})
+        )
+        self.assertEqual(healthy.num_output_tokens, 2)
+        self.assertEqual(healthy.status, RequestStatus.RUNNING)
+        self.scheduler.finish_requests("healthy", RequestStatus.FINISHED_ABORTED)
+        TRACE.append(
+            {
+                "test": self.id(),
+                "event": "stage4_mixed_accept_exception_contained",
+                "faulty_status": str(faulty.status),
+                "healthy_output_tokens": healthy.num_output_tokens,
+            }
+        )
+
+    def test_STAGE4A_llguidance_error_is_request_local_and_peer_continues(self):
+        from vllm.v1.structured_output.backend_guidance import Scheme3GuidanceGrammar
+
+        from mixed_tokenizer.grammar_build import build_grammar
+        from mixed_tokenizer.lgram_runtime import MixedLLGuidanceCompiler
+
+        deployment = Path(self.profile["deployment"])
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.dict(os.environ, {"MIXED_GRAMMAR_DIRECTORY": directory}),
+        ):
+            built = build_grammar(
+                Path(self.manifest["source_dir"]),
+                deployment / "tokenizer/mixed_tokenizer.json",
+                Path(self.profile["trusted_map"]),
+                deployment / "tokenizer/grammar_profile.json",
+                "regex",
+                "a+",
+                Path(directory),
+                backend="guidance",
+            )
+            self.assertEqual(built["backend"], "guidance")
+            compiler = MixedLLGuidanceCompiler(self.tokenizer, 248320)
+
+            def new_grammar():
+                return Scheme3GuidanceGrammar(
+                    compiler.create_matcher(built["handle"]),
+                    248320,
+                    frozenset(self.stops),
+                )
+
+            faulty = self.ready("faulty")
+            healthy = self.ready("healthy")
+            faulty_grammar = new_grammar()
+            healthy_grammar = new_grammar()
+            for request, grammar in (
+                (faulty, faulty_grammar),
+                (healthy, healthy_grammar),
+            ):
+                future = Future()
+                future.set_result(grammar)
+                request.structured_output_request._grammar = future
+                request.structured_output_request.params.serialized_grammar_handle = (
+                    built["handle"]
+                )
+
+            scheduled = self.scheduler.schedule()
+            self.assertEqual(set(scheduled.num_scheduled_tokens), {"faulty", "healthy"})
+            token = self.token("a")
+            initial_bitmask = self.scheduler.get_grammar_bitmask(scheduled)
+            self.assertEqual(initial_bitmask.grammar_bitmask.shape[0], 2)
+            self.assertTrue(np.any(initial_bitmask.grammar_bitmask))
+
+            class ErrorAfterConsume:
+                def __init__(self, inner):
+                    self.inner = inner
+                    self.failed = False
+
+                def __getattr__(self, name):
+                    return getattr(self.inner, name)
+
+                def consume_tokens(self, tokens):
+                    accepted = self.inner.consume_tokens(tokens)
+                    self.failed = True
+                    return accepted
+
+                def is_error(self):
+                    return self.failed or self.inner.is_error()
+
+                def is_stopped(self):
+                    return self.failed or self.inner.is_stopped()
+
+            # The initial real bitmask has already been produced. Inject the
+            # native error immediately before the real adapter consumes tokens.
+            faulty_grammar.ll_matcher = ErrorAfterConsume(faulty_grammar.ll_matcher)
+            outputs = self.scheduler.update_from_output(
+                scheduled,
+                model_output(
+                    scheduled,
+                    {"faulty": [token], "healthy": [token]},
+                ),
+            )
+            self.assertTrue(faulty_grammar.ll_matcher.failed)
+            self.assertTrue(faulty_grammar.printed_error)
+            self.assertEqual(faulty.status, RequestStatus.FINISHED_ERROR)
+            self.assertNotIn("faulty", self.scheduler.requests)
+            self.assertEqual(healthy.status, RequestStatus.RUNNING)
+            self.assertEqual(healthy.num_output_tokens, 1)
+            by_id = {output.request_id: output for output in outputs[0].outputs}
+            self.assertEqual(by_id["faulty"].finish_reason, FinishReason.ERROR)
+            self.assertIsNone(by_id["healthy"].finish_reason)
+
+            continued = self.scheduler.schedule()
+            self.assertEqual(set(continued.num_scheduled_tokens), {"healthy"})
+            continued_bitmask = self.scheduler.get_grammar_bitmask(continued)
+            self.assertEqual(continued_bitmask.grammar_bitmask.shape[0], 1)
+            self.assertTrue(np.any(continued_bitmask.grammar_bitmask))
+            self.scheduler.update_from_output(
+                continued, model_output(continued, {"healthy": [token]})
+            )
+            self.assertEqual(healthy.num_output_tokens, 2)
+            self.assertEqual(healthy.status, RequestStatus.RUNNING)
+            self.scheduler.finish_requests("healthy", RequestStatus.FINISHED_ABORTED)
+            TRACE.append(
+                {
+                    "test": self.id(),
+                    "event": "stage4_llguidance_native_error",
+                    "handle_prefix": "lgram_",
+                    "faulty_status": str(faulty.status),
+                    "healthy_output_tokens": healthy.num_output_tokens,
+                }
+            )
 
     def _queue_roundtrip(self, names):
         for name in names:

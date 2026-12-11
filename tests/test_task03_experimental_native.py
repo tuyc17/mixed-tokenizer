@@ -42,45 +42,58 @@ class ExperimentalNativeTests(unittest.TestCase):
         )
 
     def test_scope_relaxation_preserves_identity_graph_and_actual_native_cache(self):
+        # Temperature is still outside the native byte-transport contract.
+        source = 'root[temperature=0.5] ::= "a"+'
+        for threads in (1, 8):
+            compiler = self.compiler(threads)
+            with self.subTest(threads=threads, feature="temperature"):
+                with self.assertRaises(RuntimeError):
+                    self.prepare(compiler, source)
+                original, optimized, package = self.prepare(
+                    compiler, source, experimental=True
+                )
+                with self.assertRaises(RuntimeError):
+                    compiler.compile_optimized_byte_grammar(
+                        optimized, package["plan_json"]
+                    )
+                candidate = compiler.compile_optimized_byte_grammar(
+                    optimized,
+                    package["plan_json"],
+                    experimental_unproven=True,
+                )
+                reference = compiler.compile_grammar(original)
+                self.assertEqual(
+                    normalized_cache(candidate), normalized_cache(reference)
+                )
+                # Experimental compilation must preserve the original graph.
+                compiled_graph = json.loads(candidate.serialize_json())["grammar"]
+                prepared_graph = json.loads(package["grammar_json"])
+                self.assertEqual(prepared_graph.pop("__VERSION__"), "v16")
+                self.assertEqual(compiled_graph, prepared_graph)
+
+    def test_supported_native_features_do_not_require_scope_relaxation(self):
+        # These capabilities now have strict native/mixed coverage in
+        # test_xgrammar_advanced_strict.py; keep the native default path open.
         sources = {
             "token": "root ::= Token(97)",
             "exclude_token": "root ::= ExcludeToken(97)",
             "token_budget": 'root[max_tokens=2] ::= "a"*',
             "character_budget": 'root[max_chars=2] ::= "a"*',
             "lazy": 'root ::= "a" value "z"\nvalue[lazy] ::= "x"+',
-            "temperature": 'root[temperature=0.5] ::= "a"+',
             "tag_dispatch": 'root ::= TagDispatch(("<t>", body))\nbody ::= "a"',
         }
         for threads in (1, 8):
             compiler = self.compiler(threads)
             for name, source in sources.items():
                 with self.subTest(threads=threads, feature=name):
-                    with self.assertRaises(RuntimeError):
-                        self.prepare(compiler, source)
-                    original, optimized, package = self.prepare(
-                        compiler, source, experimental=True
-                    )
-                    with self.assertRaises(RuntimeError):
-                        compiler.compile_optimized_byte_grammar(
-                            optimized, package["plan_json"]
-                        )
+                    original, optimized, package = self.prepare(compiler, source)
                     candidate = compiler.compile_optimized_byte_grammar(
-                        optimized,
-                        package["plan_json"],
-                        experimental_unproven=True,
+                        optimized, package["plan_json"]
                     )
                     reference = compiler.compile_grammar(original)
                     self.assertEqual(
                         normalized_cache(candidate), normalized_cache(reference)
                     )
-                    # A successful compile must not hide unsupported fields by
-                    # erasing the original graph, rules, or their metadata.
-                    compiled_graph = json.loads(candidate.serialize_json())["grammar"]
-                    prepared_graph = json.loads(package["grammar_json"])
-                    # Native serialization writes the version at the outer
-                    # object only, so nested CompiledGrammar.grammar has none.
-                    self.assertEqual(prepared_graph.pop("__VERSION__"), "v16")
-                    self.assertEqual(compiled_graph, prepared_graph)
 
     def test_token_only_empty_interval_is_real_and_missing_byte_plan_still_fails(self):
         compiler = self.compiler()

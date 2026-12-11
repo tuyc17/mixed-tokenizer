@@ -89,7 +89,10 @@ class ByteBPE:
         cache_max_entries: int = 4096,
         cache_max_bytes: int = 1024 * 1024,
         cache_max_segment_bytes: int = 512,
+        ignore_merges: bool = False,
     ) -> None:
+        if type(ignore_merges) is not bool:
+            raise TypeError("ignore_merges must be a bool")
         for name, value in (
             ("cache_max_entries", cache_max_entries),
             ("cache_max_bytes", cache_max_bytes),
@@ -146,6 +149,7 @@ class ByteBPE:
 
         self._initial_ids = tuple(initial_ids)
         self._merges = MappingProxyType(merges)
+        self._whole_vocab = MappingProxyType(vocab) if ignore_merges else None
         self._cache_max_entries = cache_max_entries
         self._cache_max_bytes = cache_max_bytes
         self._cache_max_segment_bytes = cache_max_segment_bytes
@@ -221,9 +225,11 @@ class ByteBPE:
         One- and two-byte segments have at most one candidate merge, so their
         exact result does not require heap/list-link allocation.  Larger exact
         bytes objects may reuse a prior successful result in this immutable
-        instance.  Neither path bypasses missing-initial-byte validation, picks
-        a token merely because the whole string occurs in the vocabulary, or
-        crosses an input segment boundary.  Errors are never memoized.
+        instance.  The ranked paths preserve missing-initial-byte validation
+        and never cross an input segment boundary.  The separately enabled
+        native ``ignore_merges`` mode intentionally checks for an exact
+        whole-segment vocabulary match before either ranked path; the default
+        mode has no such shortcut.  Errors are never memoized.
 
         The memo is process-local.  MixedVllmTokenizer's existing deepcopy and
         pickle hooks rebuild from its verified deployment, producing a fresh
@@ -237,6 +243,12 @@ class ByteBPE:
             raise TypeError("data must be bytes")
         if not data:
             return []
+
+        if self._whole_vocab is not None:
+            data = bytes(data)
+            token_id = self._whole_vocab.get(data)
+            if token_id is not None:
+                return [token_id]
 
         # Do not newly rely on hashing/indexing behavior of bytes subclasses.
         # Existing callers accepting such a subclass keep the original iterator

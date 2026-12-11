@@ -3,6 +3,7 @@
 from vllm.renderers.base import BaseRenderer
 from vllm.renderers.chat_utils import ChatTemplateResolutionError
 
+from .media import MEDIA_INPUT_PREFIX, decode_media_envelope
 from .transport import INPUT_PREFIX
 
 
@@ -18,9 +19,13 @@ class MixedRenderer(BaseRenderer):
         if not isinstance(prompt, dict) or set(prompt) != {"prompt"}:
             raise ValueError("mixed mode accepts only an envelope text prompt")
         if not isinstance(prompt["prompt"], str) or not prompt["prompt"].startswith(
-            INPUT_PREFIX
+            (INPUT_PREFIX, MEDIA_INPUT_PREFIX)
         ):
-            raise ValueError("mixed mode requires a mixed-input-v1 envelope")
+            raise ValueError("mixed mode requires a mixed-input-v1/v2 envelope")
+        if prompt["prompt"].startswith(MEDIA_INPUT_PREFIX):
+            if self.tokenizer is None or not hasattr(self.tokenizer, "mixed"):
+                raise ValueError("media envelope requires the mixed tokenizer")
+            return decode_media_envelope(prompt["prompt"], self.tokenizer.mixed)
         return prompt
 
     async def _render_prompt_async(self, prompt):

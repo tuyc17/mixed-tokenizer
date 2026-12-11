@@ -13,7 +13,6 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass
-from itertools import pairwise
 
 # A relation maps each of four pattern states to a bitset of possible states.
 # States 0/1/2 mean the longest suffix is empty/CR/CRCR. State 3 is absorbing:
@@ -119,8 +118,11 @@ def _reject_unicode_lookahead(grammar: dict) -> None:
 
 @dataclass(frozen=True)
 class _RuleGraph:
-    adjacency: tuple[tuple[tuple[int, int, int], ...], ...]
-    auxiliary: tuple[int, ...]
+    # Read-only views into the immutable native JSON object. Copying every edge
+    # into new tuples triggers large automatic GC pauses immediately after parse.
+    edges: list[list[int]]
+    offsets: list[int]
+    auxiliary: list[int]
     start: int
     ends: frozenset[int]
 
@@ -129,14 +131,11 @@ def _rule_graphs(grammar: dict) -> list[_RuleGraph]:
     result = []
     for entry in grammar["per_rule_fsms"]:
         fsm, start, ends, _, _ = entry[0]
-        edges, offsets = fsm["edges"]["data_"], fsm["edges"]["indptr_"]
         result.append(
             _RuleGraph(
-                tuple(
-                    tuple(tuple(edge) for edge in edges[begin:end])
-                    for begin, end in pairwise(offsets)
-                ),
-                tuple(fsm["edge_aux_data"]),
+                fsm["edges"]["data_"],
+                fsm["edges"]["indptr_"],
+                fsm["edge_aux_data"],
                 start,
                 frozenset(ends),
             )
@@ -159,7 +158,8 @@ def _summarize_rule(
             source, pattern = pending.popleft()
             if source in graph.ends:
                 outputs |= 1 << pattern
-            for lower, upper, target in graph.adjacency[source]:
+            for edge_index in range(graph.offsets[source], graph.offsets[source + 1]):
+                lower, upper, target = graph.edges[edge_index]
                 budget[0] -= 1
                 if budget[0] < 0:
                     raise ValueError("semantic gate analysis budget exceeded")
@@ -237,7 +237,31 @@ def semantic_gate(original_optimized: dict) -> None:
     if original_optimized.get("__VERSION__") != "v16":
         raise ValueError("semantic gate requires the fixed v16 serializer")
     _reject_unicode_lookahead(original_optimized)
-    _reject_crcrlf_language(original_optimized)
+    if not _uses_advanced_transport(original_optimized):
+        _reject_crcrlf_language(original_optimized)
+
+
+def _uses_advanced_transport(grammar: dict) -> bool:
+    """Whether native-relative advanced control/ID semantics are required.
+
+    F14 is an upstream native defect, not a mixed divergence. Dynamic dispatch
+    and ID-domain grammars must reproduce that defect where observable; the old
+    byte-only blanket rejection would otherwise block their public frontends.
+    F13 remains fail-closed in semantic_gate above.
+    """
+    if grammar["suffix_stop_infos"] or any(
+        rule[4] >= 0 or rule[5] >= 0 or rule[7] for rule in grammar["rules"]
+    ):
+        return True
+    if any(
+        grammar["grammar_expr_data"][start] in {7, 11}
+        for start in grammar["grammar_expr_indptr"]
+    ):
+        return True
+    fsms = [entry[0][0] for entry in grammar["per_rule_fsms"]]
+    if grammar["complete_fsm"] is not None:
+        fsms.append(grammar["complete_fsm"])
+    return any(edge[0] in {-3, -5, -6} for fsm in fsms for edge in fsm["edges"]["data_"])
 
 
 def semantic_risks(original_optimized: dict) -> list[str]:

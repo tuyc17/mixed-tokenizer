@@ -15,6 +15,10 @@ NATIVE_JSON_OPTIONS = {
     "max_whitespace_cnt": None,
     "any_order": False,
 }
+# Empty options deliberately retain the historical literal-trigger contract and
+# its artifact digest. The native-special mode is opt-in and Guidance-only.
+STRUCTURAL_TAG_OPTIONS = {"trigger_mode": "literal", "native_raw_auto": False}
+STRUCTURAL_TAG_TRIGGER_MODES = frozenset(("literal", "native-special"))
 LEGACY_JSON_OPTIONS = {
     **NATIVE_JSON_OPTIONS,
     "any_whitespace": False,
@@ -30,6 +34,18 @@ def normalize_frontend_options(kind: str, options: dict | None = None) -> dict:
     whitespace. CLI callers can select the native vLLM switch explicitly.
     Non-JSON sources carry their own options in their native source language.
     """
+    if kind == "structural_tag":
+        if options is None:
+            return {}
+        if not isinstance(options, dict) or options.keys() - STRUCTURAL_TAG_OPTIONS:
+            raise ValueError("unknown structural tag frontend option")
+        result = dict(options)
+        if type(result.get("native_raw_auto", False)) is not bool:
+            raise ValueError("native_raw_auto must be a bool")
+        mode = result.get("trigger_mode", "literal")
+        if type(mode) is not str or mode not in STRUCTURAL_TAG_TRIGGER_MODES:
+            raise ValueError("trigger_mode must be literal or native-special")
+        return result
     if kind not in {"json_schema", "json_object"}:
         if options not in (None, {}):
             raise ValueError("frontend options apply only to JSON sources")

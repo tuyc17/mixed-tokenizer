@@ -81,10 +81,27 @@ class TokenizerContextLengthTests(unittest.TestCase):
         cls.profiles = {}
         for name in ("P4", "P6"):
             entry = manifest["profiles"][name]
-            legacy_dir = Path(entry["deployment"]) / "tokenizer"
+            current_dir = Path(entry["deployment"]) / "tokenizer"
+            # Build an isolated, genuine v1 fixture. The pinned shared deployment
+            # is now v2 and must never be rewritten or treated as legacy metadata.
+            legacy_dir = cls.work / f"{name}-legacy"
+            shutil.copytree(current_dir, legacy_dir)
+            legacy_manifest = load_json(legacy_dir / "deployment.json")
+            legacy_config = load_json(legacy_dir / "tokenizer_config.json")
+            legacy_config["model_max_length"] = 512
+            (legacy_dir / "tokenizer_config.json").write_bytes(
+                canonical_json(legacy_config)
+            )
+            legacy_manifest["format"] = LEGACY_DEPLOYMENT_FORMAT
+            legacy_manifest["files_sha256"]["tokenizer_config.json"] = file_digest(
+                legacy_dir / "tokenizer_config.json"
+            )
+            (legacy_dir / "deployment.json").write_bytes(
+                canonical_json(legacy_manifest)
+            )
             old = MixedVllmTokenizer(legacy_dir)
             new_dir = build_tokenizer_deployment(
-                legacy_dir / "mixed_tokenizer.json", cls.work / name
+                legacy_dir / "mixed_tokenizer.json", cls.work / f"{name}-v2"
             )
             new = MixedVllmTokenizer(new_dir)
             mapping = load_trusted_mapping(

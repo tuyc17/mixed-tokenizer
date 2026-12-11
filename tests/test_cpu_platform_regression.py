@@ -15,8 +15,11 @@ class CpuSlotMappingRegressionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         import vllm
-        import vllm._C  # Register the real compiled CPU operator.
         from vllm.platforms import current_platform
+
+        # Use the supported multi-ISA dispatcher. Directly importing _C selects
+        # the AVX512/AMX build and can SIGILL on an AVX2-only host.
+        current_platform.import_kernels()
         from vllm.triton_utils.dispatcher import KernelOverride
         from vllm.utils.cpu_triton_utils import _compute_slot_mapping_kernel_impl
         from vllm.v1.worker.block_table import ComputeSlotMappingKernel

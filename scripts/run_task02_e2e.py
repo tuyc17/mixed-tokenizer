@@ -82,8 +82,12 @@ def request_json(base, path, payload=None):
     request = urllib.request.Request(
         base + path, data=data, headers={"Content-Type": "application/json"}
     )
-    with urllib.request.urlopen(request, timeout=120) as response:
-        return json.load(response)
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        detail = error.read(2048).decode("utf-8", errors="replace")
+        raise RuntimeError(f"HTTP {error.code}: {detail}") from error
 
 
 def free_port():
@@ -122,13 +126,52 @@ def server(command, environment, logfile):
                     time.sleep(0.25)
             yield base, process.pid
         finally:
-            if process.poll() is None:
-                os.killpg(process.pid, signal.SIGTERM)
+            import psutil
+
+            def signal_group(sig):
                 try:
-                    process.wait(timeout=30)
-                except subprocess.TimeoutExpired:
-                    os.killpg(process.pid, signal.SIGKILL)
-                    process.wait(timeout=10)
+                    os.killpg(process.pid, sig)
+                except ProcessLookupError:
+                    pass
+
+            def group_survivors():
+                survivors = []
+                for child in psutil.process_iter(("pid", "status")):
+                    if child.pid == process.pid:
+                        continue
+                    try:
+                        if (
+                            child.status() != psutil.STATUS_ZOMBIE
+                            and os.getpgid(child.pid) == process.pid
+                        ):
+                            survivors.append(child.pid)
+                    except (ProcessLookupError, PermissionError, psutil.NoSuchProcess):
+                        pass
+                return survivors
+
+            # Let a live API process perform its own graceful EngineCore and
+            # resource-tracker teardown. If the parent already died, signal the
+            # whole owned group immediately so orphaned children cannot escape.
+            if process.poll() is None:
+                try:
+                    process.send_signal(signal.SIGTERM)
+                except ProcessLookupError:
+                    signal_group(signal.SIGTERM)
+            else:
+                signal_group(signal.SIGTERM)
+            try:
+                process.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                signal_group(signal.SIGKILL)
+                process.wait(timeout=10)
+
+            # Children may finish just after the API parent. Give graceful
+            # teardown a short window, then kill only remaining group members.
+            deadline = time.monotonic() + 5
+            while group_survivors() and time.monotonic() < deadline:
+                time.sleep(0.05)
+            if group_survivors():
+                signal_group(signal.SIGKILL)
 
 
 def completion(base, prompt, *, stream=False, **overrides):
@@ -148,6 +191,7 @@ def completion(base, prompt, *, stream=False, **overrides):
         body = request_json(base, "/v1/completions", payload)
         choice = body["choices"][0]
         return {
+            "id": body["id"],
             "text": choice["text"],
             "ids": choice["token_ids"],
             "prompt_ids": choice.get("prompt_token_ids", body.get("prompt_token_ids")),
@@ -160,6 +204,7 @@ def completion(base, prompt, *, stream=False, **overrides):
         headers={"Content-Type": "application/json"},
     )
     result = {
+        "id": None,
         "text": "",
         "ids": [],
         "prompt_ids": None,
@@ -175,6 +220,7 @@ def completion(base, prompt, *, stream=False, **overrides):
                 done = True
                 break
             chunk = json.loads(line[6:])
+            result["id"] = chunk.get("id", result["id"])
             if "error" in chunk:
                 raise RuntimeError("server returned an SSE error")
             if not chunk.get("choices"):

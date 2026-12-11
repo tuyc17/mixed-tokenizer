@@ -28,6 +28,7 @@ from test_task03_grammar import (
     normalized_cache,
     source_grammar,
 )
+from unittest_reporting import report_completion_status, runner_result_entries
 
 from mixed_tokenizer.grammar_ir import (
     translate_compilation_plan,
@@ -180,21 +181,23 @@ class RuleCacheEquivalenceTests(unittest.TestCase):
         }
 
     def tearDown(self):
-        for name in ("errors", "failures"):
-            self.report["unittest_" + name] = [
-                str(test)
-                for test, _ in getattr(self._outcome.result, name)
-                if self.__class__.__name__ in str(test)
-            ]
+        entries = runner_result_entries(self)
+        if entries is None:
+            self.report["runner_failure_accounting"] = "pytest-junit"
+            return
+        self.report["runner_failure_accounting"] = "unittest-result"
+        for name, values in entries.items():
+            self.report["unittest_" + name] = values
 
     @classmethod
     def tearDownClass(cls):
-        cls.report["status"] = (
-            "PASS"
-            if len(cls.report["completed_tests"]) == 9
+        complete = (
+            len(cls.report["completed_tests"]) == 9
             and not cls.report["unittest_errors"]
             and not cls.report["unittest_failures"]
-            else "INCOMPLETE"
+        )
+        cls.report["status"] = report_completion_status(
+            cls.report, complete, failed="INCOMPLETE"
         )
         cls.report["full_vocabulary_mask_comparisons"] = sum(
             row["full_mask_comparisons"]

@@ -18,6 +18,8 @@ from .codec import (
     read_bounded_bytes,
     require_keys,
 )
+from .legacy_bindings import validate_legacy_parser_bindings
+from .parser_bindings import validate_parser_terminal_bindings
 from .runtime import MixedTokenizer
 from .transport import bytes_to_carrier
 
@@ -25,13 +27,40 @@ LEGACY_DEPLOYMENT_FORMAT = "mixed-vllm-deployment-v1"
 DEPLOYMENT_FORMAT = "mixed-vllm-deployment-v2"
 SUPPORTED_DEPLOYMENT_FORMATS = frozenset({LEGACY_DEPLOYMENT_FORMAT, DEPLOYMENT_FORMAT})
 DEPLOYMENT_FILES = ("mixed_tokenizer.json", "tokenizer.json", "tokenizer_config.json")
+QWEN3_REASONING_ROLES = ("think_start", "think_end", "im_start", "im_end")
+
+
+def validate_qwen3_reasoning_ids(runtime: MixedTokenizer, value: object) -> dict[str, int]:
+    """Validate trusted numeric semantics without exposing plaintext or a map."""
+    if not isinstance(value, dict) or set(value) != set(QWEN3_REASONING_ROLES):
+        raise ValueError("Qwen3 reasoning requires four explicit semantic token IDs")
+    result = {}
+    for role in QWEN3_REASONING_ROLES:
+        token_id = value[role]
+        if type(token_id) is not int or token_id not in runtime.added_ids:
+            raise ValueError("Qwen3 reasoning IDs must be real added tokens")
+        result[role] = token_id
+    if len(set(result.values())) != len(result):
+        raise ValueError("Qwen3 reasoning semantic IDs must be distinct")
+    return result
 
 
 def file_digest(path: Path) -> str:
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(8 * 1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
-def build_tokenizer_deployment(artifact: Path, output: Path) -> Path:
+def build_tokenizer_deployment(
+    artifact: Path,
+    output: Path,
+    *,
+    qwen3_reasoning_ids: dict[str, int] | None = None,
+    parser_terminal_bindings: dict | None = None,
+    legacy_parser_bindings: dict | None = None,
+) -> Path:
     """Create startup inputs, without copying any original tokenizer or map.
 
     The added-token flags affect native output filtering only; input recognition
@@ -82,10 +111,22 @@ def build_tokenizer_deployment(artifact: Path, output: Path) -> Path:
         "input_contract": "mixed-input-v1",
         "output_contract": "mixed-pua-byte-carrier-v1",
         "profile_id": runtime.profile_id,
-        "bos_token_id": roles["generation_bos"][0],
+        "bos_token_id": next(iter(roles["generation_bos"]), None),
         "eos_token_id": roles["tokenizer_eos"][0],
-        "pad_token_id": roles["generation_pad"][0],
+        "pad_token_id": next(iter(roles["generation_pad"]), None),
     }
+    if qwen3_reasoning_ids is not None:
+        config["qwen3_reasoning_token_ids"] = validate_qwen3_reasoning_ids(
+            runtime, qwen3_reasoning_ids
+        )
+    if parser_terminal_bindings is not None:
+        config["parser_terminal_bindings"] = validate_parser_terminal_bindings(
+            runtime, parser_terminal_bindings
+        )
+    if legacy_parser_bindings is not None:
+        config["legacy_parser_bindings"] = validate_legacy_parser_bindings(
+            runtime, legacy_parser_bindings
+        )
     (output / "tokenizer_config.json").write_bytes(canonical_json(config))
     manifest = {
         "format": DEPLOYMENT_FORMAT,

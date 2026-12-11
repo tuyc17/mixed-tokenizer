@@ -53,17 +53,20 @@ MAX_STATES = 100000
 MAX_EDGES = 500000
 
 
+def _layout_projection(tokenizer_info: dict) -> dict:
+    """Return exactly the TokenizerInfo fields that define native layout."""
+    return {
+        "vocab_size": tokenizer_info["vocab_size"],
+        "stop_token_ids": tokenizer_info["stop_token_ids"],
+        "special_token_ids": tokenizer_info["special_token_ids"],
+        "sorted_ids": [row[0] for row in tokenizer_info["sorted_decoded_vocab"]],
+        "trie": tokenizer_info["trie_subtree_nodes_range"],
+    }
+
+
 def layout_digest(tokenizer_info: dict) -> str:
     """Bind the reference layout without publishing a byte-indexed inverse map."""
-    return digest_json(
-        {
-            "vocab_size": tokenizer_info["vocab_size"],
-            "stop_token_ids": tokenizer_info["stop_token_ids"],
-            "special_token_ids": tokenizer_info["special_token_ids"],
-            "sorted_ids": [row[0] for row in tokenizer_info["sorted_decoded_vocab"]],
-            "trie": tokenizer_info["trie_subtree_nodes_range"],
-        }
-    )
+    return digest_json(_layout_projection(tokenizer_info))
 
 
 def translate_tokenizer_info(original: dict, permutation: BytePermutation) -> dict:
@@ -86,7 +89,9 @@ def translate_tokenizer_info(original: dict, permutation: BytePermutation) -> di
         [token_id, convert(value)]
         for token_id, value in original["sorted_decoded_vocab"]
     ]
-    assert layout_digest(result) == layout_digest(original)
+    # Translation only rewrites token bytes. Compare the layout projection
+    # directly instead of canonicalizing and hashing the same invariant twice.
+    assert _layout_projection(result) == _layout_projection(original)
     return result
 
 
@@ -159,8 +164,8 @@ def _validate_fsm(
             ):
                 raise ValueError("invalid repeat parameters")
         elif experimental_unproven and lower == -3:
-            pass  # EOS is an ID-domain control edge, never a permuted byte.
-        elif experimental_unproven and lower in {-5, -6}:
+            pass  # Diagnostic-only until a real public EOS(-3) source exists.
+        elif lower in {-5, -6}:
             if not 0 <= upper < len(aux):
                 raise ValueError("invalid token-set auxiliary index")
             count = aux[upper]
@@ -187,15 +192,128 @@ def reachable_states(fsm: dict, start: int) -> set[int]:
     return seen
 
 
+def _tail_continuation(fsm: dict, ends: list[int], continuation: int) -> bool:
+    """Whether the return suffix reaches an end through epsilon edges only."""
+    edges, pointers = fsm["edges"]["data_"], fsm["edges"]["indptr_"]
+    seen, pending = set(), [continuation]
+    reaches_end = False
+    while pending:
+        state = pending.pop()
+        if state in seen:
+            continue
+        seen.add(state)
+        reaches_end |= state in ends
+        for kind, _aux, target in edges[pointers[state] : pointers[state + 1]]:
+            if kind != -1:
+                return False
+            pending.append(target)
+    return reaches_end
+
+
+def expected_rule_calls(grammar: dict) -> list[dict]:
+    """Independently derive the non-byte call/return contract from optimized IR."""
+    result: list[dict] = []
+    dependencies: list[list[int]] = [[] for _ in grammar["rules"]]
+    nullable = set(grammar["allow_empty_rule_ids"])
+    for caller, entry in enumerate(grammar["per_rule_fsms"]):
+        fsm, start, ends = entry[0][:3]
+        edges, pointers = fsm["edges"]["data_"], fsm["edges"]["indptr_"]
+        for source in sorted(reachable_states(fsm, start)):
+            for kind, aux, target in edges[pointers[source] : pointers[source + 1]]:
+                if kind not in {-2, -4}:
+                    continue
+                if kind == -2:
+                    callee, lower, upper = aux, -1, -1
+                    return_state = target
+                else:
+                    auxiliary = fsm["edge_aux_data"]
+                    if type(aux) is not int or not 0 <= aux <= len(auxiliary) - 3:
+                        raise ValueError("invalid RepeatRef auxiliary index")
+                    callee, lower, upper = auxiliary[aux : aux + 3]
+                    return_state = source
+                dependencies[caller].append(callee)
+                result.append(
+                    {
+                        "caller_rule_id": caller,
+                        "source_state_id": source,
+                        "callee_rule_id": callee,
+                        "edge_target_state_id": target,
+                        "return_state_id": return_state,
+                        "edge_kind": kind,
+                        "repeat_lower": lower,
+                        "repeat_upper": upper,
+                        "nullable_callee": callee in nullable,
+                        "recursive": False,
+                        "continuation_is_tail": _tail_continuation(fsm, ends, target),
+                    }
+                )
+
+    # Tarjan SCC, mirroring graph semantics rather than trusting transported flags.
+    indices = [-1] * len(dependencies)
+    low, components = indices.copy(), indices.copy()
+    on_stack, stack = [False] * len(dependencies), []
+    next_index = next_component = 0
+
+    def connect(rule: int) -> None:
+        nonlocal next_index, next_component
+        indices[rule] = low[rule] = next_index
+        next_index += 1
+        stack.append(rule)
+        on_stack[rule] = True
+        for callee in dependencies[rule]:
+            if indices[callee] == -1:
+                connect(callee)
+                low[rule] = min(low[rule], low[callee])
+            elif on_stack[callee]:
+                low[rule] = min(low[rule], indices[callee])
+        if low[rule] != indices[rule]:
+            return
+        while True:
+            member = stack.pop()
+            on_stack[member] = False
+            components[member] = next_component
+            if member == rule:
+                break
+        next_component += 1
+
+    for rule in range(len(dependencies)):
+        if indices[rule] == -1:
+            connect(rule)
+    for call in result:
+        call["recursive"] = (
+            components[call["caller_rule_id"]] == components[call["callee_rule_id"]]
+        )
+    return result
+
+
+def requires_stack_contract(calls: list[dict]) -> bool:
+    return any(call["recursive"] and not call["continuation_is_tail"] for call in calls)
+
+
+def expected_scanable_states(grammar: dict) -> list[tuple[int, int]]:
+    result = []
+    for rule, entry in enumerate(grammar["per_rule_fsms"]):
+        fsm, start = entry[0][:2]
+        edges, pointers = fsm["edges"]["data_"], fsm["edges"]["indptr_"]
+        for state in sorted(reachable_states(fsm, start)):
+            if any(
+                kind >= 0 or kind in {-5, -6}
+                for kind, _aux, _target in edges[pointers[state] : pointers[state + 1]]
+            ):
+                result.append((rule, state))
+    return result
+
+
 def validate_optimized_grammar(
     grammar: dict, *, require_clean: bool = True, experimental_unproven: bool = False
 ) -> None:
-    """Check the bounded regular grammar subset before passing JSON into FFI.
+    """Validate the bounded byte IR, including arbitrary native rule-call graphs.
 
-    Byte cycles and right-linear rule recursion are allowed. Native lowering
-    can retain a tail call for Kleene-star, so rejecting every rule-call cycle
-    would incorrectly exclude general FSMs. A recursive call must be followed
-    only by epsilon transitions to a final state; non-tail CFG recursion fails.
+    Byte cycles, tail recursion and direct/mutual non-tail RuleRef recursion
+    retain their physical return states. Non-tail recursive artifacts also
+    require the separately transported initial Earley stack contract. Dynamic
+    recursive RepeatRef remains diagnostic-only; this function validates graph
+    structure rather than flattening CFG calls into an FSM.
     """
     require_keys(grammar, GRAMMAR_FIELDS, "optimized Grammar")
     rules = grammar["rules"]
@@ -203,8 +321,24 @@ def validate_optimized_grammar(
         raise ValueError("require the fixed optimized Grammar format")
     if not isinstance(rules, list) or not 1 <= len(rules) <= MAX_RULES:
         raise ValueError("grammar rule limit")
-    if grammar["suffix_stop_infos"] and not experimental_unproven:
-        raise ValueError("suffix/capture metadata is not supported")
+    suffix_infos = grammar["suffix_stop_infos"]
+    if not isinstance(suffix_infos, list):
+        raise ValueError("invalid suffix/stop metadata")
+    for info in suffix_infos:
+        if (
+            not isinstance(info, list)
+            or len(info) != 6
+            or any(type(value) is not int for value in info[:5])
+            or not isinstance(info[5], str)
+            or info[0] < 0
+            or info[0] >= len(rules)
+            or info[1] < 0
+            or info[2] < 0
+            or not -1 <= info[3] < len(rules)
+            or not -1 <= info[4] < len(rules)
+            or (info[5] and not experimental_unproven)
+        ):
+            raise ValueError("capture metadata is not supported")
     if type(grammar["root_rule_id"]) is not int or not 0 <= grammar[
         "root_rule_id"
     ] < len(rules):
@@ -212,11 +346,48 @@ def validate_optimized_grammar(
     data, pointers = grammar["grammar_expr_data"], grammar["grammar_expr_indptr"]
     if not isinstance(pointers, list) or len(pointers) > MAX_EDGES:
         raise ValueError("expression limit")
-    if require_clean and (
-        pointers != list(range(0, 2 * len(pointers), 2))
-        or data != [5, 0] * len(pointers)
+    if (
+        not isinstance(data, list)
+        or not pointers
+        or pointers[0] != 0
+        or any(type(value) is not int or value < 0 for value in pointers)
+        or any(left >= right for left, right in zip(pointers, pointers[1:]))
+        or pointers[-1] >= len(data)
+        or any(type(value) is not int for value in data)
     ):
-        raise ValueError("source AST has not been removed")
+        raise ValueError("invalid source AST transport")
+    expected_start = 0
+    for start in pointers:
+        if start != expected_start or start + 2 > len(data):
+            raise ValueError("invalid grammar expression layout")
+        end = start + 2 + data[start + 1]
+        if end > len(data):
+            raise ValueError("invalid grammar expression layout")
+        expr_type = data[start]
+        if not 0 <= expr_type <= 13:
+            raise ValueError("unknown grammar expression type")
+        payload = data[start + 2 : end]
+        if expr_type == 0 and any(not 0 <= value <= 255 for value in payload):
+            raise ValueError("invalid transported byte string")
+        if expr_type == 12 and (
+            not payload
+            or payload[0] not in {0, 1}
+            or any(not 0 <= value <= 255 for value in payload[1:])
+        ):
+            raise ValueError("invalid source regex expression")
+        if expr_type == 13:
+            offset = 0
+            while offset < len(payload):
+                chunk_len = payload[offset]
+                offset += 1
+                if chunk_len < 0 or offset + chunk_len > len(payload) or any(
+                    not 0 <= value <= 255 for value in payload[offset : offset + chunk_len]
+                ):
+                    raise ValueError("invalid source substring expression")
+                offset += chunk_len
+        expected_start = end
+    if expected_start != len(data):
+        raise ValueError("invalid grammar expression layout")
     for index, rule in enumerate(rules):
         if not isinstance(rule, list) or len(rule) != 9:
             raise ValueError("unsupported rule metadata")
@@ -226,10 +397,19 @@ def validate_optimized_grammar(
             raise ValueError("invalid body expression")
         if type(rule[2]) is not int or not -1 <= rule[2] < len(pointers):
             raise ValueError("invalid lookahead expression")
-        if type(rule[3]) is not bool or (
-            not experimental_unproven and rule[4:] != [-1, -1, "", False, None]
+        if (
+            type(rule[3]) is not bool
+            or any(type(value) is not int or value < -1 for value in rule[4:6])
+            or not isinstance(rule[6], str)
+            or type(rule[7]) is not bool
+            or (not experimental_unproven and (rule[6] or rule[8] is not None))
         ):
-            raise ValueError("budget/capture/lazy/temperature is not supported")
+            raise ValueError("capture/temperature is not supported")
+    expressions, required_ast = _dispatch_ast_expressions(grammar)
+    if require_clean:
+        for expr_id, (expr_type, payload) in enumerate(expressions):
+            if expr_id not in required_ast and (expr_type != 5 or payload):
+                raise ValueError("unneeded source AST payload has not been removed")
     fsms = grammar["per_rule_fsms"]
     if not isinstance(fsms, list) or len(fsms) != len(rules):
         raise ValueError("per-rule FSMs required")
@@ -239,7 +419,6 @@ def validate_optimized_grammar(
             len(rules),
             experimental_unproven=experimental_unproven,
         )
-    references, calls = [], []
     for entry in fsms:
         if (
             not isinstance(entry, list)
@@ -262,52 +441,15 @@ def validate_optimized_grammar(
             for value in [shared_edge_count, *entry[1:]]
         ):
             raise ValueError("invalid FSM size metadata")
-        local_references, local_calls = set(), []
-        adjacency, indptr = fsm["edges"]["data_"], fsm["edges"]["indptr_"]
-        for state in reachable_states(fsm, start):
-            for lower, upper, target in adjacency[indptr[state] : indptr[state + 1]]:
-                if lower == -2:
-                    local_references.add(upper)
-                    local_calls.append((upper, lower, target))
-                elif lower == -4:
-                    ref = fsm["edge_aux_data"][upper]
-                    local_references.add(ref)
-                    local_calls.append((ref, lower, target))
-        references.append(local_references)
-        calls.append(local_calls)
-    # Determine mutual recursion without expanding any byte cycle. Within an
-    # SCC every recursive call must be tail-linear. Nonrecursive dependencies
-    # are regular by induction; their concatenation/repetition remains regular.
-    reachable_rules = []
-    for rule_id in range(len(rules)):
-        seen, stack = set(), list(references[rule_id])
-        while stack:
-            ref = stack.pop()
-            if ref not in seen:
-                seen.add(ref)
-                stack.extend(references[ref] - seen)
-        reachable_rules.append(seen)
-    for rule_id, local_calls in enumerate(calls):
-        if experimental_unproven:
-            # A recursive graph is structurally valid. Its actual compiler
-            # result, not membership in the existing proof, decides this test.
-            continue
-        fsm, _, ends, _, _ = fsms[rule_id][0]
-        adjacency, indptr = fsm["edges"]["data_"], fsm["edges"]["indptr_"]
-        for ref, kind, continuation in local_calls:
-            if rule_id not in reachable_rules[ref] and ref != rule_id:
-                continue
-            if kind != -2:
-                raise ValueError("recursive repeat call is outside the regular proof")
-            suffix_states = reachable_states(fsm, continuation)
-            if not suffix_states.intersection(ends):
-                raise ValueError("recursive call has no epsilon completion")
-            for state in suffix_states:
-                if any(
-                    edge[0] != -1
-                    for edge in adjacency[indptr[state] : indptr[state + 1]]
-                ):
-                    raise ValueError("non-tail recursion requires a non-FSM proof")
+    # Derive every reachable call and its actual RuleRef/RepeatRef return role.
+    # Runtime import compares this independent result with the native plan.
+    calls = expected_rule_calls(grammar)
+    if not experimental_unproven and any(
+        call["recursive"] and call["edge_kind"] == -4 for call in calls
+    ):
+        # Dynamic repeat_count is an additional stack dimension. Keep it out of
+        # the RuleRef non-tail uplift until its own differential proof exists.
+        raise ValueError("recursive RepeatRef remains outside the strict CFG proof")
     if any(
         type(value) is not int or not 0 <= value < len(rules)
         for value in grammar["allow_empty_rule_ids"]
@@ -315,8 +457,54 @@ def validate_optimized_grammar(
         raise ValueError("invalid nullable rule")
 
 
-def _translate_fsm(original: dict, permutation: BytePermutation) -> dict:
-    result = copy.deepcopy(original)
+def _dispatch_ast_expressions(grammar: dict) -> tuple[list[tuple[int, list[int]]], set[int]]:
+    """Return expressions and exactly the AST slots native dispatch still reads.
+
+    Every other optimized expression is executable only through its per-rule
+    FSM. In particular Regex and Substring source payloads must not survive in
+    the mixed artifact. Native string dispatch needs its body, trigger byte
+    strings, exclude Choices node, and exclude byte strings; token dispatch
+    needs only its ID-domain body.
+    """
+    data, pointers = grammar["grammar_expr_data"], grammar["grammar_expr_indptr"]
+    expressions = [
+        (data[start], data[start + 2 : start + 2 + data[start + 1]])
+        for start in pointers
+    ]
+    required: set[int] = set()
+    for rule in grammar["rules"]:
+        body_id = rule[1]
+        expr_type, payload = expressions[body_id]
+        if expr_type == 11:
+            required.add(body_id)
+            continue
+        if expr_type != 7:
+            continue
+        if len(payload) < 2 or (len(payload) - 2) % 2:
+            raise ValueError("invalid TagDispatch AST payload")
+        required.add(body_id)
+        for offset in range(0, len(payload) - 2, 2):
+            tag_id, rule_id = payload[offset : offset + 2]
+            if not 0 <= tag_id < len(expressions) or expressions[tag_id][0] != 0:
+                raise ValueError("TagDispatch trigger is not a byte string")
+            if not 0 <= rule_id < len(grammar["rules"]):
+                raise ValueError("TagDispatch rule reference is invalid")
+            required.add(tag_id)
+        exclude_id = payload[-1]
+        if not 0 <= exclude_id < len(expressions) or expressions[exclude_id][0] != 6:
+            raise ValueError("TagDispatch excludes are not Choices")
+        required.add(exclude_id)
+        for child_id in expressions[exclude_id][1]:
+            if not 0 <= child_id < len(expressions) or expressions[child_id][0] != 0:
+                raise ValueError("TagDispatch exclude is not a byte string")
+            required.add(child_id)
+    return expressions, required
+
+
+def _translate_fsm(
+    original: dict, permutation: BytePermutation, *, _consume: bool = False
+) -> dict:
+    result = original if _consume else copy.deepcopy(original)
     edges, pointers = original["edges"]["data_"], original["edges"]["indptr_"]
     new_edges, new_pointers = [], [0]
     for state in range(len(pointers) - 1):
@@ -337,17 +525,31 @@ def _translate_fsm(original: dict, permutation: BytePermutation) -> dict:
 
 
 def translate_optimized_grammar(
-    original: dict, permutation: BytePermutation, *, experimental_unproven: bool = False
+    original: dict,
+    permutation: BytePermutation,
+    *,
+    experimental_unproven: bool = False,
+    _consume: bool = False,
 ) -> dict:
-    """Relabel executable graphs and remove all unneeded source AST spellings."""
+    """Relabel executable graphs and native dynamic-dispatch AST byte strings.
+
+    The public default remains non-mutating. Internal trusted-build callers may
+    consume an ephemeral prepared value only after all original-value checks.
+    """
+    if type(_consume) is not bool:
+        raise TypeError("_consume must be a bool")
     validate_optimized_grammar(
         original, require_clean=False, experimental_unproven=experimental_unproven
     )
-    result = copy.deepcopy(original)
+    result = original if _consume else copy.deepcopy(original)
     if original["complete_fsm"] is not None:
-        result["complete_fsm"] = _translate_fsm(original["complete_fsm"], permutation)
+        result["complete_fsm"] = _translate_fsm(
+            original["complete_fsm"], permutation, _consume=_consume
+        )
     for entry in result["per_rule_fsms"]:
-        entry[0][0] = _translate_fsm(entry[0][0], permutation)
+        # The non-consuming path already owns this deep-copied FSM; the
+        # consuming path explicitly owns the ephemeral original.
+        entry[0][0] = _translate_fsm(entry[0][0], permutation, _consume=True)
         fsm = entry[0][0]
         entry[0][4] = fsm["edge_num"]
         indptr = fsm["edges"]["indptr_"]
@@ -356,16 +558,85 @@ def translate_optimized_grammar(
         entry[1] = sum(
             indptr[s + 1] - indptr[s] for s in reachable_states(fsm, entry[0][1])
         )
-    count = len(result["grammar_expr_indptr"])
-    result["grammar_expr_data"] = [5, 0] * count
-    result["grammar_expr_indptr"] = list(range(0, 2 * count, 2))
+    # Keep exactly the native dispatch AST closure. Replace every other slot,
+    # including Regex/Substring raw source payloads, with the historical empty
+    # Sequence placeholder. Expression IDs and rule body/lookahead IDs remain
+    # stable while all unneeded source bytes are physically absent.
+    expressions, required_ast = _dispatch_ast_expressions(original)
+    translated_data: list[int] = []
+    translated_pointers: list[int] = []
+    for expr_id, (expr_type, payload) in enumerate(expressions):
+        translated_pointers.append(len(translated_data))
+        if expr_id not in required_ast:
+            expr_type, payload = 5, []
+        elif expr_type == 0:
+            payload = list(permutation.apply(bytes(payload)))
+        # Dispatch rule/expression references and TokenTagDispatch IDs remain
+        # in their native domains and are never byte-permuted.
+        translated_data.extend([expr_type, len(payload), *payload])
+    result["grammar_expr_data"] = translated_data
+    result["grammar_expr_indptr"] = translated_pointers
     for index, rule in enumerate(result["rules"]):
         rule[0] = f"r{index}"
     validate_optimized_grammar(result, experimental_unproven=experimental_unproven)
     return result
 
 
-def translate_compilation_plan(original: dict, permutation: BytePermutation) -> dict:
+_FLAT_PLAN_VECTOR_FIELDS = frozenset(
+    {"sorted_token_ids", "trie_subtree_nodes_range"}
+)
+
+
+def _clone_plan_json_value(value, memo):
+    """Clone JSON containers without dispatching deepcopy for every scalar."""
+    if type(value) is list:
+        existing = memo.get(id(value))
+        if existing is not None:
+            return existing
+        result = []
+        memo[id(value)] = result
+        result.extend(_clone_plan_json_value(item, memo) for item in value)
+        return result
+    if type(value) is dict:
+        existing = memo.get(id(value))
+        if existing is not None:
+            return existing
+        result = {}
+        memo[id(value)] = result
+        for key, item in value.items():
+            result[key] = _clone_plan_json_value(item, memo)
+        return result
+    if value is None or type(value) in (bool, int, float, str):
+        return value
+    # Native plan values are JSON. Preserve the historical behavior for any
+    # unexpected Python extension values instead of sharing mutable objects.
+    return copy.deepcopy(value, memo)
+
+
+def _clone_compilation_plan(original: dict) -> dict:
+    """Deep-independent plan copy with native vector fast paths.
+
+    The native plan ABI guarantees these two fields are flat vector<int64_t>.
+    Copy their list containers directly; recursively clone every other mutable
+    subtree. No mutable container is shared between the input and the result.
+    """
+    result = {}
+    memo = {id(original): result}
+    for key, value in original.items():
+        if key in _FLAT_PLAN_VECTOR_FIELDS and type(value) is list:
+            cloned = memo.get(id(value))
+            if cloned is None:
+                cloned = value.copy()
+                memo[id(value)] = cloned
+            result[key] = cloned
+        else:
+            result[key] = _clone_plan_json_value(value, memo)
+    return result
+
+
+def translate_compilation_plan(
+    original: dict, permutation: BytePermutation, *, _consume: bool = False
+) -> dict:
     """Translate byte predicates and queries; preserve their original meaning.
 
     Character budgets count original UTF-8 codepoint starts. Applying the
@@ -373,7 +644,9 @@ def translate_compilation_plan(original: dict, permutation: BytePermutation) -> 
     for ASCII text. Transport the predicate's set image alongside the graph;
     the compiler and runtime can then count without restoring original bytes.
     """
-    result = copy.deepcopy(original)
+    if type(_consume) is not bool:
+        raise TypeError("_consume must be a bool")
+    result = original if _consume else _clone_compilation_plan(original)
     result["ascii_bytes"] = [
         permutation.table[value] for value in original["ascii_bytes"]
     ]

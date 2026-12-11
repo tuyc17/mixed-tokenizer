@@ -9,7 +9,13 @@ from tokenizers import Tokenizer
 from transformers import BatchEncoding, TokenizersBackend
 
 from .codec import parse_json, require_keys
-from .deployment import LEGACY_DEPLOYMENT_FORMAT, load_deployment
+from .deployment import (
+    LEGACY_DEPLOYMENT_FORMAT,
+    load_deployment,
+    validate_qwen3_reasoning_ids,
+)
+from .legacy_bindings import validate_legacy_parser_bindings
+from .parser_bindings import validate_parser_terminal_bindings
 from .runtime import MixedTokenizer
 from .transport import MAX_INPUT_BYTES, bytes_to_carrier, encode_envelope
 
@@ -56,9 +62,9 @@ class MixedVllmTokenizer(TokenizersBackend):
             "input_contract": "mixed-input-v1",
             "output_contract": "mixed-pua-byte-carrier-v1",
             "profile_id": mixed.profile_id,
-            "bos_token_id": mixed.control_ids["generation_bos"][0],
+            "bos_token_id": next(iter(mixed.control_ids["generation_bos"]), None),
             "eos_token_id": mixed.control_ids["tokenizer_eos"][0],
-            "pad_token_id": mixed.control_ids["generation_pad"][0],
+            "pad_token_id": next(iter(mixed.control_ids["generation_pad"]), None),
         }
         # V1's 512 was test-model metadata, never a BPE limit. Retain its exact
         # read-only format (and public attribute) so old checksummed bundles
@@ -68,8 +74,21 @@ class MixedVllmTokenizer(TokenizersBackend):
         if manifest["format"] == LEGACY_DEPLOYMENT_FORMAT:
             expected_config["model_max_length"] = 512
             length_metadata["model_max_length"] = 512
+        raw_config = parse_json(blobs["tokenizer_config.json"])
+        reasoning_ids = raw_config.get("qwen3_reasoning_token_ids")
+        if reasoning_ids is not None:
+            reasoning_ids = validate_qwen3_reasoning_ids(mixed, reasoning_ids)
+            expected_config["qwen3_reasoning_token_ids"] = reasoning_ids
+        parser_bindings = raw_config.get("parser_terminal_bindings")
+        if parser_bindings is not None:
+            parser_bindings = validate_parser_terminal_bindings(mixed, parser_bindings)
+            expected_config["parser_terminal_bindings"] = parser_bindings
+        legacy_bindings = raw_config.get("legacy_parser_bindings")
+        if legacy_bindings is not None:
+            legacy_bindings = validate_legacy_parser_bindings(mixed, legacy_bindings)
+            expected_config["legacy_parser_bindings"] = legacy_bindings
         config = require_keys(
-            parse_json(blobs["tokenizer_config.json"]),
+            raw_config,
             set(expected_config),
             "tokenizer configuration",
         )
@@ -98,9 +117,17 @@ class MixedVllmTokenizer(TokenizersBackend):
             raise ValueError("decoder ID/bytes mapping differs from the bound profile")
         super().__init__(
             tokenizer_object=backend,
-            bos_token=bytes_to_carrier(mixed.token_bytes(config["bos_token_id"])),
+            bos_token=(
+                bytes_to_carrier(mixed.token_bytes(config["bos_token_id"]))
+                if config["bos_token_id"] is not None
+                else None
+            ),
             eos_token=bytes_to_carrier(mixed.token_bytes(config["eos_token_id"])),
-            pad_token=bytes_to_carrier(mixed.token_bytes(config["pad_token_id"])),
+            pad_token=(
+                bytes_to_carrier(mixed.token_bytes(config["pad_token_id"]))
+                if config["pad_token_id"] is not None
+                else None
+            ),
             extra_special_tokens=[
                 bytes_to_carrier(mixed.token_bytes(tid))
                 for tid in sorted(mixed.special_ids)
@@ -113,6 +140,24 @@ class MixedVllmTokenizer(TokenizersBackend):
             truncation_side=truncation_side,
         )
         self.mixed = mixed
+        self.qwen3_reasoning_token_ids = reasoning_ids or {}
+        self.parser_terminal_bindings = parser_bindings or {}
+        self.legacy_parser_bindings = legacy_bindings or {"format": "mixed-legacy-parser-bindings-v1", "configs": {}}
+        self.smolvlm_media = mixed.smolvlm_media
+        if mixed.smolvlm_media is not None:
+            controls = mixed.smolvlm_media
+            self.image_token = bytes_to_carrier(
+                mixed.token_bytes(controls["image_token_id"])
+            )
+            self.fake_image_token = bytes_to_carrier(
+                mixed.token_bytes(controls["fake_image_token_id"])
+            )
+            self.global_image_token = bytes_to_carrier(
+                mixed.token_bytes(controls["global_image_token_id"])
+            )
+            self.end_of_utterance_token = bytes_to_carrier(
+                mixed.token_bytes(controls["end_of_utterance_id"])
+            )
         self.deployment_directory = directory
         self.name_or_path = str(directory)
         if set(self.all_special_ids) != mixed.special_ids:

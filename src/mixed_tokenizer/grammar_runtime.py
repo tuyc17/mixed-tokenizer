@@ -38,7 +38,10 @@ from .grammar_ir import (
     PROFILE_FORMAT,
     SERIALIZER_VERSION,
     XGRAMMAR_COMMIT,
+    expected_rule_calls,
+    expected_scanable_states,
     layout_digest,
+    requires_stack_contract,
     validate_optimized_grammar,
 )
 from .grammar_options import normalize_frontend_options
@@ -132,20 +135,29 @@ def _same_digest(value: object, expected: str, label: str) -> None:
         raise ValueError(f"{label} mismatch")
 
 
-def _digest_and_retain_fields(payload: dict, fields: dict[str, str]) -> str:
-    """Hash the canonical payload while retaining the two compiler inputs.
+def _digest_and_retain_fields(
+    payload: dict,
+    fields: dict[str, str],
+    retained_names: frozenset[str] = frozenset({"grammar_json", "plan_json"}),
+) -> str:
+    """Hash canonical payload and retain only explicitly requested nested inputs.
 
     Canonical JSON sorts object keys and joins encoded key/value pairs with
     comma and colon. Applying that rule at the payload's top level produces
     exactly the bytes hashed by ``digest_json(payload)``. Each nested value is
     still encoded by the existing strict canonical serializer. Keeping the
-    Grammar/Plan strings here avoids encoding their large arrays a second time
-    when publishing the immutable snapshot; it does not trust raw file spelling
-    or skip the checksum, duplicate-key parser, or later semantic checks.
+    requested Grammar/Plan or TokenizerInfo strings here avoids encoding their
+    large arrays a second time; it does not trust raw file spelling or skip the
+    checksum, duplicate-key parser, or later semantic checks.
 
-    ``fields`` is a new call-local dictionary. A caller must publish it only
-    after all envelope and Grammar validation succeeds.
+    ``fields`` is a new call-local dictionary. ``retained_names`` must be an
+    immutable field whitelist owned by the caller, never artifact input. A
+    caller must publish retained values only after all validation succeeds.
     """
+    if not isinstance(retained_names, frozenset) or not all(
+        type(name) is str for name in retained_names
+    ):
+        raise TypeError("retained field names must be an immutable string set")
     digest = hashlib.sha256()
     digest.update(b"{")
     for index, name in enumerate(sorted(payload)):
@@ -155,7 +167,7 @@ def _digest_and_retain_fields(payload: dict, fields: dict[str, str]) -> str:
         digest.update(b":")
         encoded = canonical_json(payload[name])
         digest.update(encoded)
-        if name in ("grammar_json", "plan_json"):
+        if name in retained_names:
             fields[name] = encoded.decode("ascii")
     digest.update(b"}")
     return digest.hexdigest()
@@ -166,6 +178,7 @@ def _read_envelope(
     *,
     no_follow: bool = False,
     retained_fields: dict[str, str] | None = None,
+    retained_names: frozenset[str] = frozenset({"grammar_json", "plan_json"}),
 ) -> tuple[dict, str]:
     # Parse and hash one buffer, not two file reads. A replaced handle can never
     # inherit a previously validated payload merely because its path is equal.
@@ -188,7 +201,7 @@ def _read_envelope(
     checksum = (
         digest_json(payload)
         if retained_fields is None
-        else _digest_and_retain_fields(payload, retained_fields)
+        else _digest_and_retain_fields(payload, retained_fields, retained_names)
     )
     _same_digest(envelope["sha256"], checksum, "grammar envelope checksum")
     return payload, checksum
@@ -302,7 +315,12 @@ class _Profile:
 
 def _load_profile(tokenizer: Any, *, debug_validation: bool = True) -> _Profile:
     mixed = _mixed_tokenizer(tokenizer)
-    payload, checksum = _read_envelope(_profile_path(tokenizer))
+    retained_fields: dict[str, str] = {}
+    payload, checksum = _read_envelope(
+        _profile_path(tokenizer),
+        retained_fields=retained_fields,
+        retained_names=frozenset({"tokenizer_info"}),
+    )
     require_keys(payload, _PROFILE_KEYS, "grammar profile")
     _validate_version(payload, PROFILE_FORMAT)
     if payload["profile_id"] != mixed.profile_id:
@@ -346,7 +364,9 @@ def _load_profile(tokenizer: Any, *, debug_validation: bool = True) -> _Profile:
         actual_layout,
         digest_json(options),
         width,
-        canonical_json(ti).decode("ascii"),
+        # Canonicalized once by the checksum pass; publish only after every
+        # profile, TokenizerInfo and layout check above has succeeded.
+        retained_fields["tokenizer_info"],
     )
 
 
@@ -398,6 +418,97 @@ def _scanable_states(
     return result
 
 
+def _initial_parser_state(value: object, grammar: dict, label: str) -> list:
+    """Check a serialized ParserState from a zero-byte, parentless initial row."""
+    state = _list(value, label)
+    if len(state) != 10 or any(type(item) is not int for item in state):
+        raise ValueError(f"invalid {label}")
+    rule = state[0]
+    if not 0 <= rule < len(grammar["rules"]):
+        raise ValueError(f"invalid {label} rule")
+    if state[1] != grammar["rules"][rule][1]:
+        raise ValueError(f"invalid {label} sequence")
+    count = len(grammar["per_rule_fsms"][rule][0][0]["edges"]["indptr_"]) - 1
+    if not 0 <= state[2] < count or state[3] not in {-1, 0}:
+        raise ValueError(f"invalid {label} position")
+    if state[5] < 0 or state[6] < 0:
+        raise ValueError(f"invalid {label} substate")
+    return state
+
+
+def _validate_stack_contract(
+    plan: dict, grammar: dict, *, experimental_unproven: bool
+) -> None:
+    """Independently validate call returns and the parentless Earley-stack ABI.
+
+    Native import additionally reconstructs every initial row on the mixed
+    grammar. No concrete request-time parent stack is accepted into this plan or
+    into a cross-Grammar cache key: those candidates remain adaptive/uncertain.
+    """
+    calls = expected_rule_calls(grammar)
+    has_calls = "rule_calls" in plan
+    has_observers = "stack_observers" in plan
+    if not has_calls and not has_observers:
+        if requires_stack_contract(calls) and not experimental_unproven:
+            raise ValueError("non-tail recursion lacks its rule-call/stack contract")
+        return
+    if not has_calls or not has_observers:
+        raise ValueError("partial rule-call/stack contract")
+    if plan["rule_calls"] != calls:
+        raise ValueError("rule-call/return contract differs from optimized Grammar")
+
+    expected_states = expected_scanable_states(grammar)
+    observers = _list(plan["stack_observers"], "initial-stack observers")
+    if len(observers) != len(expected_states):
+        raise ValueError("initial-stack observer coverage mismatch")
+    expected_keys = set(expected_states)
+    return_links = {
+        (call["callee_rule_id"], call["caller_rule_id"], call["return_state_id"])
+        for call in calls
+    }
+    observed = 0
+    for index, observer in enumerate(observers):
+        observer = require_keys(
+            observer,
+            {
+                "rule_id",
+                "state_id",
+                "initial_completed",
+                "scanable_states",
+                "parent_links",
+            },
+            "initial-stack observer",
+        )
+        key = (
+            require_int(observer["rule_id"], "stack rule ID", len(grammar["rules"])),
+            require_int(observer["state_id"], "stack state ID", 1 << 31),
+        )
+        if key != expected_states[index]:
+            raise ValueError("initial-stack observer order/coverage mismatch")
+        _bool(observer["initial_completed"], "initial-stack completion")
+        states = _list(observer["scanable_states"], "initial scanable states")
+        links = _list(observer["parent_links"], "initial return links")
+        observed += len(states) + len(links)
+        if observed > _MAX_OBSERVER_NODES:
+            raise ValueError("initial-stack observer limit exceeded")
+        for value in states:
+            state = _initial_parser_state(value, grammar, "initial scanable state")
+            if (state[0], state[2]) not in expected_keys:
+                raise ValueError("initial scanable state is not native-scanable")
+        for link in links:
+            link = require_keys(
+                link, {"callee_rule_id", "parent_state"}, "initial return link"
+            )
+            callee = require_int(
+                link["callee_rule_id"], "return callee rule", len(grammar["rules"])
+            )
+            parent = _initial_parser_state(
+                link["parent_state"], grammar, "initial return parent"
+            )
+            if (callee, parent[0], parent[2]) not in return_links:
+                raise ValueError("initial return link has no matching call/continuation")
+
+
 def _validate_plan(
     plan: object,
     grammar: dict,
@@ -405,7 +516,9 @@ def _validate_plan(
     *,
     experimental_unproven: bool = False,
 ) -> dict:
-    plan = _validate_plan_fields(plan, grammar)
+    plan = _validate_plan_fields(
+        plan, grammar, experimental_unproven=experimental_unproven
+    )
     if plan["format"] != "xgrammar-mixed-byte-plan-v1":
         raise ValueError("unsupported byte compilation plan format")
     width = require_int(plan["vocab_size"], "plan vocabulary width", 1 << 24)
@@ -458,9 +571,7 @@ def _validate_plan(
             edge[0] >= 0
             for edge in graph["edges"]["data_"][offsets[key[1]] : offsets[key[1] + 1]]
         )
-        if not ranges and not (
-            experimental_unproven and count == 0 and not has_byte_edge
-        ):
+        if not ranges and not (count == 0 and not has_byte_edge):
             raise ValueError("missing candidate ranges")
         previous_end = actual_count = 0
         for pair in ranges:
@@ -534,7 +645,9 @@ def _validate_plan(
     return plan
 
 
-def _validate_plan_fields(plan: object, grammar: dict) -> dict:
+def _validate_plan_fields(
+    plan: object, grammar: dict, *, experimental_unproven: bool = False
+) -> dict:
     """Validate the small semantic payload on every first artifact import.
 
     Old FSM plans remain valid. A mixed character-budget plan without the new
@@ -542,31 +655,36 @@ def _validate_plan_fields(plan: object, grammar: dict) -> dict:
     bytes reproduces the demonstrated return/fixeda budget violation. This is
     an artifact migration check, not a new proof-scope gate.
     """
-    optional = {"utf8_start_bytes"}
+    optional = {"utf8_start_bytes", "rule_calls", "stack_observers"}
     if (
         not isinstance(plan, dict)
         or not _PLAN_KEYS <= plan.keys()
         or plan.keys() - (_PLAN_KEYS | optional)
     ):
         raise ValueError("unexpected fields in byte compilation plan")
-    for field in _PLAN_KEYS - {"format", "vocab_size"}:
-        _list(plan[field], f"plan {field}")
+    for field in (_PLAN_KEYS | optional) - {"format", "vocab_size"}:
+        if field in plan:
+            _list(plan[field], f"plan {field}")
     has_budget = any(rule[5] != -1 for rule in grammar["rules"])
     if "utf8_start_bytes" not in plan:
         if has_budget:
             raise ValueError(
                 "character-budget artifact lacks byte classification; rebuild Grammar"
             )
-        return plan
-    starts = _list(plan["utf8_start_bytes"], "mapped UTF-8 codepoint starts")
-    if (
-        len(starts) != 192
-        or len({require_int(value, "UTF-8 start byte", 256) for value in starts}) != 192
-        or starts[:128] != plan["ascii_bytes"]
-    ):
-        raise ValueError(
-            "character-start predicate must bind 192 distinct mapped bytes"
-        )
+    else:
+        starts = _list(plan["utf8_start_bytes"], "mapped UTF-8 codepoint starts")
+        if (
+            len(starts) != 192
+            or len({require_int(value, "UTF-8 start byte", 256) for value in starts})
+            != 192
+            or starts[:128] != plan["ascii_bytes"]
+        ):
+            raise ValueError(
+                "character-start predicate must bind 192 distinct mapped bytes"
+            )
+    _validate_stack_contract(
+        plan, grammar, experimental_unproven=experimental_unproven
+    )
     return plan
 
 
@@ -652,7 +770,9 @@ def _load_grammar(
     grammar = payload["grammar_json"]
     try:
         validate_optimized_grammar(grammar, experimental_unproven=artifact_experimental)
-        plan = _validate_plan_fields(payload["plan_json"], grammar)
+        plan = _validate_plan_fields(
+            payload["plan_json"], grammar, experimental_unproven=artifact_experimental
+        )
         if (
             plan["format"] != "xgrammar-mixed-byte-plan-v1"
             or type(plan["vocab_size"]) is not int
@@ -924,14 +1044,23 @@ def _artifact_registry(
     return registry
 
 
-def validate_mixed_handle(tokenizer: Any, handle: str) -> None:
-    """Bind an opaque handle before scheduling, without invoking the compiler.
+def validate_mixed_handle(tokenizer: Any, handle: str) -> str:
+    """Validate the artifact-selected backend without invoking its compiler.
 
-    Default validation reuses immutable, content-addressed snapshots. Debug
-    validation reads current files on every call. Each process has its own
-    registry and performs the same first-import binding checks.
+    mgram retains the existing XGrammar registry/hot path. lgram uses an
+    independent prepared-byte registry and never requires an XGrammar profile.
+    The returned canonical backend is artifact-directed; callers cannot use it
+    to retry a failed artifact on the other backend.
     """
-    _artifact_registry(tokenizer).snapshot(tokenizer, handle)
+    if isinstance(handle, str) and handle.startswith("mgram_"):
+        _artifact_registry(tokenizer).snapshot(tokenizer, handle)
+        return "xgrammar"
+    if isinstance(handle, str) and handle.startswith("lgram_"):
+        from .lgram_runtime import validate_lgram_handle
+
+        validate_lgram_handle(tokenizer, handle)
+        return "guidance"
+    raise ValueError("invalid serialized grammar handle")
 
 
 @dataclass(frozen=True)

@@ -24,7 +24,12 @@ HANDLE = "mgram_" + "a" * 64
 
 def _mixed_tokenizer_stub():
     return types.SimpleNamespace(
-        mixed=types.SimpleNamespace(control_ids={"generation_eos": [248046, 248044]})
+        mixed=types.SimpleNamespace(
+            control_ids={
+                "generation_eos": [248046, 248044],
+                "tokenizer_eos": [248046],
+            }
+        )
     )
 
 
@@ -38,6 +43,13 @@ def _request_params(**overrides):
     return SamplingParams(
         structured_outputs=StructuredOutputsParams(serialized_grammar_handle=HANDLE),
         **overrides,
+    )
+
+
+def _effective_model_config():
+    return types.SimpleNamespace(
+        hf_config=types.SimpleNamespace(model_type="mixed-test"),
+        try_get_generation_config=lambda: {"eos_token_id": [248044, 248046]},
     )
 
 
@@ -82,7 +94,12 @@ class BridgeTests(unittest.TestCase):
     def test_valid_handle_validates_before_native_source_parsers(self):
         calls = []
         module = types.ModuleType("mixed_tokenizer.grammar_runtime")
-        module.validate_mixed_handle = lambda tok, handle: calls.append(handle)
+
+        def validate(tok, handle):
+            calls.append(handle)
+            return "xgrammar"
+
+        module.validate_mixed_handle = validate
         p = _request_params()
         with patch.dict(sys.modules, {module.__name__: module}):
             p._validate_structured_outputs(
@@ -138,8 +155,8 @@ class BridgeTests(unittest.TestCase):
                 _mixed_tokenizer_stub(),
             )
         for bad_config, tok in (
-            (_structured_config("auto"), _mixed_tokenizer_stub()),
-            (_structured_config("guidance"), _mixed_tokenizer_stub()),
+            (_structured_config("outlines"), _mixed_tokenizer_stub()),
+            (_structured_config("lm-format-enforcer"), _mixed_tokenizer_stub()),
             (_structured_config(reasoner="qwen3"), _mixed_tokenizer_stub()),
             (_structured_config(), object()),
         ):
@@ -156,11 +173,104 @@ class BridgeTests(unittest.TestCase):
                 _mixed_tokenizer_stub(),
             )
 
-    def test_speculation_rejected_before_other_validation(self):
-        with self.assertRaisesRegex(VLLMValidationError, "speculative"):
-            _request_params().verify(
-                None, object(), _structured_config(), _mixed_tokenizer_stub()
+    def test_mixed_reasoner_is_allowed_but_logit_bias_remains_rejected(self):
+        params = _request_params()
+        with patch(
+            "mixed_tokenizer.grammar_runtime.validate_mixed_handle",
+            return_value="xgrammar",
+        ):
+            params._validate_structured_outputs(
+                types.SimpleNamespace(is_diffusion=False),
+                _structured_config(reasoner="mixed_qwen3"),
+                _mixed_tokenizer_stub(),
             )
+        with self.assertRaises(VLLMValidationError):
+            _request_params(logit_bias={248069: 100})._validate_structured_outputs(
+                types.SimpleNamespace(is_diffusion=False),
+                _structured_config(reasoner="mixed_qwen3"),
+                _mixed_tokenizer_stub(),
+            )
+
+    def test_speculation_reaches_normal_structured_output_validation(self):
+        params = _request_params()
+        speculative = object()
+        with (
+            patch.object(params, "_validate_logprobs"),
+            patch.object(params, "_validate_logit_bias"),
+            patch.object(params, "_validate_trace_replay"),
+            patch.object(params, "_validate_stop_token_ids"),
+            patch.object(params, "_validate_allowed_token_ids"),
+            patch.object(params, "_validate_spec_decode") as validate_spec,
+            patch.object(params, "_validate_diffusion"),
+            patch.object(params, "_validate_structured_outputs") as validate_output,
+        ):
+            params.verify(
+                object(), speculative, _structured_config(), _mixed_tokenizer_stub()
+            )
+        validate_spec.assert_called_once_with(speculative)
+        validate_output.assert_called_once()
+
+    def test_speculation_budget_reaches_direct_and_isolated_matchers(self):
+        for isolated in (False, True):
+            with self.subTest(isolated=isolated):
+                options = {}
+                matcher = object()
+                module = types.ModuleType("mixed_tokenizer.grammar_runtime")
+
+                class Compiler:
+                    def __init__(self, tok, size):
+                        pass
+
+                    def compile_handle(self, handle):
+                        return object()
+
+                module.MixedGrammarCompiler = Compiler
+
+                def make_matcher(ctx, **kwargs):
+                    options.update(kwargs)
+                    return matcher
+
+                engine = types.SimpleNamespace(
+                    structured_outputs_config=_structured_config(),
+                    model_config=_effective_model_config(),
+                    speculative_config=types.SimpleNamespace(
+                        num_speculative_tokens=3
+                    ),
+                    scheduler_config=types.SimpleNamespace(max_num_seqs=4),
+                )
+                created = []
+                with (
+                    patch.dict(
+                        os.environ,
+                        {"MIXED_GRAMMAR_PROCESS_ISOLATION": "1" if isolated else "0"},
+                    ),
+                    patch.dict(sys.modules, {module.__name__: module}),
+                    patch.object(
+                        backend_xgrammar,
+                        "xgr",
+                        types.SimpleNamespace(GrammarMatcher=make_matcher),
+                    ),
+                    patch(
+                        "mixed_tokenizer.process_runtime.create_process_grammar",
+                        side_effect=lambda **kwargs: created.append(kwargs) or matcher,
+                    ),
+                ):
+                    backend = backend_xgrammar.XgrammarBackend(
+                        engine, _mixed_tokenizer_stub(), 248320
+                    )
+                    grammar = backend.compile_grammar(
+                        StructuredOutputOptions.SERIALIZED_GRAMMAR,
+                        HANDLE,
+                        {248044, 248046},
+                    )
+                self.assertIs(
+                    grammar if isolated else grammar.matcher,
+                    matcher,
+                )
+                if isolated:
+                    self.assertEqual(created[0]["max_rollback_tokens"], 3)
+                else:
+                    self.assertEqual(options["max_rollback_tokens"], 3)
 
     def test_compile_handle_keeps_native_matcher_and_exact_engine_stops(self):
         calls = []
@@ -186,7 +296,7 @@ class BridgeTests(unittest.TestCase):
 
         engine = types.SimpleNamespace(
             structured_outputs_config=_structured_config(),
-            model_config=None,
+            model_config=_effective_model_config(),
             speculative_config=None,
         )
         with (
@@ -211,6 +321,13 @@ class BridgeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 backend.compile_grammar(
                     StructuredOutputOptions.REGEX, "a*", {248044, 248046}
+                )
+            backend.vllm_config.model_config = None
+            with self.assertRaisesRegex(ValueError, "effective model config"):
+                backend.compile_grammar(
+                    StructuredOutputOptions.SERIALIZED_GRAMMAR,
+                    HANDLE,
+                    {248044, 248046},
                 )
 
     def test_native_defaults_only_change_with_reference_switch(self):

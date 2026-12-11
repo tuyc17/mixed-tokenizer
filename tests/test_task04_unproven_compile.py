@@ -196,21 +196,33 @@ class UnprovenCompileTests(unittest.TestCase):
                 frontend_options_from_vllm(disabled),
             )
 
-    def test_non_fsm_reaches_real_compile_and_strict_import_stays_separate(self):
+    def test_non_tail_recursion_strict_compile_and_native_parity(self):
         text = 'root ::= expr\nexpr ::= "call(" expr ")" | "ok"'
-        with self.assertRaisesRegex(ValueError, "non-tail recursion"):
-            self.build("ebnf", text, experimental=False)
-        result = self.build("ebnf", text)
+        result = self.build("ebnf", text, experimental=False)
         tokenizer = MixedVllmTokenizer(self.token_dir)
         strict = MixedGrammarCompiler(tokenizer, 248320, experimental_unproven=False)
-        with self.assertRaisesRegex(ValueError, "explicitly enabled"):
-            strict.compile_handle(result["handle"])
-        relaxed = MixedGrammarCompiler(tokenizer, 248320, experimental_unproven=True)
+        candidate = strict.compile_handle(result["handle"])
         native = xgr.GrammarCompiler(
             self.info, max_threads=1, cache_enabled=False
         ).compile_grammar(text)
-        self.compare(native, relaxed.compile_handle(result["handle"]), "call(call(ok))")
-        self.assertIsNot(strict._registry, relaxed._registry)
+        self.assertFalse(strict.experimental_unproven)
+        self.compare(native, candidate, "call(call(ok))")
+
+        # The real target-tokenizer artifact must not accept an unfinished call.
+        prefix = self.reference.encode("call(call(ok)", add_special_tokens=False)
+        left, right = xgr.GrammarMatcher(native), xgr.GrammarMatcher(candidate)
+        for token_id in prefix:
+            self.assertTrue(left.accept_token(token_id))
+            self.assertTrue(right.accept_token(token_id))
+        a = xgr.allocate_token_bitmask(1, 248320)
+        b = xgr.allocate_token_bitmask(1, 248320)
+        left.fill_next_token_bitmask(a)
+        right.fill_next_token_bitmask(b)
+        self.assertTrue(torch.equal(a, b))
+        eos = 248046
+        self.assertFalse(int(a[0, eos // 32]) & (1 << (eos % 32)))
+        self.assertFalse(left.accept_token(eos))
+        self.assertFalse(right.accept_token(eos))
 
     def test_environment_mode_is_frozen_and_cache_on_is_rejected(self):
         tokenizer = MixedVllmTokenizer(self.token_dir)

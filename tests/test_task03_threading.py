@@ -25,6 +25,7 @@ from test_task03_grammar import (
     normalized_cache,
     source_grammar,
 )
+from unittest_reporting import report_completion_status, runner_result_entries
 
 from mixed_tokenizer.codec import canonical_json, load_json
 from mixed_tokenizer.grammar_ir import COMPILE_OPTIONS
@@ -81,9 +82,8 @@ class ThreadingEquivalenceTests(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.report["status"] = (
-            "PASS"
-            if len(cls.report["completed_tests"]) == 5
+        complete = (
+            len(cls.report["completed_tests"]) == 5
             and not cls.report["unittest_failures"]
             and not cls.report["unittest_errors"]
             and len(cls.report["hook_cases"]) == 22
@@ -92,7 +92,9 @@ class ThreadingEquivalenceTests(unittest.TestCase):
             and len(cls.report["native_defects"]) == 12
             and len(cls.report["runtime_guards"]) == 8
             and len(cls.report["repeated_diagnostics"]) == 40
-            else "INCOMPLETE"
+        )
+        cls.report["status"] = report_completion_status(
+            cls.report, complete, failed="INCOMPLETE"
         )
         cls.report["full_mask_comparisons"] = sum(
             row["full_mask_comparisons"] for row in cls.report["full_vocabulary_pairs"]
@@ -111,16 +113,14 @@ class ThreadingEquivalenceTests(unittest.TestCase):
         path.write_text(json.dumps(cls.report, ensure_ascii=False, indent=2) + "\n")
 
     def tearDown(self):
-        # A subTest failure does not abort its enclosing method.  Record the
-        # runner's actual failure/error state so a completed loop cannot turn
-        # a failed matrix into a misleading PASS artifact.
-        result = self._outcome.result
-        for name in ("failures", "errors"):
-            self.report["unittest_" + name] = [
-                str(test)
-                for test, _ in getattr(result, name)
-                if self.__class__.__name__ in str(test)
-            ]
+        # Pytest/JUnit owns failures when no unittest.TestResult is available.
+        entries = runner_result_entries(self)
+        if entries is None:
+            self.report["runner_failure_accounting"] = "pytest-junit"
+            return
+        self.report["runner_failure_accounting"] = "unittest-result"
+        for name, values in entries.items():
+            self.report["unittest_" + name] = values
 
     def compare_small_matchers(self, left, right, width, stop_ids):
         """Visit an initial state and every allowed first token (including EOS).

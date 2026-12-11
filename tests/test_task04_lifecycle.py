@@ -20,11 +20,17 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from unittest_reporting import report_completion_status, runner_result_entries
+
 import mixed_tokenizer.grammar_runtime as runtime
 from mixed_tokenizer import codec, grammar_ir
 from mixed_tokenizer.build import load_trusted_mapping
 from mixed_tokenizer.codec import canonical_json, digest_json, load_json
-from mixed_tokenizer.grammar_build import source_grammar, validate_source_schema
+from mixed_tokenizer.grammar_build import (
+    XGrammarCapabilityError,
+    source_grammar,
+    validate_source_schema,
+)
 from mixed_tokenizer.grammar_gate import semantic_gate
 from mixed_tokenizer.grammar_ir import (
     translate_compilation_plan,
@@ -106,21 +112,28 @@ class LifecycleTests(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.report["status"] = "PASS" if not cls.report["failures"] else "FAIL"
+        cls.report["status"] = report_completion_status(
+            cls.report, not cls.report["failures"], failed="FAIL"
+        )
         cls.report["source_sha256"] = hashlib.sha256(
             Path(__file__).read_bytes()
         ).hexdigest()
-        output = ROOT / "artifacts/t04d/unit-summary.json"
+        output = Path(
+            os.environ.get(
+                "MIXED_LIFECYCLE_REPORT", ROOT / "artifacts/t04d/unit-summary.json"
+            )
+        )
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(cls.report, ensure_ascii=False, indent=2) + "\n")
 
     def tearDown(self):
-        for kind in ("errors", "failures"):
-            self.report["failures"] = [
-                str(test)
-                for test, _ in getattr(self._outcome.result, kind)
-                if self.__class__.__name__ in str(test)
-            ] + self.report["failures"]
+        entries = runner_result_entries(self)
+        if entries is None:
+            self.report["runner_failure_accounting"] = "pytest-junit"
+            return
+        self.report["runner_failure_accounting"] = "unittest-result"
+        for values in entries.values():
+            self.report["failures"] = values + self.report["failures"]
 
     def publish(self, document):
         handle = "mgram_" + document["sha256"]
@@ -407,7 +420,10 @@ class LifecycleTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(ValueError, fixture):
                 semantic_gate(json.loads(package["grammar_json"]))
-        with self.assertRaisesRegex(ValueError, "F15"):
+        with self.assertRaisesRegex(
+            XGrammarCapabilityError,
+            r"^XGrammar capability incompatibility: pattern-with-length-f15$",
+        ):
             validate_source_schema("json_schema", {"pattern": "a+", "maxLength": 1})
         from vllm.exceptions import VLLMValidationError
         from vllm.sampling_params import (
