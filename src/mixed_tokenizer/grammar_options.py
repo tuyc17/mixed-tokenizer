@@ -7,6 +7,9 @@ changing only the service flag cannot repair a Grammar already built compact.
 
 from __future__ import annotations
 
+EXACT_GUIDANCE_SEMANTICS = "exact-native-token-v1"
+RELAXED_GUIDANCE_SEMANTICS = "relaxed-mixed-token-v1"
+
 NATIVE_JSON_OPTIONS = {
     "any_whitespace": True,
     "indent": None,

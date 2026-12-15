@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import json
+from dataclasses import replace
 
 from .trusted_constraints import GrammarSpec, response_format_spec
 
@@ -166,7 +167,7 @@ def _with_token_markers(
             bind(value)
 
     bind(source)
-    return GrammarSpec(spec.kind, source)
+    return replace(spec, source=source)
 
 
 def thinking_json_spec(
@@ -287,11 +288,15 @@ def native_thinking_response_spec(
                         prompt_open=prompt_state == "closed",
                     ),
                 },
+                frontend_options=(
+                    body.frontend_options if body.kind == "structural_tag" else None
+                ),
+                semantics=body.semantics,
             ),
             token_marker_ids,
         )
     if body.kind == "json_schema":
-        return thinking_json_spec(
+        wrapped = thinking_json_spec(
             body.source,
             prompt_state=prompt_state,
             thinking_max_chars=thinking_max_chars,
@@ -300,6 +305,15 @@ def native_thinking_response_spec(
             response_open=response_open if prompt_state == "open" else "",
             response_close=response_close,
             token_marker_ids=token_marker_ids,
+        )
+        return replace(
+            wrapped,
+            semantics=body.semantics,
+            frontend_options=(
+                body.frontend_options
+                if wrapped.kind == body.kind
+                else wrapped.frontend_options
+            ),
         )
     if body.kind != "structural_tag":
         raise ValueError("native thinking supports json_schema and structural_tag")
@@ -325,6 +339,11 @@ def native_thinking_response_spec(
             response_close=response_close,
         )
     return _with_token_markers(
-        GrammarSpec("structural_tag", {"type": "structural_tag", "format": format_node}),
+        GrammarSpec(
+            "structural_tag",
+            {"type": "structural_tag", "format": format_node},
+            frontend_options=body.frontend_options,
+            semantics=body.semantics,
+        ),
         token_marker_ids,
     )

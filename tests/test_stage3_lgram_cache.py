@@ -167,16 +167,31 @@ class LGramRegistryTests(unittest.TestCase):
         path.write_bytes(raw)
         environments = []
 
+        class FakeTemplate:
+            def __init__(self):
+                self.matchers = []
+
+            def create_matcher(self):
+                matcher = SimpleNamespace(is_error=lambda: False)
+                self.matchers.append(matcher)
+                return matcher
+
         class FakeEnv:
             def __init__(self, artifact, *, terminal_policy):
                 self.artifact = artifact
                 self.terminal_policy = terminal_policy
                 self.prepared = []
+                self.templates = []
                 environments.append(self)
 
-            def create_matcher(self, prepared):
+            def create_runtime_template(self, prepared):
                 self.prepared.append(prepared)
-                return SimpleNamespace(is_error=lambda: False)
+                template = FakeTemplate()
+                self.templates.append(template)
+                return template
+
+            def create_matcher(self, prepared):
+                raise AssertionError("normal mode unexpectedly bypassed the template")
 
         tokenizer = SimpleNamespace(
             mixed=self.mixed, deployment_directory=ARTIFACT.parent
@@ -191,7 +206,14 @@ class LGramRegistryTests(unittest.TestCase):
         self.assertEqual(len(environments), 1)
         self.assertEqual(environments[0].artifact, ARTIFACT.read_bytes())
         self.assertEqual(environments[0].terminal_policy, "stock-hf")
-        self.assertEqual(environments[0].prepared, [raw, raw])
+        self.assertEqual(environments[0].prepared, [raw])
+        self.assertEqual(len(environments[0].templates), 1)
+        self.assertEqual(len(environments[0].templates[0].matchers), 2)
+        self.assertIsNot(
+            environments[0].templates[0].matchers[0],
+            environments[0].templates[0].matchers[1],
+        )
+        self.assertEqual(compiler.template_cache_info["hits"], 1)
 
 
 if __name__ == "__main__":

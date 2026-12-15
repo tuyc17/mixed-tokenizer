@@ -11,20 +11,37 @@ import os
 import threading
 import time
 from collections import OrderedDict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
 from .codec import digest_json
-from .grammar_build import TrustedBuildContext, _model_profile_identity, build_grammar
-from .grammar_options import normalize_frontend_options
-
+from .grammar_build import (
+    TrustedBuildContext,
+    XGrammarCapabilityError,
+    _model_profile_identity,
+    build_grammar,
+)
+from .grammar_options import (
+    EXACT_GUIDANCE_SEMANTICS,
+    RELAXED_GUIDANCE_SEMANTICS,
+    normalize_frontend_options,
+)
 
 @dataclass(frozen=True)
 class GrammarSpec:
     kind: str
     source: str | dict | list
     frontend_options: dict | None = None
+    semantics: str | None = None
+
+
+@dataclass(frozen=True)
+class CompilationRoute:
+    """Per-request compilation route; never stored as a global backend lock."""
+
+    backend: str | None = None
+    target: str | None = None
 
 
 def response_format_spec(response_format: Any) -> GrammarSpec | None:
@@ -199,38 +216,54 @@ class TrustedGrammarFactory:
         result["prepare_and_export_seconds"] = time.perf_counter() - started
         return result
 
-    def compile(self, spec: GrammarSpec | None) -> dict | None:
-        if spec is None:
-            return None
-        if os.getpid() != self._pid:
-            raise RuntimeError("TrustedGrammarFactory cannot be reused after fork")
-        started = time.perf_counter()
-        backend = self.backend
+    @staticmethod
+    def _candidates(backend: str, semantics: str | None) -> list[tuple[str, str, str]]:
         if backend not in {"xgrammar", "guidance", "auto"}:
             raise ValueError("backend must be xgrammar, guidance, or auto")
-        output_dir = Path(self.output_dir)
-        profile = Path(self.profile)
-        options = normalize_frontend_options(spec.kind, spec.frontend_options)
-        identity = digest_json({
-            "source_dir": str(self.source_dir.resolve()),
-            "artifact": str(self.artifact.resolve()),
-            "trusted_map": str(self.trusted_map.resolve()),
-            "profile": str(profile.resolve()),
-            "model_profile": _model_profile_identity(self.model_profile),
-        })
-        context = self._current_context(identity)
+        if semantics not in {None, EXACT_GUIDANCE_SEMANTICS, RELAXED_GUIDANCE_SEMANTICS}:
+            raise ValueError("unknown Guidance grammar semantics")
+        if backend == "xgrammar":
+            if semantics == RELAXED_GUIDANCE_SEMANTICS:
+                raise ValueError("XGrammar supports exact semantics only")
+            return [("xgrammar", EXACT_GUIDANCE_SEMANTICS, "explicit")]
+        if backend == "guidance":
+            effective = semantics or RELAXED_GUIDANCE_SEMANTICS
+            return [("guidance", effective, "explicit")]
+        if semantics == RELAXED_GUIDANCE_SEMANTICS:
+            return [("guidance", RELAXED_GUIDANCE_SEMANTICS, "auto")]
+        fallback = semantics or RELAXED_GUIDANCE_SEMANTICS
+        return [
+            ("xgrammar", EXACT_GUIDANCE_SEMANTICS, "auto"),
+            ("guidance", fallback, "auto_fallback"),
+        ]
+
+    def _compile_candidate(
+        self,
+        spec: GrammarSpec,
+        *,
+        backend: str,
+        semantics: str,
+        target: str | None,
+        options: dict,
+        context: TrustedBuildContext,
+        output_dir: Path,
+        profile: Path,
+        started: float,
+    ) -> dict:
         direct_tail = {
             name: os.environ.get(name)
             for name in (
                 "MIXED_LLG_DIRECT_TAIL_MAX_STATES",
                 "MIXED_LLG_DIRECT_TAIL_MAX_DEPTH",
             )
-        } if backend in {"guidance", "auto"} else None
+        } if backend == "guidance" else None
         key = digest_json({
-            "cache_version": "trusted-xgrammar-edge-v1",
+            "cache_version": "trusted-edge-backend-route-v2",
             "binding": context.identity,
             "profile": str(profile.resolve()),
             "backend": backend,
+            "semantics": semantics,
+            "target": target,
             "output_dir": str(output_dir.resolve()),
             "kind": spec.kind,
             "source": spec.source,
@@ -238,14 +271,18 @@ class TrustedGrammarFactory:
             "direct_tail_environment": direct_tail,
             "gzip_diagnostics": os.environ.get(
                 "MIXED_GRAMMAR_GZIP_DIAGNOSTICS", "0"
-            ) if backend in {"xgrammar", "auto"} else None,
+            ),
         })
         cached = self._lookup(key, started)
         if cached is not None:
+            if cached.get("backend") != backend or cached.get("semantics") != semantics:
+                raise RuntimeError("cached grammar backend or semantics mismatch")
             return cached
         with self._build_lock:
             cached = self._lookup(key, started)
             if cached is not None:
+                if cached.get("backend") != backend or cached.get("semantics") != semantics:
+                    raise RuntimeError("cached grammar backend or semantics mismatch")
                 return cached
             built = build_grammar(
                 context.source_dir,
@@ -257,10 +294,18 @@ class TrustedGrammarFactory:
                 output_dir,
                 frontend_options=spec.frontend_options,
                 backend=backend,
+                guidance_semantics=semantics,
                 model_profile=self.model_profile,
                 _context=context,
             )
-            result = {"kind": spec.kind, **built}
+            if built.get("backend") != backend:
+                raise RuntimeError("compiled grammar backend differs from its route")
+            result = {
+                "kind": spec.kind,
+                **built,
+                "backend": backend,
+                "semantics": semantics,
+            }
             with self._cache_lock:
                 self._cache[key] = copy.deepcopy(result)
                 self._cache.move_to_end(key)
@@ -268,8 +313,93 @@ class TrustedGrammarFactory:
                     self._cache.popitem(last=False)
             return result
 
-    def response_format(self, response_format: Any) -> dict | None:
-        return self.compile(response_format_spec(response_format))
+    def compile(
+        self,
+        spec: GrammarSpec | None,
+        *,
+        route: CompilationRoute | None = None,
+    ) -> dict | None:
+        """Compile one independently routed request without a global backend lock."""
+        if spec is None:
+            return None
+        if os.getpid() != self._pid:
+            raise RuntimeError("TrustedGrammarFactory cannot be reused after fork")
+        if route is None:
+            route = CompilationRoute()
+        if not isinstance(route, CompilationRoute):
+            raise TypeError("route must be a CompilationRoute or None")
+        backend = self.backend if route.backend is None else route.backend
+        if route.target is not None and (
+            not isinstance(route.target, str) or not route.target
+        ):
+            raise ValueError("route target must be a nonempty string or None")
+        candidates = self._candidates(backend, spec.semantics)
+        started = time.perf_counter()
+        output_dir = Path(self.output_dir)
+        profile = Path(self.profile)
+        options = normalize_frontend_options(spec.kind, spec.frontend_options)
+        identity = digest_json({
+            "source_dir": str(self.source_dir.resolve()),
+            "artifact": str(self.artifact.resolve()),
+            "trusted_map": str(self.trusted_map.resolve()),
+            "profile": str(profile.resolve()),
+            "model_profile": _model_profile_identity(self.model_profile),
+        })
+        context = self._current_context(identity)
+        fallback_reason = None
+        for index, (candidate, semantics, selection) in enumerate(candidates):
+            try:
+                result = self._compile_candidate(
+                    spec,
+                    backend=candidate,
+                    semantics=semantics,
+                    target=route.target,
+                    options=options,
+                    context=context,
+                    output_dir=output_dir,
+                    profile=profile,
+                    started=started,
+                )
+            except XGrammarCapabilityError as error:
+                if candidate != "xgrammar" or index + 1 >= len(candidates):
+                    raise
+                fallback_reason = error.reason
+                continue
+            result = copy.deepcopy(result)
+            result["selection"] = selection
+            if selection == "auto_fallback":
+                result["fallback_reason"] = fallback_reason
+            else:
+                result.pop("fallback_reason", None)
+            if route.target is not None:
+                result["target"] = route.target
+            return result
+        raise AssertionError("unreachable backend candidate sequence")
+
+    def compile_relaxed(
+        self,
+        spec: GrammarSpec | None,
+        *,
+        route: CompilationRoute | None = None,
+    ) -> dict | None:
+        """Compile this request as relaxed through the normal routed lifecycle."""
+        if spec is None:
+            return None
+        return self.compile(
+            replace(spec, semantics=RELAXED_GUIDANCE_SEMANTICS), route=route
+        )
+
+    def response_format(
+        self,
+        response_format: Any,
+        *,
+        semantics: str | None = None,
+        route: CompilationRoute | None = None,
+    ) -> dict | None:
+        spec = response_format_spec(response_format)
+        if spec is not None and semantics is not None:
+            spec = replace(spec, semantics=semantics)
+        return self.compile(spec, route=route)
 
     def tools(
         self,
@@ -278,12 +408,15 @@ class TrustedGrammarFactory:
         *,
         model: str = "qwen_3",
         parallel_tool_calls: bool | None = None,
+        semantics: str | None = None,
+        route: CompilationRoute | None = None,
     ) -> dict | None:
-        return self.compile(
-            tools_spec(
-                tools,
-                tool_choice,
-                model=model,
-                parallel_tool_calls=parallel_tool_calls,
-            )
+        spec = tools_spec(
+            tools,
+            tool_choice,
+            model=model,
+            parallel_tool_calls=parallel_tool_calls,
         )
+        if spec is not None and semantics is not None:
+            spec = replace(spec, semantics=semantics)
+        return self.compile(spec, route=route)

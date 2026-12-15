@@ -31,7 +31,12 @@ from .grammar_ir import (
     translate_optimized_grammar,
     translate_tokenizer_info,
 )
-from .grammar_options import frontend_options_from_vllm, normalize_frontend_options
+from .grammar_options import (
+    EXACT_GUIDANCE_SEMANTICS,
+    RELAXED_GUIDANCE_SEMANTICS,
+    frontend_options_from_vllm,
+    normalize_frontend_options,
+)
 from .reference import load_reference
 from .runtime import MixedTokenizer
 
@@ -227,10 +232,12 @@ class TrustedBuildContext:
             "permutation_commitment": self.mixed.permutation_commitment,
         }
         self._xgrammar = None
+        self._llguidance = None
         self._compiler = None
         self._profiles: dict[str, dict] = {}
         self._mixed_artifact: bytes | None = None
         self._layout_digest: str | None = None
+        self._llguidance_native_metadata = None
 
     def xgrammar(self):
         if self._xgrammar is None:
@@ -239,6 +246,46 @@ class TrustedBuildContext:
                 _binding=self,
             )
         return self._xgrammar
+
+    def llguidance(self):
+        """Return the factory-local trusted LLGuidance model binding.
+
+        Constraint-specific grammars, maps and result caches never enter this
+        object. Direct one-shot build_grammar calls retain their legacy path.
+        """
+        if self._llguidance is None:
+            from llguidance import LLScheme3Env
+
+            native_tokenizer_json = self.reference.effective_tokenizer_json or read_bounded_bytes(
+                self.source_dir / "tokenizer.json"
+            )
+            mixed_artifact = self.mixed_artifact_bytes()
+            if self.reference.native_tiktoken_model is not None:
+                self._llguidance = LLScheme3Env.trusted_tiktoken(
+                    mixed_artifact,
+                    native_tokenizer_json,
+                    self.reference.native_tiktoken_model,
+                    self.permutation.table,
+                )
+            else:
+                self._llguidance = LLScheme3Env.trusted_native(
+                    mixed_artifact, native_tokenizer_json, self.permutation.table
+                )
+        return self._llguidance
+
+    def llguidance_native_metadata(self):
+        """Immutable model-level vocabulary metadata shared by all constraints.
+
+        Native preparation remains serialized by TrustedGrammarFactory. The
+        tuple/bytes result cannot be mutated by one grammar to affect another.
+        """
+        if self._llguidance_native_metadata is None:
+            from .llguidance_build import _llguidance_native_metadata
+
+            self._llguidance_native_metadata = _llguidance_native_metadata(
+                self.reference
+            )
+        return self._llguidance_native_metadata
 
     def compiler(self):
         if self._compiler is None:
@@ -1248,6 +1295,7 @@ def build_grammar(
     frontend_options: dict | None = None,
     experimental_unproven: bool = False,
     backend: str = "xgrammar",
+    guidance_semantics: str = EXACT_GUIDANCE_SEMANTICS,
     model_profile=None,
     _context: TrustedBuildContext | None = None,
 ) -> dict:
@@ -1261,10 +1309,23 @@ def build_grammar(
         raise ValueError("backend must be xgrammar, guidance, or auto")
     if backend != "xgrammar" and (diagnostic_only or experimental_unproven):
         raise ValueError("diagnostic and experimental modes are XGrammar-only")
+    if backend in {"guidance", "auto"} and guidance_semantics not in {
+        EXACT_GUIDANCE_SEMANTICS,
+        RELAXED_GUIDANCE_SEMANTICS,
+    }:
+        raise ValueError("unknown Guidance grammar semantics")
     if backend == "guidance":
-        from .llguidance_build import build_llguidance_grammar
+        from .llguidance_build import (
+            build_llguidance_grammar,
+            build_relaxed_llguidance_grammar,
+        )
 
-        return build_llguidance_grammar(
+        builder = (
+            build_relaxed_llguidance_grammar
+            if guidance_semantics == RELAXED_GUIDANCE_SEMANTICS
+            else build_llguidance_grammar
+        )
+        return builder(
             source_dir,
             artifact,
             trusted_map,
@@ -1292,9 +1353,17 @@ def build_grammar(
                 _context=_context,
             )
         except XGrammarCapabilityError as error:
-            from .llguidance_build import build_llguidance_grammar
+            from .llguidance_build import (
+                build_llguidance_grammar,
+                build_relaxed_llguidance_grammar,
+            )
 
-            return build_llguidance_grammar(
+            builder = (
+                build_relaxed_llguidance_grammar
+                if guidance_semantics == RELAXED_GUIDANCE_SEMANTICS
+                else build_llguidance_grammar
+            )
+            return builder(
                 source_dir,
                 artifact,
                 trusted_map,

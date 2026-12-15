@@ -1044,23 +1044,27 @@ def _artifact_registry(
     return registry
 
 
-def validate_mixed_handle(tokenizer: Any, handle: str) -> str:
-    """Validate the artifact-selected backend without invoking its compiler.
-
-    mgram retains the existing XGrammar registry/hot path. lgram uses an
-    independent prepared-byte registry and never requires an XGrammar profile.
-    The returned canonical backend is artifact-directed; callers cannot use it
-    to retry a failed artifact on the other backend.
-    """
+def validate_mixed_handle(
+    tokenizer: Any, handle: str, *, expected_backend: str | None = None
+) -> str:
+    """Validate an artifact and optionally enforce one cloud-process backend."""
+    if expected_backend not in {None, "xgrammar", "guidance"}:
+        raise ValueError("cloud expected_backend must be xgrammar or guidance")
     if isinstance(handle, str) and handle.startswith("mgram_"):
+        backend = "xgrammar"
+    elif isinstance(handle, str) and handle.startswith("lgram_"):
+        backend = "guidance"
+    else:
+        raise ValueError("invalid serialized grammar handle")
+    if expected_backend is not None and backend != expected_backend:
+        raise ValueError("serialized grammar backend differs from the cloud worker")
+    if backend == "xgrammar":
         _artifact_registry(tokenizer).snapshot(tokenizer, handle)
-        return "xgrammar"
-    if isinstance(handle, str) and handle.startswith("lgram_"):
+    else:
         from .lgram_runtime import validate_lgram_handle
 
         validate_lgram_handle(tokenizer, handle)
-        return "guidance"
-    raise ValueError("invalid serialized grammar handle")
+    return backend
 
 
 @dataclass(frozen=True)

@@ -17,8 +17,13 @@ from pathlib import Path
 
 from .build import load_trusted_mapping
 from .codec import parse_json, read_bounded_bytes
-from .grammar_options import normalize_frontend_options
+from .grammar_options import (
+    EXACT_GUIDANCE_SEMANTICS,
+    RELAXED_GUIDANCE_SEMANTICS,
+    normalize_frontend_options,
+)
 from .grammar_build import (
+    _gzip_diagnostics_enabled,
     lower_extended_structural_tag,
     lower_qwen_structural_tag,
     uses_extended_native_structural_tag,
@@ -28,6 +33,7 @@ from .runtime import MixedTokenizer
 
 LGRAM_PREFIX = "lgram_"
 LGRAM_FORMAT = "llguidance-mixed-prepared-grammar-v1"
+LGRAM_RELAXED_FORMAT = "llguidance-mixed-relaxed-prepared-grammar-v1"
 DIRECT_TAIL_STATES_ENV = "MIXED_LLG_DIRECT_TAIL_MAX_STATES"
 DIRECT_TAIL_DEPTH_ENV = "MIXED_LLG_DIRECT_TAIL_MAX_DEPTH"
 
@@ -618,6 +624,20 @@ def serialize_llguidance_grammar(
     raise ValueError("unsupported grammar source kind")
 
 
+def _llguidance_native_metadata(reference):
+    """Build immutable native vocab data once for a trusted model context."""
+    added = {
+        entry["id"]: entry["content"].encode("utf-8")
+        for entry in reference.tokenizer.get("added_tokens", [])
+        if isinstance(entry, dict) and isinstance(entry.get("id"), int)
+    }
+    decoded = tuple(
+        reference.vocab.get(token_id, added.get(token_id, b""))
+        for token_id in range(reference.vocab_size)
+    )
+    return decoded, tuple(sorted(added)), tuple(reference.stop_token_ids)
+
+
 def build_llguidance_grammar(
     source_dir: Path,
     artifact: Path,
@@ -631,8 +651,13 @@ def build_llguidance_grammar(
     fallback_reason: str | None = None,
     model_profile=None,
     _context=None,
+    _semantics=LGRAM_FORMAT,
 ) -> dict:
     """Compile and publish exactly one prepared LLGuidance deployment artifact."""
+    if _semantics not in {LGRAM_FORMAT, LGRAM_RELAXED_FORMAT}:
+        raise ValueError("unknown LLGuidance prepared-grammar semantics")
+    if _semantics == LGRAM_RELAXED_FORMAT and _context is None:
+        raise ValueError("relaxed prototype requires a reusable TrustedBuildContext")
     start = time.perf_counter()
     options = normalize_frontend_options(kind, frontend_options)
     if _context is None:
@@ -664,15 +689,15 @@ def build_llguidance_grammar(
                 raise ValueError("Qwen native tool marker token binding is ambiguous")
             resolved.append(matches[0])
         qwen_tool_token_ids = (resolved[0], resolved[1])
-    added = {
-        entry["id"]: entry["content"].encode("utf-8")
-        for entry in reference.tokenizer.get("added_tokens", [])
-        if isinstance(entry, dict) and isinstance(entry.get("id"), int)
-    }
-    native_decoded_vocab = [
-        reference.vocab.get(token_id, added.get(token_id, b""))
-        for token_id in range(reference.vocab_size)
-    ]
+    native_decoded_vocab = None
+    native_special_token_ids = None
+    native_terminal_token_ids = None
+    if kind == "structural_tag":
+        if _context is None:
+            metadata = _llguidance_native_metadata(reference)
+        else:
+            metadata = _context.llguidance_native_metadata()
+        native_decoded_vocab, native_special_token_ids, native_terminal_token_ids = metadata
     grammar = serialize_llguidance_grammar(
         kind,
         source,
@@ -680,42 +705,46 @@ def build_llguidance_grammar(
         qwen_tool_token_ids=qwen_tool_token_ids,
         native_decoded_vocab=native_decoded_vocab,
         scheme3_transport=True,
-        native_special_token_ids=sorted(added),
-        native_terminal_token_ids=reference.stop_token_ids,
-    )
-    native_tokenizer_json = reference.effective_tokenizer_json or read_bounded_bytes(
-        Path(source_dir) / "tokenizer.json"
-    )
-    mixed_artifact = (
-        read_bounded_bytes(artifact)
-        if _context is None
-        else _context.mixed_artifact_bytes()
+        native_special_token_ids=native_special_token_ids,
+        native_terminal_token_ids=native_terminal_token_ids,
     )
     prepare_limits, prepare_limit_values = direct_tail_prepare_limits()
 
-    if reference.native_tiktoken_model is not None:
-        from llguidance import prepare_scheme3_grammar_tiktoken
-
-        prepared = prepare_scheme3_grammar_tiktoken(
-            grammar,
-            native_tokenizer_json,
-            reference.native_tiktoken_model,
-            mixed_artifact,
-            permutation.table,
-            limits=prepare_limits,
-        )
+    if _context is not None:
+        if _semantics == LGRAM_RELAXED_FORMAT:
+            prepared = _context.llguidance().prepare_relaxed_grammar(
+                grammar, limits=prepare_limits
+            )
+        else:
+            prepared = _context.llguidance().prepare_grammar(grammar, limits=prepare_limits)
     else:
-        from llguidance import prepare_scheme3_grammar
-
-        prepared = prepare_scheme3_grammar(
-            grammar,
-            native_tokenizer_json,
-            mixed_artifact,
-            permutation.table,
-            limits=prepare_limits,
+        native_tokenizer_json = reference.effective_tokenizer_json or read_bounded_bytes(
+            Path(source_dir) / "tokenizer.json"
         )
+        mixed_artifact = read_bounded_bytes(artifact)
+        if reference.native_tiktoken_model is not None:
+            from llguidance import prepare_scheme3_grammar_tiktoken
+
+            prepared = prepare_scheme3_grammar_tiktoken(
+                grammar,
+                native_tokenizer_json,
+                reference.native_tiktoken_model,
+                mixed_artifact,
+                permutation.table,
+                limits=prepare_limits,
+            )
+        else:
+            from llguidance import prepare_scheme3_grammar
+
+            prepared = prepare_scheme3_grammar(
+                grammar,
+                native_tokenizer_json,
+                mixed_artifact,
+                permutation.table,
+                limits=prepare_limits,
+            )
     document = parse_json(prepared)
-    if not isinstance(document, dict) or document.get("format") != LGRAM_FORMAT:
+    if not isinstance(document, dict) or document.get("format") != _semantics:
         raise ValueError("invalid prepared LLGuidance deployment artifact")
     digest = hashlib.sha256(prepared).hexdigest()
     handle = LGRAM_PREFIX + digest
@@ -728,10 +757,17 @@ def build_llguidance_grammar(
         "path": str(path.resolve()),
         "diagnostic_only": False,
         "experimental_unproven": False,
+        "semantics": (
+            RELAXED_GUIDANCE_SEMANTICS
+            if _semantics == LGRAM_RELAXED_FORMAT
+            else EXACT_GUIDANCE_SEMANTICS
+        ),
         "effective_frontend_options": options,
         "prepared": {
             "raw_bytes": len(prepared),
-            "gzip9_bytes": len(gzip.compress(prepared, compresslevel=9, mtime=0)),
+            "gzip9_bytes": len(gzip.compress(prepared, compresslevel=9, mtime=0))
+            if _gzip_diagnostics_enabled()
+            else None,
         },
         "prepared_payload_sha256": document["payload_sha256"],
         "prepare_and_export_seconds": time.perf_counter() - start,
@@ -740,3 +776,11 @@ def build_llguidance_grammar(
     if fallback_reason is not None:
         result["fallback_reason"] = fallback_reason
     return result
+
+
+def build_relaxed_llguidance_grammar(*args, **kwargs) -> dict:
+    """Build the relaxed mixed-token artifact with explicit prepared semantics."""
+    if "_semantics" in kwargs:
+        raise TypeError("relaxed wrapper fixes the prepared-grammar semantics")
+    kwargs["_semantics"] = LGRAM_RELAXED_FORMAT
+    return build_llguidance_grammar(*args, **kwargs)

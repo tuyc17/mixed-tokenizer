@@ -169,10 +169,10 @@ class NativeProcessGrammar:
     ) -> None:
         if not sys_platform_supported():
             raise NativeProcessError("Scheme-3 process isolation requires Linux")
+        if backend not in {"xgrammar", "guidance"}:
+            raise ValueError("cloud worker backend must be xgrammar or guidance")
         expected_prefix = "mgram_" if backend == "xgrammar" else "lgram_"
-        if backend not in {"xgrammar", "guidance"} or not handle.startswith(
-            expected_prefix
-        ):
+        if not handle.startswith(expected_prefix):
             raise ValueError("opaque handle does not match the isolated backend")
         deployment = Path(getattr(tokenizer, "deployment_directory", "")).resolve(
             strict=True

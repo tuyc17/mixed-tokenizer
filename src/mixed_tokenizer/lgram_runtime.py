@@ -1,6 +1,6 @@
 """Deployed Scheme-3 LLGuidance prepared-artifact runtime.
 
-Only the mixed deployment artifact and exact stage-2 prepared bytes are read.
+Only the mixed deployment artifact and versioned stage-2 prepared bytes are read.
 No source schema, native tokenizer, permutation, XGrammar profile, or native
 LLTokenizer is available here. Mutable matchers are always request-local.
 """
@@ -32,11 +32,13 @@ from .runtime import MixedTokenizer
 
 LGRAM_PREFIX = "lgram_"
 LGRAM_FORMAT = "llguidance-mixed-prepared-grammar-v1"
+LGRAM_RELAXED_FORMAT = "llguidance-mixed-relaxed-prepared-grammar-v1"
 _PREPARED_KEYS = {"format", "compiler_abi", "binding", "grammar", "guidance", "payload_sha256"}
 _BINDING_KEYS = {"profile_id", "artifact_sha256", "permutation_commitment"}
 _REGISTRY_ATTRIBUTE = "_mixed_lgram_registry"
 _DEBUG_ENV = "MIXED_GRAMMAR_DEBUG_VALIDATION"
 _SNAPSHOT_LIMIT = 8
+_TEMPLATE_LIMIT = 8
 _REGISTRY_CREATION_LOCK = threading.Lock()
 
 
@@ -89,7 +91,7 @@ def _handle_path(root: Path, handle: object) -> tuple[Path, str]:
     return path, checksum
 
 
-def _read_prepared(path: Path, checksum: str, mixed: MixedTokenizer) -> bytes:
+def _read_prepared(path: Path, checksum: str, mixed: MixedTokenizer) -> tuple[bytes, str]:
     descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(descriptor, "rb") as stream:
         if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
@@ -100,7 +102,7 @@ def _read_prepared(path: Path, checksum: str, mixed: MixedTokenizer) -> bytes:
     if not hmac.compare_digest(hashlib.sha256(raw).hexdigest(), checksum):
         raise ValueError("prepared grammar content digest mismatch")
     document = require_keys(parse_json(raw), _PREPARED_KEYS, "prepared grammar")
-    if document["format"] != LGRAM_FORMAT:
+    if document["format"] not in {LGRAM_FORMAT, LGRAM_RELAXED_FORMAT}:
         raise ValueError("unsupported prepared grammar format")
     if not isinstance(document["compiler_abi"], str) or not document["compiler_abi"]:
         raise ValueError("invalid prepared grammar compiler ABI")
@@ -120,12 +122,13 @@ def _read_prepared(path: Path, checksum: str, mixed: MixedTokenizer) -> bytes:
     )
     if not hmac.compare_digest(commitment, mixed.permutation_commitment):
         raise ValueError("prepared grammar permutation commitment mismatch")
-    return raw
+    return raw, document["format"]
 
 
 @dataclass(frozen=True)
 class _PreparedSnapshot:
     raw: bytes
+    format: str
 
 
 class _LGramRegistry:
@@ -169,7 +172,8 @@ class _LGramRegistry:
                     self._snapshots.move_to_end(checksum)
                     return snapshot
         path, _ = _handle_path(self._root, handle)
-        candidate = _PreparedSnapshot(_read_prepared(path, checksum, self._mixed))
+        raw, format_name = _read_prepared(path, checksum, self._mixed)
+        candidate = _PreparedSnapshot(raw, format_name)
         with self._lock:
             self.assert_binding(tokenizer)
             if not self._debug:
@@ -244,6 +248,9 @@ class MixedLLGuidanceCompiler:
         self._env = LLScheme3Env(
             blobs["mixed_tokenizer.json"], terminal_policy=self._terminal_policy
         )
+        self._templates = OrderedDict()
+        self._template_lock = threading.Lock()
+        self._template_stats = {"hits": 0, "misses": 0, "builds": 0, "evictions": 0}
         tokenizer_eos = frozenset(self._mixed.control_ids["tokenizer_eos"])
         if not tokenizer_eos:
             raise ValueError("Guidance terminal policy requires a tokenizer EOS token")
@@ -268,11 +275,82 @@ class MixedLLGuidanceCompiler:
     def request_stop_token_ids(self) -> frozenset[int]:
         return self._request_stop_token_ids
 
+    @property
+    def template_cache_info(self) -> dict[str, int]:
+        if os.getpid() != self._pid:
+            raise RuntimeError("lgram compiler crossed a process boundary")
+        with self._template_lock:
+            return {
+                "size": len(self._templates),
+                "capacity": _TEMPLATE_LIMIT,
+                **self._template_stats,
+            }
+
     def create_matcher(self, handle: str):
         if os.getpid() != self._pid:
             raise RuntimeError("lgram compiler crossed a process boundary")
         snapshot = self._registry.snapshot(self._tokenizer, handle)
-        matcher = self._env.create_matcher(snapshot.raw)
+        if snapshot.format != LGRAM_FORMAT:
+            raise ValueError("exact create_matcher rejects relaxed prepared grammar")
+        if _debug_enabled():
+            # Diagnostic mode deliberately retains full native revalidation.
+            matcher = self._env.create_matcher(snapshot.raw)
+        else:
+            with self._template_lock:
+                template = self._templates.get(handle)
+                if template is None:
+                    self._template_stats["misses"] += 1
+                    # Construction stays under the lock for same-compiler
+                    # single-flight. Failed imports are never negative-cached.
+                    template = self._env.create_runtime_template(snapshot.raw)
+                    self._template_stats["builds"] += 1
+                    self._templates[handle] = template
+                    while len(self._templates) > _TEMPLATE_LIMIT:
+                        self._templates.popitem(last=False)
+                        self._template_stats["evictions"] += 1
+                else:
+                    self._template_stats["hits"] += 1
+                    self._templates.move_to_end(handle)
+            # Parser/matcher/rollback state is always request-local and matcher
+            # construction need not block an unrelated handle's cold import.
+            matcher = template.create_matcher()
         if matcher.is_error():
             raise ValueError("prepared LLGuidance matcher entered an error state")
+        return matcher
+
+    def create_deployed_matcher(self, handle: str):
+        """Dispatch within LLGuidance using the validated artifact semantics."""
+        snapshot = self._registry.snapshot(self._tokenizer, handle)
+        if snapshot.format == LGRAM_FORMAT:
+            return self.create_matcher(handle)
+        if snapshot.format == LGRAM_RELAXED_FORMAT:
+            return self.create_relaxed_matcher(handle)
+        raise ValueError("unsupported LLGuidance prepared grammar semantics")
+
+    def create_relaxed_matcher(self, handle: str):
+        """Explicit restricted relaxed API; exact artifacts are rejected."""
+        if os.getpid() != self._pid:
+            raise RuntimeError("lgram compiler crossed a process boundary")
+        snapshot = self._registry.snapshot(self._tokenizer, handle)
+        if snapshot.format != LGRAM_RELAXED_FORMAT:
+            raise ValueError("relaxed create_matcher requires relaxed prepared grammar")
+        if _debug_enabled():
+            matcher = self._env.create_relaxed_matcher(snapshot.raw)
+        else:
+            with self._template_lock:
+                template = self._templates.get(handle)
+                if template is None:
+                    self._template_stats["misses"] += 1
+                    template = self._env.create_relaxed_runtime_template(snapshot.raw)
+                    self._template_stats["builds"] += 1
+                    self._templates[handle] = template
+                    while len(self._templates) > _TEMPLATE_LIMIT:
+                        self._templates.popitem(last=False)
+                        self._template_stats["evictions"] += 1
+                else:
+                    self._template_stats["hits"] += 1
+                    self._templates.move_to_end(handle)
+            matcher = template.create_matcher()
+        if matcher.is_error():
+            raise ValueError("relaxed LLGuidance matcher entered an error state")
         return matcher

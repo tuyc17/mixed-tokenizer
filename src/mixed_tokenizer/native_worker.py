@@ -79,6 +79,7 @@ def _apply_limits(config: dict[str, Any]) -> None:
 def _build_grammar(config: dict[str, Any]) -> Any:
     from pathlib import Path
 
+    from mixed_tokenizer.grammar_runtime import validate_mixed_handle
     from mixed_tokenizer.vllm_tokenizer import MixedVllmTokenizer
 
     os.environ["MIXED_GRAMMAR_MAX_THREADS"] = "1"
@@ -87,6 +88,9 @@ def _build_grammar(config: dict[str, Any]) -> Any:
     tokenizer = MixedVllmTokenizer(Path(config["tokenizer_directory"]))
     vocab_size = config["vocab_size"]
     stop_token_ids = frozenset(config["stop_token_ids"])
+    validate_mixed_handle(
+        tokenizer, config["handle"], expected_backend=config["backend"]
+    )
     if config["backend"] == "xgrammar":
         import xgrammar as xgr
         from vllm.v1.structured_output.backend_xgrammar import XgrammarGrammar
@@ -108,7 +112,7 @@ def _build_grammar(config: dict[str, Any]) -> Any:
         from mixed_tokenizer.lgram_runtime import MixedLLGuidanceCompiler
 
         compiler = MixedLLGuidanceCompiler(tokenizer, vocab_size)
-        matcher = compiler.create_matcher(config["handle"])
+        matcher = compiler.create_deployed_matcher(config["handle"])
         return Scheme3GuidanceGrammar(
             matcher,
             vocab_size,
