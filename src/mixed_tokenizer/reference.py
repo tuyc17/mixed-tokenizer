@@ -9,12 +9,18 @@ from __future__ import annotations
 
 import copy
 import hashlib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from .bytelevel import decode_vocab_spelling
 from .codec import canonical_json, parse_json, read_bounded_bytes
+from .native_source import (
+    NativeSourceOptions,
+    frontend_adapter_for_profile,
+    native_source_identity,
+    read_native_materials,
+)
 
 if TYPE_CHECKING:
     from .profiles import ModelProfile
@@ -55,6 +61,7 @@ class ReferenceTokenizer:
     control_sources: dict[str, dict[str, list[int]]] = field(default_factory=dict)
     bpe_ignore_merges: bool = False
     native_tiktoken_model: bytes | None = None
+    frontend_adapter: str | None = None
 
     @property
     def stop_token_ids(self) -> tuple[int, ...]:
@@ -249,6 +256,58 @@ def _load_profile_reference(
     for name in ("tokenizer.json", "tokenizer_config.json", "config.json"):
         if name not in materials:
             raise ValueError(f"missing required source file: {name}")
+    reference = _parse_hf_reference(
+        materials,
+        profile_name=profile.name,
+        added_policy=profile.added_policy,
+        bpe_options=profile.bpe_options,
+        frontend_adapter=frontend_adapter_for_profile(profile.name),
+        expected_vocab_size=profile.model_vocab_size,
+    )
+    source = {
+        "model_id": profile.model_id,
+        "revision": profile.revision,
+        "files_sha256": {
+            **manifest["files_sha256"],
+            "material_manifest.json": profile.manifest_sha256,
+            "effective_tokenizer.json": hashlib.sha256(
+                reference.effective_tokenizer_json
+            ).hexdigest(),
+        },
+    }
+    return replace(reference, source=source)
+
+
+def _supported_native_bpe(options: dict) -> bool:
+    from .profiles import (
+        _DEEPSEEK_BPE_OPTIONS,
+        _GLM_BPE_OPTIONS,
+        _MINIMAX_BPE_OPTIONS,
+        _SMOL_BPE_OPTIONS,
+        _STANDARD_BPE_OPTIONS,
+    )
+
+    return any(
+        options == supported
+        for supported in (
+            _STANDARD_BPE_OPTIONS,
+            _GLM_BPE_OPTIONS,
+            _DEEPSEEK_BPE_OPTIONS,
+            _SMOL_BPE_OPTIONS,
+            _MINIMAX_BPE_OPTIONS,
+        )
+    )
+
+
+def _parse_hf_reference(
+    materials: dict[str, bytes],
+    *,
+    profile_name: str | None,
+    added_policy: str,
+    bpe_options: dict | None,
+    frontend_adapter: str,
+    expected_vocab_size: int | None = None,
+) -> ReferenceTokenizer:
     tokenizer = copy.deepcopy(parse_json(materials["tokenizer.json"]))
     tokenizer_config = parse_json(materials["tokenizer_config.json"])
     config = parse_json(materials["config.json"])
@@ -257,24 +316,27 @@ def _load_profile_reference(
         if "generation_config.json" in materials
         else {}
     )
-    if profile.added_policy == "config_overlay":
+    if added_policy == "config_overlay":
         _merge_config_added(tokenizer, tokenizer_config)
-    elif profile.added_policy not in {
+    elif added_policy not in {
         "none",
         "special_overlay_0_1_2",
         "exact_model_overlap",
     }:
-        raise ValueError(f"unsupported added-token policy: {profile.added_policy}")
+        raise ValueError(f"unsupported added-token policy: {added_policy}")
     model = tokenizer["model"]
     options = {
         key: value for key, value in model.items() if key not in {"vocab", "merges"}
     }
-    if options != profile.bpe_options:
-        raise ValueError(f"unsupported BPE options: {profile.name}")
+    if bpe_options is None:
+        if not _supported_native_bpe(options):
+            raise ValueError("unsupported native BPE options")
+    elif options != bpe_options:
+        raise ValueError(f"unsupported BPE options: {profile_name}")
     spellings = {
         text: token_id
         for text, token_id in model["vocab"].items()
-        if profile.added_policy != "special_overlay_0_1_2" or token_id not in {0, 1, 2}
+        if added_policy != "special_overlay_0_1_2" or token_id not in {0, 1, 2}
     }
     vocab = {
         token_id: decode_vocab_spelling(text) for text, token_id in spellings.items()
@@ -286,8 +348,14 @@ def _load_profile_reference(
             (spellings[left], spellings[right], spellings[left + right], rank)
         )
     vocab_size = _config_value(config, "vocab_size")
-    if vocab_size != profile.model_vocab_size:
-        raise ValueError(f"model vocabulary width mismatch: {profile.name}")
+    if type(vocab_size) is not int or not 0 < vocab_size <= (1 << 24):
+        raise ValueError("invalid model vocab_size")
+    if expected_vocab_size is not None and vocab_size != expected_vocab_size:
+        raise ValueError(f"model vocabulary width mismatch: {profile_name}")
+    if expected_vocab_size is None:
+        vocab_bytes = set(vocab.values())
+        if any(bytes([value]) not in vocab_bytes for value in range(256)):
+            raise ValueError("native tokenizer is missing required single-byte entries")
     added_ids = {entry["content"]: entry["id"] for entry in tokenizer["added_tokens"]}
     tokenizer_roles = {
         role: _tokenizer_ids(tokenizer_config.get(f"{role}_token"), added_ids)
@@ -308,40 +376,70 @@ def _load_profile_reference(
         "generation_bos": generation_roles["bos"],
         "generation_pad": generation_roles["pad"],
     }
-    effective_tokenizer_json = canonical_json(tokenizer)
-    source = {
-        "model_id": profile.model_id,
-        "revision": profile.revision,
-        "files_sha256": {
-            **manifest["files_sha256"],
-            "material_manifest.json": profile.manifest_sha256,
-            "effective_tokenizer.json": hashlib.sha256(
-                effective_tokenizer_json
-            ).hexdigest(),
-        },
-    }
     return ReferenceTokenizer(
         tokenizer=tokenizer,
         vocab=vocab,
         merges=tuple(merges),
         vocab_size=vocab_size,
         control_ids=controls,
-        profile_name=profile.name,
-        source=source,
-        effective_tokenizer_json=effective_tokenizer_json,
+        profile_name=profile_name,
+        effective_tokenizer_json=canonical_json(tokenizer),
         control_sources={
             "tokenizer": tokenizer_roles,
             "model": model_roles,
             "generation": generation_roles,
         },
         bpe_ignore_merges=model.get("ignore_merges") is True,
+        frontend_adapter=frontend_adapter,
+    )
+
+
+def _load_native_hf_reference(
+    source_dir: Path, options: NativeSourceOptions
+) -> ReferenceTokenizer:
+    materials = read_native_materials(
+        source_dir,
+        ("tokenizer.json", "tokenizer_config.json", "config.json"),
+        ("generation_config.json", "chat_template.jinja", "model_info.json"),
+    )
+    reference = _parse_hf_reference(
+        materials,
+        profile_name=None,
+        added_policy=options.added_policy,
+        bpe_options=None,
+        frontend_adapter=options.frontend_adapter,
+    )
+    source = native_source_identity(
+        source_dir,
+        options,
+        materials,
+        effective_name="effective_tokenizer.json",
+        effective_raw=reference.effective_tokenizer_json,
+    )
+    return replace(
+        reference,
+        profile_name="native-" + source["revision"].split(":", 1)[1][:16],
+        source=source,
     )
 
 
 def load_reference(
-    source_dir: Path, profile: str | ModelProfile | None = None
+    source_dir: Path,
+    profile: str | ModelProfile | None = None,
+    *,
+    native_options: NativeSourceOptions | None = None,
 ) -> ReferenceTokenizer:
-    """Load the legacy pinned Qwen or one explicit reviewed matrix profile."""
+    """Load strict profile, legacy Qwen, or explicit unpinned native source."""
+    if profile is not None and native_options is not None:
+        raise ValueError("profile and native_options are mutually exclusive")
+    if native_options is not None:
+        if not isinstance(native_options, NativeSourceOptions):
+            raise TypeError("native_options must be NativeSourceOptions")
+        if native_options.tokenizer_kind == "hf_bytelevel_bpe":
+            return _load_native_hf_reference(Path(source_dir), native_options)
+        from .tiktoken_native import load_native_tiktoken_reference
+
+        return load_native_tiktoken_reference(Path(source_dir), native_options)
     if profile is None:
         return _load_legacy_reference(source_dir)
     from .profiles import resolve_profile

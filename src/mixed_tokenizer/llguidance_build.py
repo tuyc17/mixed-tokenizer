@@ -650,6 +650,7 @@ def build_llguidance_grammar(
     selection: str = "explicit",
     fallback_reason: str | None = None,
     model_profile=None,
+    native_options=None,
     _context=None,
     _semantics=LGRAM_FORMAT,
 ) -> dict:
@@ -662,7 +663,7 @@ def build_llguidance_grammar(
     options = normalize_frontend_options(kind, frontend_options)
     if _context is None:
         mixed = MixedTokenizer.from_file(artifact)
-        reference = load_reference(source_dir, model_profile)
+        reference = load_reference(source_dir, model_profile, native_options=native_options)
         if mixed.model_vocab_size != reference.vocab_size:
             raise ValueError("model vocabulary width differs from the source")
         permutation = load_trusted_mapping(

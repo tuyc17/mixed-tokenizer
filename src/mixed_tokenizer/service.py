@@ -10,8 +10,13 @@ import shutil
 import sys
 from pathlib import Path
 
-from .codec import canonical_json, load_json, require_keys
-from .deployment import build_tokenizer_deployment, file_digest, verify_deployment
+from .codec import canonical_json, load_json, parse_json, require_keys
+from .deployment import (
+    build_tokenizer_deployment,
+    file_digest,
+    load_deployment,
+    verify_deployment,
+)
 from .policy import MixedServicePolicy
 from .tiny_model import verify_tiny_model
 
@@ -162,6 +167,90 @@ def build_service_bundle(
     return output
 
 
+
+def _validate_mixed_parser_name(value, field):
+    if not isinstance(value, str) or not value.startswith("mixed_") or len(value) <= 6:
+        raise ValueError(f"{field} must be a supported mixed parser name")
+    return value
+
+
+def _preflight_parser_bindings(
+    config: dict,
+    reasoning_parser: str | None,
+    enable_auto_tool_choice: bool,
+    tool_call_parser: str | None,
+) -> None:
+    """Check actual binding roles before exposing parser startup switches."""
+    if not isinstance(config, dict):
+        raise ValueError("tokenizer config must be an object")
+    if type(enable_auto_tool_choice) is not bool:
+        raise ValueError("enable_auto_tool_choice must be a bool")
+    if enable_auto_tool_choice != (tool_call_parser is not None):
+        raise ValueError("auto tool choice and tool_call_parser must be provided together")
+    if reasoning_parser is not None:
+        _validate_mixed_parser_name(reasoning_parser, "reasoning_parser")
+    if tool_call_parser is not None:
+        _validate_mixed_parser_name(tool_call_parser, "tool_call_parser")
+    if (
+        reasoning_parser is not None
+        and tool_call_parser is not None
+        and reasoning_parser != tool_call_parser
+    ):
+        raise ValueError("one superset deployment requires the same reasoning/tool parser family")
+    names = {reasoning_parser, tool_call_parser} - {None}
+    if not names:
+        return
+    supported = {
+        "mixed_qwen3": "qwen3",
+        "mixed_glm47": "glm47_moe",
+        "mixed_deepseek_v4": "deepseek_v4",
+        "mixed_deepseek_v41": "deepseek_v41",
+        "mixed_kimi_k2": "kimi_k2",
+        "mixed_kimi_k3": "kimi_k3",
+        "mixed_minimax_m3": "minimax_m3",
+    }
+    name = next(iter(names))
+    native = supported.get(name)
+    if native is None:
+        raise ValueError(f"unsupported mixed parser: {name}")
+    generic_envelope = config.get("parser_terminal_bindings", {})
+    legacy_envelope = config.get("legacy_parser_bindings", {})
+    if not isinstance(generic_envelope, dict) or not isinstance(legacy_envelope, dict):
+        raise ValueError("invalid parser binding envelope")
+    generic_configs = generic_envelope.get("configs", {})
+    legacy_configs = legacy_envelope.get("configs", {})
+    if not isinstance(generic_configs, dict) or not isinstance(legacy_configs, dict):
+        raise ValueError("invalid parser binding config set")
+    generic = generic_configs.get(native)
+    legacy = legacy_configs.get(native)
+    if generic is not None and not isinstance(generic, dict):
+        raise ValueError("invalid generic parser binding")
+    if legacy is not None and not isinstance(legacy, dict):
+        raise ValueError("invalid legacy parser binding")
+    if reasoning_parser is not None:
+        if name == "mixed_kimi_k3":
+            roles = set((legacy or {}).get("roles", {}))
+            if not {"think_open", "think_close", "response_open", "response_close", "message_close"}.issubset(roles):
+                raise ValueError("mixed_kimi_k3 reasoning bindings are incomplete")
+        elif name == "mixed_minimax_m3":
+            roles = set((legacy or {}).get("roles", {}))
+            if not {"think_start", "think_end"}.issubset(roles):
+                raise ValueError("mixed_minimax_m3 reasoning bindings are missing")
+        elif not isinstance(generic, dict) or not generic.get("token_id_terminal_sequences"):
+            if not (name == "mixed_qwen3" and isinstance(config.get("qwen3_reasoning_token_ids"), dict)):
+                raise ValueError(f"{name} reasoning bindings are missing")
+    if tool_call_parser is not None:
+        if name == "mixed_kimi_k3":
+            from .legacy_bindings import KIMI_K3_TOOL_ROLES
+
+            roles = set((legacy or {}).get("roles", {}))
+            if not KIMI_K3_TOOL_ROLES.issubset(roles):
+                raise ValueError("mixed_kimi_k3 requires the full tool-role superset")
+        else:
+            terminals = set((generic or {}).get("terminals", {}))
+            if not {"TOOL_START", "TOOL_END"}.issubset(terminals):
+                raise ValueError(f"{name} tool bindings are missing")
+
 def service_command(
     directory: Path,
     port: int,
@@ -169,6 +258,9 @@ def service_command(
     max_model_len: int | None = None,
     max_num_batched_tokens: int | None = None,
     max_num_seqs: int | None = None,
+    reasoning_parser: str | None = None,
+    enable_auto_tool_choice: bool = False,
+    tool_call_parser: str | None = None,
 ) -> list[str]:
     """Validate a bundle and resolve per-process native startup parameters.
 
@@ -243,7 +335,12 @@ def service_command(
     )
     sequences = launch["max_num_seqs"] if max_num_seqs is None else max_num_seqs
     _validate_service_limits(model_positions, context, batch_tokens, sequences)
-    verify_deployment(directory / "tokenizer")
+    _, deployment_blobs = load_deployment(directory / "tokenizer")
+    if reasoning_parser is not None or enable_auto_tool_choice or tool_call_parser is not None:
+        tokenizer_config = parse_json(deployment_blobs["tokenizer_config.json"])
+        _preflight_parser_bindings(
+            tokenizer_config, reasoning_parser, enable_auto_tool_choice, tool_call_parser
+        )
     if type(port) is not int or not 0 < port < 65536:
         raise ValueError("invalid service port")
     command = [
@@ -274,6 +371,14 @@ def service_command(
         str(batch_tokens),
         "--enforce-eager",
     ]
+    if reasoning_parser is not None:
+        command.extend(["--reasoning-parser", reasoning_parser])
+    if enable_auto_tool_choice:
+        command.extend([
+            "--enable-auto-tool-choice",
+            "--tool-call-parser",
+            tool_call_parser,
+        ])
     if is_smolvlm:
         command.extend([
             "--limit-mm-per-prompt",
@@ -322,6 +427,9 @@ def main() -> None:
     serve = sub.add_parser("serve")
     serve.add_argument("--deployment", required=True, type=Path)
     serve.add_argument("--port", type=int, default=8127)
+    serve.add_argument("--reasoning-parser")
+    serve.add_argument("--enable-auto-tool-choice", action="store_true")
+    serve.add_argument("--tool-call-parser")
     for command in (build, serve):
         command.add_argument("--max-model-len", type=int)
         command.add_argument("--max-num-batched-tokens", type=int)
@@ -354,6 +462,9 @@ def main() -> None:
             max_model_len=args.max_model_len,
             max_num_batched_tokens=args.max_num_batched_tokens,
             max_num_seqs=args.max_num_seqs,
+            reasoning_parser=args.reasoning_parser,
+            enable_auto_tool_choice=args.enable_auto_tool_choice,
+            tool_call_parser=args.tool_call_parser,
         )
         os.execve(cmd[0], cmd, service_environment())
 

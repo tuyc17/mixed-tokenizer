@@ -145,6 +145,7 @@ class TrustedFrontend:
         artifact_digest: str,
         permutation_commitment: str,
         model_profile=None,
+        native_options=None,
         mixed_runtime=None,
     ) -> None:
         import tokenizers
@@ -161,7 +162,7 @@ class TrustedFrontend:
         ):
             raise ValueError("frontend permutation/profile binding mismatch")
 
-        reference = load_reference(Path(source_dir), model_profile)
+        reference = load_reference(Path(source_dir), model_profile, native_options=native_options)
         if reference.source is None:
             config = _verified_document(Path(source_dir), "tokenizer_config.json")
         else:
@@ -208,10 +209,11 @@ class TrustedFrontend:
             self._pre_tokenizer = None
             self._tokenizer_json = reference.effective_tokenizer_json.decode("utf-8")
         else:
-            is_smol = reference.profile_name == "smolvlm2-256m-instruct"
-            is_deepseek = reference.profile_name in {"deepseek-v4-flash", "deepseek-v41-flash"}
-            is_glm = reference.profile_name in {"glm52", "glm53"}
-            is_minimax = reference.profile_name == "minimax-m3"
+            adapter = reference.frontend_adapter
+            is_smol = adapter == "smolvlm2"
+            is_deepseek = adapter == "deepseek"
+            is_glm = adapter == "glm"
+            is_minimax = adapter == "minimax_m3"
             if is_minimax and mixed_runtime is None:
                 raise ValueError("MiniMax per-ID frontend requires the bound mixed runtime")
             if is_smol or is_glm:
@@ -283,6 +285,7 @@ class TrustedFrontend:
             self._tokenizer_json = canonical_json(tokenizer_data).decode("ascii")
         self._config = config
         self._model_profile_name = reference.profile_name
+        self._frontend_adapter = reference.frontend_adapter
         self._permutation = permutation
         self._profile_id = profile_id
         self._artifact_digest = artifact_digest
@@ -418,7 +421,7 @@ class TrustedFrontend:
                 special_tokens = {}
                 for name in ("bos_token", "eos_token", "pad_token"):
                     value = self._config.get(name)
-                    if self._model_profile_name in {"deepseek-v4-flash", "deepseek-v41-flash"} and isinstance(value, dict):
+                    if self._frontend_adapter == "deepseek" and isinstance(value, dict):
                         value = value.get("content")
                         if not isinstance(value, str) or not value:
                             raise ValueError("invalid DeepSeek special-token content")
@@ -509,7 +512,7 @@ class TrustedFrontend:
             if chat_template_kwargs is None
             else dict(chat_template_kwargs)
         )
-        if self._model_profile_name == "kimi-k3":
+        if self._frontend_adapter == "kimi_k3":
             return self._render_kimi_k3_chat(messages, kwargs)
         return self._get_template_tokenizer().apply_chat_template(
             messages,

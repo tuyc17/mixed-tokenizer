@@ -39,6 +39,7 @@ def construct_payload(
     profile_id: str,
     *,
     model_profile=None,
+    native_options=None,
     generation_config: dict | None = None,
 ) -> dict:
     """Transform byte strings, preserving every original ID and merge rank.
@@ -48,7 +49,7 @@ def construct_payload(
     subtask 3 and must not be reconstructed by sorting these mixed byte strings.
     """
     validate_profile_id(profile_id)
-    reference = load_reference(source_dir, model_profile)
+    reference = load_reference(source_dir, model_profile, native_options=native_options)
     ordinary = [
         [token_id, encode_bytes(permutation.apply(raw))]
         for token_id, raw in sorted(reference.vocab.items())
@@ -98,6 +99,13 @@ def construct_payload(
             payload["control_ids"][f"generation_{role}"] = values
     if reference.bpe_ignore_merges:
         payload["bpe_ignore_merges"] = True
+    if native_options is not None:
+        if model_profile is not None:
+            raise ValueError("model_profile and native_options are mutually exclusive")
+        if native_options.added_policy == "exact_model_overlap":
+            payload["added_overlap_policy"] = "exact_model_overlap"
+        if native_options.byte_alphabet_policy != "complete":
+            payload["byte_alphabet_policy"] = native_options.byte_alphabet_policy
     if model_profile is not None:
         from .profiles import resolve_profile
 
@@ -176,6 +184,7 @@ def build_bundle(
     *,
     permutation: BytePermutation | None = None,
     model_profile=None,
+    native_options=None,
     generation_config: dict | None = None,
 ) -> BuildResult:
     """Export a runtime-only artifact and a separate trusted permutation file.
@@ -189,7 +198,7 @@ def build_bundle(
     profile_id = str(uuid4())
     payload = construct_payload(
         source_dir, permutation, profile_id, model_profile=model_profile,
-        generation_config=generation_config,
+        native_options=native_options, generation_config=generation_config,
     )
     digest = digest_json(payload)
     envelope = {"payload": payload, "sha256": digest}

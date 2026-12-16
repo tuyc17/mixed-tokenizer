@@ -131,14 +131,14 @@ def reference_tokenizer_info(reference, xgr):
 
 
 def _trusted_context(
-    source_dir: Path, artifact: Path, trusted_map: Path, model_profile=None,
+    source_dir: Path, artifact: Path, trusted_map: Path, model_profile=None, native_options=None,
     *, _binding=None,
 ):
     """Bind original assets and the private mapping to the T01 artifact."""
     import xgrammar as xgr
 
     if _binding is None:
-        reference = load_reference(source_dir, model_profile)
+        reference = load_reference(source_dir, model_profile, native_options=native_options)
         mixed = MixedTokenizer.from_file(artifact)
         if mixed.model_vocab_size != reference.vocab_size:
             raise ValueError("model vocabulary width differs from the source")
@@ -152,7 +152,7 @@ def _trusted_context(
         reference = _binding.reference
         mixed = _binding.mixed
         permutation = _binding.permutation
-    if model_profile is None:
+    if model_profile is None and native_options is None:
         from transformers import AutoTokenizer
 
         tokenizer = AutoTokenizer.from_pretrained(source_dir, local_files_only=True)
@@ -206,12 +206,13 @@ class TrustedBuildContext:
     for the context lifetime. Native preparation remains serialized by the factory.
     """
 
-    def __init__(self, source_dir: Path, artifact: Path, trusted_map: Path, model_profile=None):
+    def __init__(self, source_dir: Path, artifact: Path, trusted_map: Path, model_profile=None, *, native_options=None):
         self.source_dir = Path(source_dir)
         self.artifact = Path(artifact)
         self.trusted_map = Path(trusted_map)
         self.model_profile = model_profile
-        self.reference = load_reference(self.source_dir, model_profile)
+        self.native_options = native_options
+        self.reference = load_reference(self.source_dir, model_profile, native_options=native_options)
         self.mixed = MixedTokenizer.from_file(self.artifact)
         if self.mixed.model_vocab_size != self.reference.vocab_size:
             raise ValueError("model vocabulary width differs from the source")
@@ -226,6 +227,7 @@ class TrustedBuildContext:
             "artifact": str(self.artifact.resolve()),
             "trusted_map": str(self.trusted_map.resolve()),
             "model_profile": _model_profile_identity(model_profile),
+            "native_options": _model_profile_identity(native_options),
             "reference_profile": self.reference.profile_name,
             "profile_id": self.mixed.profile_id,
             "artifact_digest": self.mixed.artifact_digest,
@@ -242,7 +244,7 @@ class TrustedBuildContext:
     def xgrammar(self):
         if self._xgrammar is None:
             self._xgrammar = _trusted_context(
-                self.source_dir, self.artifact, self.trusted_map, self.model_profile,
+                self.source_dir, self.artifact, self.trusted_map, self.model_profile, self.native_options,
                 _binding=self,
             )
         return self._xgrammar
@@ -320,12 +322,13 @@ def build_profile(
     tokenizer_dir: Path,
     *,
     model_profile=None,
+    native_options=None,
 ) -> dict:
     """Write the frozen vocabulary layout next to the deployed mixed tokenizer."""
     from .deployment import load_deployment
 
     _, mixed, _, _, info = _trusted_context(
-        source_dir, artifact, trusted_map, model_profile
+        source_dir, artifact, trusted_map, model_profile, native_options=native_options
     )
     deployment, _ = load_deployment(tokenizer_dir)
     if deployment["artifact_sha256"] != mixed.artifact_digest:
@@ -1119,6 +1122,7 @@ def _build_xgrammar_grammar(
     experimental_unproven: bool = False,
     auto_select: bool = False,
     model_profile=None,
+    native_options=None,
     _context: TrustedBuildContext | None = None,
 ) -> dict:
     """Produce the unchanged XGrammar mgram payload in trusted memory."""
@@ -1140,7 +1144,7 @@ def _build_xgrammar_grammar(
         validate_source_schema(kind, source)
     if _context is None:
         xgr, mixed, permutation, original_info, mixed_info = _trusted_context(
-            source_dir, artifact, trusted_map, model_profile
+            source_dir, artifact, trusted_map, model_profile, native_options=native_options
         )
         envelope = _validated_profile_envelope(profile, mixed, mixed_info)
         compiler = xgr.GrammarCompiler(original_info, **COMPILE_OPTIONS)
@@ -1297,6 +1301,7 @@ def build_grammar(
     backend: str = "xgrammar",
     guidance_semantics: str = EXACT_GUIDANCE_SEMANTICS,
     model_profile=None,
+    native_options=None,
     _context: TrustedBuildContext | None = None,
 ) -> dict:
     """Select and publish exactly one trusted Scheme-3 backend artifact.
@@ -1334,6 +1339,7 @@ def build_grammar(
             output_dir,
             frontend_options=frontend_options,
             model_profile=model_profile,
+            native_options=native_options,
             _context=_context,
         )
     if backend == "auto":
@@ -1350,6 +1356,7 @@ def build_grammar(
                 frontend_options=frontend_options,
                 auto_select=True,
                 model_profile=model_profile,
+                native_options=native_options,
                 _context=_context,
             )
         except XGrammarCapabilityError as error:
@@ -1374,6 +1381,7 @@ def build_grammar(
                 selection="auto_fallback",
                 fallback_reason=error.reason,
                 model_profile=model_profile,
+                native_options=native_options,
                 _context=_context,
             )
     return _build_xgrammar_grammar(
@@ -1389,6 +1397,7 @@ def build_grammar(
         frontend_options=frontend_options,
         experimental_unproven=experimental_unproven,
         model_profile=model_profile,
+        native_options=native_options,
         _context=_context,
     )
 

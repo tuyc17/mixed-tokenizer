@@ -4,9 +4,16 @@ from __future__ import annotations
 
 import base64
 import hashlib
+from dataclasses import replace
 from pathlib import Path
 
 from .codec import canonical_json, parse_json
+from .native_source import (
+    NativeSourceOptions,
+    frontend_adapter_for_profile,
+    native_source_identity,
+    read_native_materials,
+)
 from .profiles import ModelProfile
 from .reference import ReferenceTokenizer, _as_ids, _config_value, _tokenizer_ids
 
@@ -152,6 +159,33 @@ def load_tiktoken_reference(
 ) -> ReferenceTokenizer:
     if profile.tokenizer_kind != "tiktoken" or profile.added_policy != "reserved_256":
         raise ValueError("unsupported TikToken profile policy")
+    reference = _parse_tiktoken_reference(
+        materials,
+        profile_name=profile.name,
+        frontend_adapter=frontend_adapter_for_profile(profile.name),
+        expected_vocab_size=profile.model_vocab_size,
+    )
+    source = {
+        "model_id": profile.model_id,
+        "revision": profile.revision,
+        "files_sha256": {
+            **manifest["files_sha256"],
+            "material_manifest.json": profile.manifest_sha256,
+            "effective_tiktoken.json": hashlib.sha256(
+                reference.effective_tokenizer_json
+            ).hexdigest(),
+        },
+    }
+    return replace(reference, source=source)
+
+
+def _parse_tiktoken_reference(
+    materials: dict[str, bytes],
+    *,
+    profile_name: str,
+    frontend_adapter: str,
+    expected_vocab_size: int | None = None,
+) -> ReferenceTokenizer:
     for name in (
         "tiktoken.model",
         "tokenizer_config.json",
@@ -188,24 +222,16 @@ def load_tiktoken_reference(
         "generation_pad": generation_roles["pad"],
     }
     vocab_size = _config_value(config, "vocab_size")
-    if vocab_size != profile.model_vocab_size or vocab_size != MODEL_VOCAB_SIZE:
-        raise ValueError(f"model vocabulary width mismatch: {profile.name}")
+    if type(vocab_size) is not int or vocab_size != MODEL_VOCAB_SIZE:
+        raise ValueError(f"model vocabulary width mismatch: {profile_name}")
+    if expected_vocab_size is not None and vocab_size != expected_vocab_size:
+        raise ValueError(f"model vocabulary width mismatch: {profile_name}")
     spec = {
         "format": "kimi-tiktoken-native-v1",
         "pat_str": KIMI_PAT_STR,
         "mergeable_token_count": MERGEABLE_COUNT,
         "model_vocab_size": MODEL_VOCAB_SIZE,
         "special_tokens": special_tokens,
-    }
-    effective_spec = canonical_json(spec)
-    source = {
-        "model_id": profile.model_id,
-        "revision": profile.revision,
-        "files_sha256": {
-            **manifest["files_sha256"],
-            "material_manifest.json": profile.manifest_sha256,
-            "effective_tiktoken.json": hashlib.sha256(effective_spec).hexdigest(),
-        },
     }
     tokenizer = {
         "format": "kimi-tiktoken-reference-v1",
@@ -223,17 +249,43 @@ def load_tiktoken_reference(
         merges=merges,
         vocab_size=vocab_size,
         control_ids=controls,
-        profile_name=profile.name,
-        source=source,
-        effective_tokenizer_json=effective_spec,
+        profile_name=profile_name,
+        effective_tokenizer_json=canonical_json(spec),
         control_sources={
             "tokenizer": tokenizer_roles,
             "model": model_roles,
             "generation": generation_roles,
         },
         native_tiktoken_model=materials["tiktoken.model"],
+        frontend_adapter=frontend_adapter,
     )
 
+
+def load_native_tiktoken_reference(
+    source_dir: Path, options: NativeSourceOptions
+) -> ReferenceTokenizer:
+    materials = read_native_materials(
+        source_dir,
+        ("tiktoken.model", "tokenizer_config.json", "config.json", "generation_config.json"),
+        ("chat_template.jinja", "model_info.json"),
+    )
+    reference = _parse_tiktoken_reference(
+        materials,
+        profile_name="native-tiktoken",
+        frontend_adapter=options.frontend_adapter,
+    )
+    source = native_source_identity(
+        source_dir,
+        options,
+        materials,
+        effective_name="effective_tiktoken.json",
+        effective_raw=reference.effective_tokenizer_json,
+    )
+    return replace(
+        reference,
+        profile_name="native-" + source["revision"].split(":", 1)[1][:16],
+        source=source,
+    )
 
 def native_tiktoken_encoding(reference: ReferenceTokenizer):
     """Construct the native oracle directly through tiktoken, never remote code."""

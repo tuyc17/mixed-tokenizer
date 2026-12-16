@@ -10,8 +10,8 @@ from pathlib import Path
 
 from .build import load_trusted_mapping
 from .codec import canonical_json, load_json
-from .legacy_bindings import build_legacy_parser_bindings
-from .parser_bindings import build_parser_terminal_bindings, native_parser_engine_config
+from .deployment_bindings import build_superset_bindings, native_tokenizer
+from .parser_bindings import native_parser_engine_config
 from .p5_text import P5InputError, P5TextProfile, sha256_file
 from .reference import load_reference
 from .runtime import MixedTokenizer
@@ -28,50 +28,6 @@ def _chat_template(profile: P5TextProfile) -> str | None:
     return value if isinstance(value, str) else None
 
 
-class _NativeTiktokenTokenizer:
-    """In-process native oracle; no repository Python or network is executed."""
-
-    def __init__(self, reference, chat_template: str | None = None) -> None:
-        from .tiktoken_native import native_tiktoken_encoding
-
-        self.encoding = native_tiktoken_encoding(reference)
-        spec = json.loads(reference.effective_tokenizer_json)
-        self._vocab = dict(spec["special_tokens"])
-        self.chat_template = chat_template
-
-    def get_vocab(self):
-        return dict(self._vocab)
-
-    def encode(self, text, **kwargs):
-        return self.encoding.encode(text, allowed_special="all")
-
-    def decode(self, ids, skip_special_tokens=False):
-        return self.encoding.decode(list(ids))
-
-    @property
-    def all_special_tokens(self):
-        return list(self._vocab)
-
-    @property
-    def all_special_ids(self):
-        return list(self._vocab.values())
-
-
-def native_tokenizer(reference, chat_template: str | None = None):
-    """Construct the exact original tokenizer used by P2 binding tests."""
-    if reference.native_tiktoken_model is not None:
-        return _NativeTiktokenTokenizer(reference, chat_template)
-    from tokenizers import Tokenizer
-    from transformers import TokenizersBackend
-
-    return TokenizersBackend(
-        tokenizer_object=Tokenizer.from_str(
-            reference.effective_tokenizer_json.decode("utf-8")
-        ),
-        chat_template=chat_template,
-    )
-
-
 @dataclass(frozen=True)
 class ProfileParserBindings:
     reference: object
@@ -83,7 +39,7 @@ class ProfileParserBindings:
 
 
 def build_profile_parser_bindings(profile: P5TextProfile) -> ProfileParserBindings:
-    """Build bindings from the exact pinned source, artifact and private map."""
+    """Build strict P5 inputs through the formal superset binding builder."""
     reference = load_reference(profile.source_dir, profile.model_profile)
     runtime = MixedTokenizer.from_file(profile.runtime_artifact)
     permutation = load_trusted_mapping(
@@ -93,68 +49,27 @@ def build_profile_parser_bindings(profile: P5TextProfile) -> ProfileParserBindin
         permutation_commitment=runtime.permutation_commitment,
     )
     template = _chat_template(profile)
-    generic = None
-    legacy = None
-    if profile.is_generic_parser:
-        generic = build_parser_terminal_bindings(
-            reference,
-            runtime,
-            permutation,
-            profile.native_parser,
-            chat_template=template,
-        )
-        actual_always_thinks = generic["configs"][profile.native_parser]["always_thinks"]
-        if actual_always_thinks != profile.always_thinks:
+    bindings = build_superset_bindings(
+        reference,
+        runtime,
+        permutation,
+        native_parser=profile.native_parser,
+        chat_template=template,
+    )
+    if bindings.parser_terminal_bindings is not None:
+        actual = bindings.parser_terminal_bindings["configs"][profile.native_parser][
+            "always_thinks"
+        ]
+        if actual != profile.always_thinks:
             raise P5InputError(
                 f"{profile.alias}: manifest always_thinks differs from native binding"
             )
-    legacy_name = profile.parser.get("legacy_parser")
-    if legacy_name is not None:
-        if legacy_name == "kimi_k3":
-            from .vllm_kimi_k3_tools import JSON_ALPHABET, XML_WHITESPACE
-
-            o, c, s = "<|open|>", "<|close|>", "<|sep|>"
-            literals = {
-                "think_open": o + "think" + s,
-                "think_close": c + "think" + s,
-                "response_open": o + "response" + s,
-                "response_close": c + "response" + s,
-                "message_close": c + "message" + s,
-                "tools_open": o + "tools" + s,
-                "tools_close": c + "tools" + s,
-                "call_open": o + "call",
-                "call_close": c + "call" + s,
-                "argument_open": o + "argument",
-                "argument_close": c + "argument" + s,
-                "attribute_tool": "tool",
-                "attribute_key": "key",
-                "attribute_type": "type",
-                "attribute_assignment": '="',
-                "attribute_quote_entity": "&quot;",
-                "attribute_amp_entity": "&amp;",
-                "type_string": "string",
-                "xml_whitespace": XML_WHITESPACE,
-                "json_alphabet": JSON_ALPHABET,
-            }
-        elif legacy_name == "minimax_m3":
-            literals = {"think_start": "<mm:think>", "think_end": "</mm:think>"}
-        else:
-            raise P5InputError(f"{profile.alias}: unsupported legacy parser {legacy_name}")
-        original = native_tokenizer(reference, template)
-        legacy = build_legacy_parser_bindings(
-            runtime,
-            permutation,
-            legacy_name,
-            literals,
-            original.encode,
-            original.decode,
-        )
     return ProfileParserBindings(
         reference=reference,
         runtime=runtime,
         permutation=permutation,
-        parser_terminal_bindings=generic,
-        legacy_parser_bindings=legacy,
+        parser_terminal_bindings=bindings.parser_terminal_bindings,
+        legacy_parser_bindings=bindings.legacy_parser_bindings,
         chat_template=template,
     )
 
