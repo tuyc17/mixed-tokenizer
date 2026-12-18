@@ -387,17 +387,24 @@ class _FakeMatcher:
 
 
 class GuidanceAdapterTests(unittest.TestCase):
-    def test_mixed_guidance_uses_only_prepared_compiler_and_exact_stops(self):
-        compiler = types.SimpleNamespace(matchers=[])
+    def test_mixed_guidance_uses_prepared_dispatch_and_exact_stops(self):
+        compiler = types.SimpleNamespace(matchers=[], eos_token_ids=frozenset({5}))
 
         def create(handle):
             matcher = _FakeMatcher()
             compiler.matchers.append((handle, matcher))
             return matcher
 
-        compiler.create_matcher = create
+        compiler.create_deployed_matcher = create
+        compiler.create_matcher = lambda handle: (_ for _ in ()).throw(
+            AssertionError("strict exact matcher must not be used for deployed dispatch")
+        )
         engine = types.SimpleNamespace(
-            structured_outputs_config=_config("auto"), speculative_config=None
+            structured_outputs_config=_config("auto"),
+            speculative_config=None,
+            model_config=types.SimpleNamespace(
+                try_get_generation_config=lambda: {"eos_token_id": [5, 6]}
+            ),
         )
         bitmask_calls = []
 

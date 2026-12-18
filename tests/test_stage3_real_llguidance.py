@@ -215,6 +215,9 @@ class RealDualBackendTests(unittest.TestCase):
         engine = SimpleNamespace(
             structured_outputs_config=StructuredOutputsConfig(backend="auto"),
             speculative_config=None,
+            model_config=SimpleNamespace(
+                try_get_generation_config=lambda: {"eos_token_id": [5, 6]}
+            ),
         )
         with patch.dict(
             os.environ,
@@ -245,6 +248,71 @@ class RealDualBackendTests(unittest.TestCase):
                     handle,
                     stop_token_ids=stops | {1},
                 )
+
+    def test_real_p6_default_exact_and_explicit_relaxed_vllm(self):
+        from mixed_tokenizer.trusted_constraints import (
+            EXACT_GUIDANCE_SEMANTICS,
+            RELAXED_GUIDANCE_SEMANTICS,
+            GrammarSpec,
+            TrustedGrammarFactory,
+        )
+
+        artifact, mapping, profile, deployment = paths("P6")
+        adapter = MixedVllmTokenizer(deployment)
+        output = self.work / "P6" / "request-semantics-e2e"
+        factory = TrustedGrammarFactory(
+            source_dir=ROOT / "source-qwen38-27b",
+            artifact=artifact,
+            trusted_map=mapping,
+            profile=profile,
+            output_dir=output,
+            backend="guidance",
+        )
+        spec = GrammarSpec("json_schema", SCHEMA)
+        default = factory.compile(spec)
+        explicit = factory.compile(GrammarSpec("json_schema", SCHEMA, semantics="exact"))
+        relaxed = factory.compile(GrammarSpec("json_schema", SCHEMA, semantics="relaxed"))
+        self.assertEqual(default["semantics"], EXACT_GUIDANCE_SEMANTICS)
+        self.assertEqual(explicit["semantics"], EXACT_GUIDANCE_SEMANTICS)
+        self.assertEqual(default["handle"], explicit["handle"])
+        self.assertEqual(relaxed["semantics"], RELAXED_GUIDANCE_SEMANTICS)
+        self.assertNotEqual(default["handle"], relaxed["handle"])
+
+        stops = set(adapter.mixed.control_ids["generation_eos"])
+        engine = SimpleNamespace(
+            structured_outputs_config=StructuredOutputsConfig(backend="auto"),
+            speculative_config=None,
+            model_config=SimpleNamespace(
+                try_get_generation_config=lambda: {"eos_token_id": sorted(stops)}
+            ),
+        )
+        tokens = self.token_history("P6")
+        for result in (default, relaxed):
+            with self.subTest(semantics=result["semantics"]), patch.dict(
+                os.environ,
+                {
+                    "MIXED_GRAMMAR_DIRECTORY": str(output),
+                    "MIXED_GRAMMAR_PROCESS_ISOLATION": "0",
+                },
+                clear=False,
+            ):
+                backend = GuidanceBackend(engine, adapter, VOCAB_SIZE)
+                grammar = backend.compile_grammar(
+                    StructuredOutputOptions.SERIALIZED_GRAMMAR,
+                    result["handle"],
+                    stop_token_ids=stops,
+                )
+                initial = grammar.ll_matcher.compute_bitmask()
+                for token in tokens:
+                    self.assertTrue(
+                        allowed(grammar.ll_matcher.compute_bitmask(), token),
+                        f"{result['semantics']}: token {token} masked",
+                    )
+                    self.assertTrue(grammar.accept_tokens("request-semantics", [token]))
+                self.assertTrue(grammar.ll_matcher.is_accepting())
+                grammar.rollback(1)
+                grammar.reset()
+                self.assertEqual(grammar.ll_matcher.compute_bitmask(), initial)
 
     def test_real_p6_json_string_direct_and_auto_fallback(self):
         artifact, mapping, profile, deployment = paths("P6")

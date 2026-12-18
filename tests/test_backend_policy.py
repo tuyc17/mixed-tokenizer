@@ -91,11 +91,11 @@ class BackendPolicyTests(unittest.TestCase):
             route=route,
         )
 
-    def test_backend_defaults_and_exact_override_are_request_scoped(self):
+    def test_backend_defaults_and_semantics_override_are_request_scoped(self):
         with patch("mixed_tokenizer.trusted_constraints.build_grammar", self.fake_build):
             guidance = self.factory("guidance")
             self.assertEqual(
-                self.compile(guidance)["semantics"], RELAXED_GUIDANCE_SEMANTICS
+                self.compile(guidance)["semantics"], EXACT_GUIDANCE_SEMANTICS
             )
             self.assertEqual(
                 self.compile(
@@ -104,16 +104,22 @@ class BackendPolicyTests(unittest.TestCase):
                 EXACT_GUIDANCE_SEMANTICS,
             )
             self.assertEqual(
-                self.compile(guidance)["semantics"], RELAXED_GUIDANCE_SEMANTICS
+                self.compile(guidance, semantics="relaxed")["semantics"],
+                RELAXED_GUIDANCE_SEMANTICS,
+            )
+            self.assertEqual(
+                self.compile(guidance)["semantics"], EXACT_GUIDANCE_SEMANTICS
             )
             xgrammar = self.factory("xgrammar")
             self.assertEqual(
                 self.compile(xgrammar)["semantics"], EXACT_GUIDANCE_SEMANTICS
             )
+            self.assertEqual(
+                self.compile(xgrammar, semantics="exact")["semantics"],
+                EXACT_GUIDANCE_SEMANTICS,
+            )
             with self.assertRaisesRegex(ValueError, "exact semantics only"):
-                self.compile(
-                    xgrammar, semantics=RELAXED_GUIDANCE_SEMANTICS
-                )
+                self.compile(xgrammar, semantics="relaxed")
 
     def test_auto_does_not_lock_the_edge_to_either_backend(self):
         with patch("mixed_tokenizer.trusted_constraints.build_grammar", self.fake_build):
@@ -124,7 +130,7 @@ class BackendPolicyTests(unittest.TestCase):
             self.assertEqual((first["backend"], first["semantics"]),
                              ("xgrammar", EXACT_GUIDANCE_SEMANTICS))
             self.assertEqual((fallback["backend"], fallback["semantics"]),
-                             ("guidance", RELAXED_GUIDANCE_SEMANTICS))
+                             ("guidance", EXACT_GUIDANCE_SEMANTICS))
             self.assertEqual(fallback["selection"], "auto_fallback")
             self.assertEqual(fallback["fallback_reason"], "test-capability")
             self.assertEqual((third["backend"], third["semantics"]),
@@ -139,7 +145,7 @@ class BackendPolicyTests(unittest.TestCase):
             default = self.compile(factory, "fallback-default")
             self.assertEqual(exact["semantics"], EXACT_GUIDANCE_SEMANTICS)
             self.assertEqual(exact["selection"], "auto_fallback")
-            self.assertEqual(default["semantics"], RELAXED_GUIDANCE_SEMANTICS)
+            self.assertEqual(default["semantics"], EXACT_GUIDANCE_SEMANTICS)
 
     def test_auto_relaxed_skips_xgrammar_and_compile_relaxed_is_compatible(self):
         with patch("mixed_tokenizer.trusted_constraints.build_grammar", self.fake_build):
@@ -148,7 +154,7 @@ class BackendPolicyTests(unittest.TestCase):
             factory.compile(spec)
             self.assertEqual(self.calls[-1][1], "xgrammar")
             self.calls.clear()
-            result = factory.compile_relaxed(spec)
+            result = self.compile(factory, "relaxed-alias", semantics="relaxed")
             self.assertEqual(result["backend"], "guidance")
             self.assertEqual(result["semantics"], RELAXED_GUIDANCE_SEMANTICS)
             self.assertNotIn("xgrammar", [call[1] for call in self.calls])
@@ -172,7 +178,7 @@ class BackendPolicyTests(unittest.TestCase):
             factory.compile(spec)
             factory.compile(spec)
             self.assertEqual(len(self.calls), 1)
-            factory.compile(replace_semantics(spec, EXACT_GUIDANCE_SEMANTICS))
+            factory.compile(replace_semantics(spec, RELAXED_GUIDANCE_SEMANTICS))
             self.assertEqual(len(self.calls), 2)
             route_a = CompilationRoute(backend="guidance", target="cloud-a")
             route_b = CompilationRoute(backend="guidance", target="cloud-b")
@@ -213,11 +219,7 @@ class BackendPolicyTests(unittest.TestCase):
                 )
                 expected_semantics = semantics
                 if expected_semantics is None:
-                    expected_semantics = (
-                        RELAXED_GUIDANCE_SEMANTICS
-                        if expected_backend == "guidance"
-                        else EXACT_GUIDANCE_SEMANTICS
-                    )
+                    expected_semantics = EXACT_GUIDANCE_SEMANTICS
                 self.assertEqual(result["backend"], expected_backend)
                 self.assertEqual(result["semantics"], expected_semantics)
                 self.assertEqual(result.get("target"), route.target)
@@ -232,7 +234,7 @@ class BackendPolicyTests(unittest.TestCase):
                 self.calls,
                 [
                     ("fallback-warm", "xgrammar", EXACT_GUIDANCE_SEMANTICS),
-                    ("fallback-warm", "guidance", RELAXED_GUIDANCE_SEMANTICS),
+                    ("fallback-warm", "guidance", EXACT_GUIDANCE_SEMANTICS),
                     ("fallback-warm", "xgrammar", EXACT_GUIDANCE_SEMANTICS),
                 ],
             )
@@ -270,7 +272,7 @@ class BackendPolicyTests(unittest.TestCase):
                     ("internal-error", "xgrammar", EXACT_GUIDANCE_SEMANTICS),
                     ("value-error", "xgrammar", EXACT_GUIDANCE_SEMANTICS),
                     ("fallback-lg-error", "xgrammar", EXACT_GUIDANCE_SEMANTICS),
-                    ("fallback-lg-error", "guidance", RELAXED_GUIDANCE_SEMANTICS),
+                    ("fallback-lg-error", "guidance", EXACT_GUIDANCE_SEMANTICS),
                 ],
             )
 

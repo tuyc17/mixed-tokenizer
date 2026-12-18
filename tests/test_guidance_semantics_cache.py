@@ -59,7 +59,7 @@ class GuidanceSemanticsCacheTests(unittest.TestCase):
                 patch.dict(os.environ, {"MIXED_GRAMMAR_GZIP_DIAGNOSTICS": "0"}, clear=False),
             ):
                 first = factory.compile(spec)
-                self.assertEqual(first["semantics"], RELAXED_GUIDANCE_SEMANTICS)
+                self.assertEqual(first["semantics"], EXACT_GUIDANCE_SEMANTICS)
                 self.assertEqual(first["gzip"], "0")
                 factory.compile(spec)
                 self.assertEqual(builder.call_count, 1)
@@ -78,10 +78,11 @@ class GuidanceSemanticsCacheTests(unittest.TestCase):
                 self.assertEqual(
                     factory.compile(exact)["semantics"], EXACT_GUIDANCE_SEMANTICS
                 )
-                self.assertEqual(builder.call_count, 3)
+                self.assertEqual(builder.call_count, 2)
                 factory.compile(exact)
-                self.assertEqual(builder.call_count, 3)
-                factory.compile_relaxed(spec)
+                self.assertEqual(builder.call_count, 2)
+                relaxed = factory.compile_relaxed(spec)
+                self.assertEqual(relaxed["semantics"], RELAXED_GUIDANCE_SEMANTICS)
                 self.assertEqual(builder.call_count, 3)
                 self.assertEqual(len(factory._cache), 3)
 

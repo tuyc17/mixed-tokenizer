@@ -220,6 +220,10 @@ class TrustedGrammarFactory:
     def _candidates(backend: str, semantics: str | None) -> list[tuple[str, str, str]]:
         if backend not in {"xgrammar", "guidance", "auto"}:
             raise ValueError("backend must be xgrammar, guidance, or auto")
+        if semantics == "exact":
+            semantics = EXACT_GUIDANCE_SEMANTICS
+        elif semantics == "relaxed":
+            semantics = RELAXED_GUIDANCE_SEMANTICS
         if semantics not in {None, EXACT_GUIDANCE_SEMANTICS, RELAXED_GUIDANCE_SEMANTICS}:
             raise ValueError("unknown Guidance grammar semantics")
         if backend == "xgrammar":
@@ -227,11 +231,11 @@ class TrustedGrammarFactory:
                 raise ValueError("XGrammar supports exact semantics only")
             return [("xgrammar", EXACT_GUIDANCE_SEMANTICS, "explicit")]
         if backend == "guidance":
-            effective = semantics or RELAXED_GUIDANCE_SEMANTICS
+            effective = semantics or EXACT_GUIDANCE_SEMANTICS
             return [("guidance", effective, "explicit")]
         if semantics == RELAXED_GUIDANCE_SEMANTICS:
             return [("guidance", RELAXED_GUIDANCE_SEMANTICS, "auto")]
-        fallback = semantics or RELAXED_GUIDANCE_SEMANTICS
+        fallback = semantics or EXACT_GUIDANCE_SEMANTICS
         return [
             ("xgrammar", EXACT_GUIDANCE_SEMANTICS, "auto"),
             ("guidance", fallback, "auto_fallback"),
