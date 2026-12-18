@@ -19,7 +19,14 @@ from dataclasses import asdict, is_dataclass
 from pathlib import Path
 
 from .build import load_trusted_mapping
-from .codec import canonical_json, digest_json, load_json, read_bounded_bytes, require_keys
+from .codec import (
+    canonical_json,
+    digest_json,
+    load_json,
+    parse_json,
+    read_bounded_bytes,
+    require_keys,
+)
 from .grammar_ir import (
     COMPILE_OPTIONS,
     GRAMMAR_FORMAT,
@@ -31,6 +38,7 @@ from .grammar_ir import (
     translate_optimized_grammar,
     translate_tokenizer_info,
 )
+from .grammar_raw import translate_compilation_plan_raw
 from .grammar_options import (
     EXACT_GUIDANCE_SEMANTICS,
     RELAXED_GUIDANCE_SEMANTICS,
@@ -79,10 +87,26 @@ def _write_new(path: Path, value: dict, *, raw: bytes | None = None) -> None:
         os.unlink(temporary)
 
 
-def _publish_mgram(path: Path, envelope: dict, *, raw: bytes | None = None) -> None:
-    """Idempotently publish one immutable mgram, including concurrent losers."""
+def _publish_mgram(path: Path, envelope: dict | None, *, raw: bytes | None = None) -> None:
+    """Idempotently publish one immutable mgram, including concurrent losers.
+
+    Raw transport deliberately has no Python envelope on a fresh build. If an
+    immutable destination already exists, reconstruct the expected object only
+    on that rare path so the historical semantic comparison remains unchanged.
+    """
+    if envelope is None and raw is None:
+        raise ValueError("raw publication requires canonical bytes")
+
+    def expected_envelope() -> dict:
+        if envelope is not None:
+            return envelope
+        expected = parse_json(raw)
+        if not isinstance(expected, dict):
+            raise ValueError("invalid raw grammar envelope")
+        return expected
+
     if path.exists():
-        if load_json(path) != envelope:
+        if load_json(path) != expected_envelope():
             raise ValueError("existing grammar handle has different content")
         return
     try:
@@ -91,7 +115,7 @@ def _publish_mgram(path: Path, envelope: dict, *, raw: bytes | None = None) -> N
         else:
             _write_new(path, envelope, raw=raw)
     except FileExistsError as error:
-        if load_json(path) != envelope:
+        if load_json(path) != expected_envelope():
             raise ValueError("existing grammar handle has different content") from error
 
 
@@ -1107,6 +1131,9 @@ def size_record(
     }
 
 
+_RAW_TRANSPORT_MIN_GRAMMAR_BYTES = 8192
+
+
 def _build_xgrammar_grammar(
     source_dir: Path,
     artifact: Path,
@@ -1156,15 +1183,43 @@ def _build_xgrammar_grammar(
         kind, source, frontend_options=options, tokenizer_info=original_info
     )
     prepare_kwargs = {"experimental_unproven": True} if experimental_unproven else {}
+    raw_plan_transport = False
+    if dumps_dir is None:
+        # Small graphs are cheaper through the historical structured API. Raw
+        # transport pays off only once the graph is large enough to amortize its
+        # native serialization/scanning cost. This is a semantic-neutral size
+        # choice, never a schema, case-name, or cache-identity switch.
+        serialized_source = grammar_source.serialize_json()
+        raw_plan_transport = (
+            len(serialized_source.encode("utf-8"))
+            >= _RAW_TRANSPORT_MIN_GRAMMAR_BYTES
+        )
+    original_plan_raw: str | None = None
     try:
-        prepared = compiler.prepare_byte_grammar_value(grammar_source, **prepare_kwargs)
+        if raw_plan_transport:
+            # The native outer object contains two canonical JSON strings. Keep
+            # the large plan as text instead of recreating its Python object graph.
+            prepared_raw = compiler.prepare_byte_grammar(grammar_source, **prepare_kwargs)
+            prepared = require_keys(
+                parse_json(prepared_raw.encode("utf-8")),
+                {"grammar_json", "plan_json"},
+                "native raw preparation",
+            )
+            if type(prepared["grammar_json"]) is not str or type(prepared["plan_json"]) is not str:
+                raise ValueError("native raw preparation must contain JSON strings")
+            original_grammar = parse_json(prepared["grammar_json"].encode("utf-8"))
+            original_plan = None
+            original_plan_raw = prepared["plan_json"]
+        else:
+            # Diagnostic dumps retain the historical independent Python objects.
+            prepared = compiler.prepare_byte_grammar_value(grammar_source, **prepare_kwargs)
+            original_grammar = prepared["grammar"]
+            original_plan = prepared["plan"]
     except RuntimeError as error:
         reason = _PREPARE_CAPABILITY_REASONS.get(str(error)) if auto_select else None
         if reason is None:
             raise
         raise XGrammarCapabilityError(reason) from error
-    original_grammar = prepared["grammar"]
-    original_plan = prepared["plan"]
     risks = semantic_risks(original_grammar) if experimental_unproven else []
     if not diagnostic_only and not experimental_unproven:
         try:
@@ -1184,30 +1239,38 @@ def _build_xgrammar_grammar(
         try:
             compiler.compile_optimized_byte_grammar(
                 xgr.Grammar.deserialize_json(canonical_json(original_grammar).decode("utf-8")),
-                canonical_json(original_plan).decode("utf-8"),
+                original_plan_raw
+                if raw_plan_transport
+                else canonical_json(original_plan).decode("utf-8"),
             )
         except RuntimeError as error:
             reason = capability_reasons.get(str(error))
             if reason is None:
                 raise
             raise XGrammarCapabilityError(reason) from error
-    # Consume ephemeral no-dumps values only for plans without lookahead
-    # observers. With observers, removing the historical allocations defers a
-    # full cyclic-GC pause into cloud snapshot and has a measured net regression.
-    # Keep that path unchanged until raw-span import removes the Python object
-    # materialization itself. Diagnostic dumps always retain both originals.
-    consume_prepared = dumps_dir is None and not original_plan.get("observers", [])
+    # Raw transport owns the ephemeral grammar and never materializes a plan
+    # object. The legacy no-dumps path retains its observer-specific consuming
+    # rule; diagnostic dumps always retain both originals.
+    consume_prepared = raw_plan_transport or (
+        not raw_plan_transport and not original_plan.get("observers", [])
+    )
     grammar = translate_optimized_grammar(
         original_grammar,
         permutation,
         experimental_unproven=experimental_unproven,
         _consume=consume_prepared,
     )
-    plan = translate_compilation_plan(
-        original_plan, permutation, _consume=consume_prepared
-    )
+    if raw_plan_transport:
+        plan = None
+        plan_raw = translate_compilation_plan_raw(
+            original_plan_raw, permutation
+        ).encode("ascii")
+    else:
+        plan = translate_compilation_plan(
+            original_plan, permutation, _consume=consume_prepared
+        )
+        plan_raw = canonical_json(plan)
     grammar_raw = canonical_json(grammar)
-    plan_raw = canonical_json(plan)
     grammar_payload = {
         "format": GRAMMAR_FORMAT,
         "backend_commit": XGRAMMAR_COMMIT,
@@ -1241,7 +1304,9 @@ def _build_xgrammar_grammar(
         grammar_payload, {"grammar_json": grammar_raw, "plan_json": plan_raw}
     )
     digest = hashlib.sha256(payload_raw).hexdigest()
-    artifact_envelope = {"payload": grammar_payload, "sha256": digest}
+    artifact_envelope = (
+        None if raw_plan_transport else {"payload": grammar_payload, "sha256": digest}
+    )
     envelope_raw = _canonical_envelope_bytes(payload_raw, digest)
     handle = "mgram_" + digest
     artifact_path = Path(output_dir) / (handle + ".json")

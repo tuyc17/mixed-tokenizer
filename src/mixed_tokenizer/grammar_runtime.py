@@ -45,6 +45,11 @@ from .grammar_ir import (
     validate_optimized_grammar,
 )
 from .grammar_options import normalize_frontend_options
+from .grammar_raw import (
+    canonical_grammar_view_at,
+    canonical_plan_view_at,
+    decode_json_value,
+)
 from .runtime import MixedTokenizer
 
 if TYPE_CHECKING:
@@ -173,12 +178,132 @@ def _digest_and_retain_fields(
     return digest.hexdigest()
 
 
+_RAW_IMPORT_MIN_BYTES = 3_670_016  # 3.5 MiB; smaller artifacts keep legacy import.
+
+
+def _canonical_member_key(
+    text: str, position: int, previous: str | None
+) -> tuple[str, int]:
+    """Read one canonical object key and its colon in an ASCII buffer."""
+    key, end = decode_json_value(text, position)
+    if (
+        not isinstance(key, str)
+        or text[position:end] != canonical_json(key).decode("ascii")
+        or (previous is not None and key <= previous)
+    ):
+        raise ValueError("noncanonical or duplicate JSON object key")
+    if end >= len(text) or text[end] != ":":
+        raise ValueError("noncanonical JSON key separator")
+    return key, end + 1
+
+
+def _parse_canonical_payload(
+    text: str,
+    start: int,
+    retained_names: frozenset[str],
+) -> tuple[dict, int, dict[str, str]]:
+    """Parse a grammar payload while retaining large canonical nested spans."""
+    if start >= len(text) or text[start] != "{":
+        raise ValueError("grammar payload must be an object")
+    optional = {"frontend_options", "experimental_unproven", "semantic_risks"}
+    allowed = _GRAMMAR_KEYS | optional
+    payload = {}
+    retained = {}
+    previous = None
+    position = start + 1
+    while True:
+        key, position = _canonical_member_key(text, position, previous)
+        if key not in allowed:
+            raise ValueError("unexpected fields in mixed grammar payload")
+        previous = key
+        value_start = position
+        if key == "grammar_json":
+            value, position = canonical_grammar_view_at(text, position)
+        elif key == "plan_json":
+            value, position = canonical_plan_view_at(text, position)
+        else:
+            value, position = decode_json_value(text, position)
+            if text[value_start:position] != canonical_json(value).decode("ascii"):
+                raise ValueError("noncanonical grammar payload field")
+        payload[key] = value
+        if key in retained_names:
+            retained[key] = text[value_start:position]
+        if position >= len(text):
+            raise ValueError("truncated grammar payload")
+        delimiter = text[position]
+        position += 1
+        if delimiter == "}":
+            break
+        if delimiter != ",":
+            raise ValueError("noncanonical grammar payload separator")
+    return payload, position, retained
+
+
+def _parse_canonical_envelope(
+    raw: bytes,
+    retained_fields: dict[str, str],
+    retained_names: frozenset[str],
+) -> tuple[dict, dict, str]:
+    """Prove canonical bytes before hashing them without a plan object graph.
+
+    Any failure is a signal for the caller to retry the same buffer through the
+    legacy strict parser. No checksum or semantic decision is made here.
+    """
+    if not isinstance(retained_names, frozenset) or not all(
+        type(name) is str for name in retained_names
+    ):
+        raise TypeError("retained field names must be an immutable string set")
+    text = raw.decode("ascii")
+    if not text.startswith("{"):
+        raise ValueError("grammar envelope must be an object")
+    envelope = {}
+    retained = {}
+    payload_span = None
+    previous = None
+    position = 1
+    while True:
+        key, position = _canonical_member_key(text, position, previous)
+        previous = key
+        if key == "payload":
+            payload_start = position
+            payload, position, retained = _parse_canonical_payload(
+                text, position, retained_names
+            )
+            payload_span = (payload_start, position)
+            envelope[key] = payload
+        elif key == "sha256":
+            value_start = position
+            value, position = decode_json_value(text, position)
+            if text[value_start:position] != canonical_json(value).decode("ascii"):
+                raise ValueError("noncanonical envelope checksum")
+            envelope[key] = value
+        else:
+            raise ValueError("unexpected fields in grammar envelope")
+        if position >= len(text):
+            raise ValueError("truncated grammar envelope")
+        delimiter = text[position]
+        position += 1
+        if delimiter == "}":
+            break
+        if delimiter != ",":
+            raise ValueError("noncanonical grammar envelope separator")
+    require_keys(envelope, {"payload", "sha256"}, "grammar envelope")
+    if position != len(text) or payload_span is None:
+        raise ValueError("trailing content in grammar envelope")
+    checksum = hashlib.sha256(memoryview(raw)[slice(*payload_span)]).hexdigest()
+    retained_fields.clear()
+    retained_fields.update(retained)
+    return envelope, envelope["payload"], checksum
+
+
 def _read_envelope(
     path: Path,
     *,
     no_follow: bool = False,
     retained_fields: dict[str, str] | None = None,
     retained_names: frozenset[str] = frozenset({"grammar_json", "plan_json"}),
+    raw_spans: bool = False,
+    raw_min_bytes: int = 0,
 ) -> tuple[dict, str]:
     # Parse and hash one buffer, not two file reads. A replaced handle can never
     # inherit a previously validated payload merely because its path is equal.
@@ -194,6 +319,24 @@ def _read_envelope(
             raise ValueError("JSON artifact exceeds the size limit")
     else:
         raw = read_bounded_bytes(path)
+    if type(raw_min_bytes) is not int or not 0 <= raw_min_bytes <= MAX_JSON_BYTES:
+        raise ValueError("invalid raw import size threshold")
+    if (
+        raw_spans
+        and retained_fields is not None
+        and len(raw) >= raw_min_bytes
+    ):
+        try:
+            envelope, payload, checksum = _parse_canonical_envelope(
+                raw, retained_fields, retained_names
+            )
+        except (TypeError, ValueError, IndexError, KeyError, OverflowError, RecursionError):
+            # Noncanonical legacy artifacts and all invalid inputs retain the
+            # historical strict-parser behavior on the identical bounded buffer.
+            retained_fields.clear()
+        else:
+            _same_digest(envelope["sha256"], checksum, "grammar envelope checksum")
+            return payload, checksum
     envelope = require_keys(parse_json(raw), {"payload", "sha256"}, "grammar envelope")
     payload = envelope["payload"]
     if not isinstance(payload, dict):
@@ -696,10 +839,15 @@ def _load_grammar(
     directory: str | None = None,
     retained_fields: dict[str, str] | None = None,
     experimental_unproven: bool = False,
+    _raw_snapshot: bool = False,
 ) -> tuple[dict, dict]:
     path, expected_checksum = _handle_path(handle, directory)
     payload, checksum = _read_envelope(
-        path, no_follow=True, retained_fields=retained_fields
+        path,
+        no_follow=True,
+        retained_fields=retained_fields,
+        raw_spans=_raw_snapshot and not debug_validation,
+        raw_min_bytes=_RAW_IMPORT_MIN_BYTES,
     )
     _same_digest(checksum, expected_checksum, "serialized grammar handle")
     optional = {"frontend_options", "experimental_unproven", "semantic_risks"}
@@ -985,6 +1133,7 @@ class _ArtifactRegistry:
                 directory=self._directory,
                 retained_fields=retained_fields,
                 experimental_unproven=self.experimental_unproven,
+                _raw_snapshot=True,
             )
             snapshot = _GrammarSnapshot(
                 handle,

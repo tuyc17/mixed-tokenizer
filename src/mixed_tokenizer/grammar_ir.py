@@ -101,6 +101,9 @@ def mapped_ranges(
     """Split a set image into ranges, not merely map its two endpoints."""
     if not 0 <= lower <= upper <= 255:
         raise ValueError("invalid byte edge range")
+    if lower == upper:
+        mapped = permutation.table[lower]
+        return [(mapped, mapped)]
     values = sorted(permutation.table[value] for value in range(lower, upper + 1))
     ranges = []
     start = previous = values[0]
@@ -111,6 +114,13 @@ def mapped_ranges(
         previous = value
     ranges.append((start, previous))
     return ranges
+
+
+def _nondecreasing(values: list[int]) -> bool:
+    for index in range(1, len(values)):
+        if values[index - 1] > values[index]:
+            return False
+    return True
 
 
 def _validate_fsm(
@@ -125,21 +135,77 @@ def _validate_fsm(
         raise ValueError("FSM state limit")
     if any(type(p) is not int or not 0 <= p <= len(data) for p in pointers):
         raise ValueError("invalid FSM offsets")
-    if pointers[0] != 0 or pointers[-1] != len(data) or pointers != sorted(pointers):
+    if (
+        pointers[0] != 0
+        or pointers[-1] != len(data)
+        or not _nondecreasing(pointers)
+    ):
         raise ValueError("invalid FSM adjacency layout")
     if fsm["edge_num"] != len(data):
         raise ValueError("FSM physical edge count mismatch")
     aux = fsm["edge_aux_data"]
     if not isinstance(aux, list) or any(type(v) is not int for v in aux):
         raise ValueError("invalid FSM auxiliary array")
-    for row in data:
+    component = getattr(data, "component", None)
+    if component is None:
+        # Keep the historical structured-list hot path inline. Compact support
+        # must not add one Python function call per edge to small grammars.
+        for row in data:
+            if not isinstance(row, list) or len(row) != 3:
+                raise ValueError("invalid FSM edge")
+            lower, upper, target = row
+            if (
+                type(lower) is not int
+                or type(upper) is not int
+                or type(target) is not int
+            ):
+                raise ValueError("invalid FSM edge")
+            if not 0 <= target < len(pointers) - 1:
+                raise ValueError("FSM target out of bounds")
+            if lower >= 0:
+                if not lower <= upper <= 255:
+                    raise ValueError("not a byte FSM")
+            elif lower == -1:
+                pass
+            elif lower == -2:
+                if not 0 <= upper < num_rules:
+                    raise ValueError("invalid rule reference")
+            elif lower == -4:
+                if not 0 <= upper <= len(aux) - 3:
+                    raise ValueError("invalid repeat reference")
+                rule, minimum, maximum = aux[upper : upper + 3]
+                if (
+                    not 0 <= rule < num_rules
+                    or minimum < 0
+                    or (maximum != -1 and maximum < minimum)
+                ):
+                    raise ValueError("invalid repeat parameters")
+            elif experimental_unproven and lower == -3:
+                pass
+            elif lower in {-5, -6}:
+                if not 0 <= upper < len(aux):
+                    raise ValueError("invalid token-set auxiliary index")
+                count = aux[upper]
+                if (
+                    count < 0
+                    or upper + 1 + count > len(aux)
+                    or any(
+                        token_id < 0
+                        for token_id in aux[upper + 1 : upper + 1 + count]
+                    )
+                ):
+                    raise ValueError("invalid token-set auxiliary layout")
+            else:
+                raise ValueError("token/EOS/tag edge is outside the byte-only mode")
+        return
+
+    def check_edge(lower: int, upper: int, target: int) -> None:
         if (
-            not isinstance(row, list)
-            or len(row) != 3
-            or any(type(v) is not int for v in row)
+            type(lower) is not int
+            or type(upper) is not int
+            or type(target) is not int
         ):
             raise ValueError("invalid FSM edge")
-        lower, upper, target = row
         if not 0 <= target < len(pointers) - 1:
             raise ValueError("FSM target out of bounds")
         if lower >= 0:
@@ -178,23 +244,30 @@ def _validate_fsm(
         else:
             raise ValueError("token/EOS/tag edge is outside the byte-only mode")
 
+    for index in range(len(data)):
+        check_edge(component(index, 0), component(index, 1), component(index, 2))
+
 
 def reachable_states(fsm: dict, start: int) -> set[int]:
     """Traverse local transitions; rule-reference targets are return states."""
     edges, pointers = fsm["edges"]["data_"], fsm["edges"]["indptr_"]
+    component = getattr(edges, "component", None)
     seen, pending = set(), [start]
     while pending:
         state = pending.pop()
         if state in seen:
             continue
         seen.add(state)
-        pending.extend(edge[2] for edge in edges[pointers[state] : pointers[state + 1]])
+        for index in range(pointers[state], pointers[state + 1]):
+            target = component(index, 2) if component is not None else edges[index][2]
+            pending.append(target)
     return seen
 
 
 def _tail_continuation(fsm: dict, ends: list[int], continuation: int) -> bool:
     """Whether the return suffix reaches an end through epsilon edges only."""
     edges, pointers = fsm["edges"]["data_"], fsm["edges"]["indptr_"]
+    component = getattr(edges, "component", None)
     seen, pending = set(), [continuation]
     reaches_end = False
     while pending:
@@ -203,7 +276,12 @@ def _tail_continuation(fsm: dict, ends: list[int], continuation: int) -> bool:
             continue
         seen.add(state)
         reaches_end |= state in ends
-        for kind, _aux, target in edges[pointers[state] : pointers[state + 1]]:
+        for index in range(pointers[state], pointers[state + 1]):
+            if component is None:
+                kind, _aux, target = edges[index]
+            else:
+                kind = component(index, 0)
+                target = component(index, 2)
             if kind != -1:
                 return False
             pending.append(target)
@@ -218,8 +296,15 @@ def expected_rule_calls(grammar: dict) -> list[dict]:
     for caller, entry in enumerate(grammar["per_rule_fsms"]):
         fsm, start, ends = entry[0][:3]
         edges, pointers = fsm["edges"]["data_"], fsm["edges"]["indptr_"]
+        component = getattr(edges, "component", None)
         for source in sorted(reachable_states(fsm, start)):
-            for kind, aux, target in edges[pointers[source] : pointers[source + 1]]:
+            for index in range(pointers[source], pointers[source + 1]):
+                if component is None:
+                    kind, aux, target = edges[index]
+                else:
+                    kind = component(index, 0)
+                    aux = component(index, 1)
+                    target = component(index, 2)
                 if kind not in {-2, -4}:
                     continue
                 if kind == -2:
@@ -295,12 +380,13 @@ def expected_scanable_states(grammar: dict) -> list[tuple[int, int]]:
     for rule, entry in enumerate(grammar["per_rule_fsms"]):
         fsm, start = entry[0][:2]
         edges, pointers = fsm["edges"]["data_"], fsm["edges"]["indptr_"]
+        component = getattr(edges, "component", None)
         for state in sorted(reachable_states(fsm, start)):
-            if any(
-                kind >= 0 or kind in {-5, -6}
-                for kind, _aux, _target in edges[pointers[state] : pointers[state + 1]]
-            ):
-                result.append((rule, state))
+            for index in range(pointers[state], pointers[state + 1]):
+                kind = component(index, 0) if component is not None else edges[index][0]
+                if kind >= 0 or kind in {-5, -6}:
+                    result.append((rule, state))
+                    break
     return result
 
 
@@ -502,7 +588,11 @@ def _dispatch_ast_expressions(grammar: dict) -> tuple[list[tuple[int, list[int]]
 
 
 def _translate_fsm(
-    original: dict, permutation: BytePermutation, *, _consume: bool = False
+    original: dict,
+    permutation: BytePermutation,
+    *,
+    _consume: bool = False,
+    _range_cache: dict[tuple[int, int], list[tuple[int, int]]] | None = None,
 ) -> dict:
     result = original if _consume else copy.deepcopy(original)
     edges, pointers = original["edges"]["data_"], original["edges"]["indptr_"]
@@ -511,13 +601,24 @@ def _translate_fsm(
         for lower, upper, target in edges[pointers[state] : pointers[state + 1]]:
             if lower < 0:
                 new_edges.append([lower, upper, target])
+            elif lower == upper and 0 <= lower <= 255:
+                # Avoid the helper call, temporary range list/tuple, and
+                # generator for the overwhelmingly common singleton edge.
+                mapped = permutation.table[lower]
+                new_edges.append([mapped, mapped, target])
             else:
+                if _range_cache is None:
+                    ranges = mapped_ranges(lower, upper, permutation)
+                else:
+                    key = (lower, upper)
+                    ranges = _range_cache.get(key)
+                    if ranges is None:
+                        ranges = mapped_ranges(lower, upper, permutation)
+                        _range_cache[key] = ranges
                 # Sort only fragments of ONE edge group. Sorting all outgoing
-                # edges would change native NFA group/traversal ordering.
-                new_edges.extend(
-                    [lo, hi, target]
-                    for lo, hi in mapped_ranges(lower, upper, permutation)
-                )
+                # edges would change native NFA group/traversal ordering. Cached
+                # ranges only emit fresh rows and never alias the output graph.
+                new_edges.extend([lo, hi, target] for lo, hi in ranges)
         new_pointers.append(len(new_edges))
     result["edges"] = {"data_": new_edges, "indptr_": new_pointers}
     result["edge_num"] = len(new_edges)
@@ -542,14 +643,23 @@ def translate_optimized_grammar(
         original, require_clean=False, experimental_unproven=experimental_unproven
     )
     result = original if _consume else copy.deepcopy(original)
+    range_cache = {}
     if original["complete_fsm"] is not None:
         result["complete_fsm"] = _translate_fsm(
-            original["complete_fsm"], permutation, _consume=_consume
+            original["complete_fsm"],
+            permutation,
+            _consume=_consume,
+            _range_cache=range_cache,
         )
     for entry in result["per_rule_fsms"]:
         # The non-consuming path already owns this deep-copied FSM; the
         # consuming path explicitly owns the ephemeral original.
-        entry[0][0] = _translate_fsm(entry[0][0], permutation, _consume=True)
+        entry[0][0] = _translate_fsm(
+            entry[0][0],
+            permutation,
+            _consume=True,
+            _range_cache=range_cache,
+        )
         fsm = entry[0][0]
         entry[0][4] = fsm["edge_num"]
         indptr = fsm["edges"]["indptr_"]
