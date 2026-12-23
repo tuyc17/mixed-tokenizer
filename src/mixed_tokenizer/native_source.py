@@ -80,6 +80,54 @@ def native_source_identity(
     }
 
 
+def recover_native_options(
+    source_dir: Path, artifact: Path
+) -> NativeSourceOptions | None:
+    """Recover native grammar inputs bound by an existing artifact identity."""
+    from .codec import parse_json
+    from .runtime import MixedTokenizer
+
+    MixedTokenizer.from_file(artifact)
+    envelope = parse_json(read_bounded_bytes(artifact))
+    source = envelope["payload"]["source"]
+    if not source["revision"].startswith("content-sha256:"):
+        return None
+    kind = (
+        "tiktoken"
+        if "effective_tiktoken.json" in source["files_sha256"]
+        else "hf_bytelevel_bpe"
+    )
+    policies = (
+        ("reserved_256",)
+        if kind == "tiktoken"
+        else (
+            "none",
+            "config_overlay",
+            "exact_model_overlap",
+            "special_overlay_0_1_2",
+        )
+    )
+    from .reference import load_reference
+
+    for added_policy in policies:
+        options = NativeSourceOptions(
+            tokenizer_kind=kind,
+            added_policy=added_policy,
+            model_id=source["model_id"],
+        )
+        try:
+            reference = load_reference(
+                Path(source_dir), native_options=options
+            )
+        except (KeyError, TypeError, ValueError):
+            continue
+        if reference.source == source:
+            return options
+    raise ValueError(
+        "native tokenizer options do not reproduce the artifact source identity"
+    )
+
+
 def frontend_adapter_for_profile(name: str | None) -> str:
     """Preserve existing profile behavior without using native names as policy."""
     return {

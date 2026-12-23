@@ -175,6 +175,7 @@ class TrustedGrammarFactory:
         output_dir: Path,
         backend: str = "xgrammar",
         model_profile=None,
+        native_options=None,
     ):
         self.source_dir = Path(source_dir)
         self.artifact = Path(artifact)
@@ -183,6 +184,7 @@ class TrustedGrammarFactory:
         self.output_dir = Path(output_dir)
         self.backend = backend
         self.model_profile = model_profile
+        self.native_options = native_options
         self._pid = os.getpid()
         self._cache: OrderedDict[str, dict] = OrderedDict()
         self._cache_lock = threading.Lock()
@@ -199,7 +201,7 @@ class TrustedGrammarFactory:
                     # input has passed its existing validation.
                     context = TrustedBuildContext(
                         self.source_dir, self.artifact, self.trusted_map,
-                        self.model_profile,
+                        self.model_profile, native_options=self.native_options,
                     )
                     self._context = context
                     self._context_identity = identity
@@ -348,6 +350,7 @@ class TrustedGrammarFactory:
             "trusted_map": str(self.trusted_map.resolve()),
             "profile": str(profile.resolve()),
             "model_profile": _model_profile_identity(self.model_profile),
+            "native_options": _model_profile_identity(self.native_options),
         })
         context = self._current_context(identity)
         fallback_reason = None

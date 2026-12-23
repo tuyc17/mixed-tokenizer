@@ -1471,7 +1471,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("profile", "grammar"):
+        from .cli import _add_native_options
+
         sub = commands.add_parser(name)
+        _add_native_options(sub, required=False)
         sub.add_argument("--source-dir", type=Path, required=True)
         sub.add_argument("--artifact", type=Path, required=True)
         sub.add_argument("--trusted-map", type=Path, required=True)
@@ -1509,9 +1512,14 @@ def main() -> None:
                 help="Use native vLLM compact JSON mode (default: allow whitespace)",
             )
     args = parser.parse_args()
+    from .cli import _native_options
+
+    native_options = _native_options(args)
     common = (args.source_dir, args.artifact, args.trusted_map)
     if args.command == "profile":
-        result = build_profile(*common, args.tokenizer_dir)
+        result = build_profile(
+            *common, args.tokenizer_dir, native_options=native_options
+        )
     else:
         if args.frontend_options and args.disable_any_whitespace:
             parser.error("use --frontend-options or --disable-any-whitespace, not both")
@@ -1527,6 +1535,7 @@ def main() -> None:
             dumps_dir=args.dumps_dir,
             diagnostic_only=args.diagnostic_only,
             experimental_unproven=args.experimental_unproven,
+            native_options=native_options,
             backend=args.backend,
             frontend_options=(
                 load_json(args.frontend_options)

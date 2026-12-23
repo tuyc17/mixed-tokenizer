@@ -57,6 +57,22 @@ class TrustedFactoryReuseTests(unittest.TestCase):
             output_dir=self.root / 'out', backend=backend,
         )
 
+    def test_factory_forwards_native_options_into_reused_context(self):
+        from mixed_tokenizer.native_source import NativeSourceOptions
+
+        options = NativeSourceOptions('hf_bytelevel_bpe', 'none')
+        factory = tc.TrustedGrammarFactory(
+            source_dir=self.root / 'source', artifact=self.root / 'artifact',
+            trusted_map=self.root / 'map', profile=self.root / 'profile',
+            output_dir=self.root / 'out', native_options=options,
+        )
+        factory.compile(tc.GrammarSpec('regex', 'a+'))
+        factory.compile(tc.GrammarSpec('regex', 'b+'))
+
+        assert self.context_type.call_count == 1
+        assert self.context_type.call_args.kwargs['native_options'] is options
+        assert self.build_mock.call_count == 2
+
     def test_same_semantics_hits_and_returns_independent_metadata(self):
         factory = self.factory()
         spec = tc.GrammarSpec('json_schema', {'type': 'object'})
@@ -152,6 +168,62 @@ class TrustedFactoryReuseTests(unittest.TestCase):
         factory._pid = os.getpid() + 1
         with self.assertRaisesRegex(RuntimeError, 'after fork'):
             factory.compile(tc.GrammarSpec('regex', 'a+'))
+
+
+class NativeSourceRecoveryTests(unittest.TestCase):
+    def test_recovers_options_only_when_complete_source_identity_matches(self):
+        from mixed_tokenizer.codec import canonical_json, digest_json
+        from mixed_tokenizer.native_source import recover_native_options
+
+        source = {
+            'model_id': 'local:qwen',
+            'revision': 'content-sha256:' + 'a' * 64,
+            'files_sha256': {'tokenizer.json': 'b' * 64},
+        }
+        payload = {'source': source}
+        with tempfile.TemporaryDirectory() as directory:
+            artifact = Path(directory) / 'mixed_tokenizer.json'
+            artifact.write_bytes(canonical_json({
+                'payload': payload, 'sha256': digest_json(payload),
+            }))
+            with (
+                patch('mixed_tokenizer.runtime.MixedTokenizer.from_file'),
+                patch('mixed_tokenizer.reference.load_reference') as load,
+            ):
+                from types import SimpleNamespace
+                load.side_effect = (
+                    SimpleNamespace(source={'different': True}),
+                    SimpleNamespace(source=source),
+                )
+                options = recover_native_options(Path(directory), artifact)
+
+        assert options.tokenizer_kind == 'hf_bytelevel_bpe'
+        assert options.added_policy == 'config_overlay'
+        assert options.frontend_adapter == 'default'
+        assert load.call_args.kwargs['native_options'] is options
+        assert load.call_args.kwargs.get('model_profile') is None
+        assert load.call_args.kwargs['native_options'] == options
+
+    def test_grammar_build_cli_forwards_native_options(self):
+        import sys
+        from mixed_tokenizer import grammar_build
+
+        argv = [
+            'grammar_build', 'profile', '--source-dir', 'source',
+            '--artifact', 'artifact', '--trusted-map', 'map',
+            '--tokenizer-dir', 'deployment', '--tokenizer-kind',
+            'hf_bytelevel_bpe', '--added-policy', 'none',
+        ]
+        with (
+            patch.object(sys, 'argv', argv),
+            patch.object(grammar_build, 'build_profile', return_value={}) as build,
+            patch('builtins.print'),
+        ):
+            grammar_build.main()
+
+        options = build.call_args.kwargs['native_options']
+        assert options.tokenizer_kind == 'hf_bytelevel_bpe'
+        assert options.added_policy == 'none'
 
 
 class AutoFallbackContextTests(unittest.TestCase):
