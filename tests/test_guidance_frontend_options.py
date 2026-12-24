@@ -264,6 +264,16 @@ class GuidanceFrontendUnitTests(unittest.TestCase):
             False,
         )
 
+    def test_required_structure_removes_the_trigger_free_language(self):
+        source = structural_source("<result>")
+        source["required_structure"] = True
+
+        serialized = serialize_llguidance_grammar("structural_tag", source, {})
+
+        self.assertIn("start: tag_0 tag_end", serialized)
+        self.assertNotIn("start: (tag_0)* tag_end", serialized)
+        self.assertFalse(llguidance.LLMatcher.validate_grammar(serialized))
+
     def test_any_order_and_required_multiple_boundaries_remain_explicit(self):
         with self.assertRaisesRegex(ValueError, "any_order"):
             serialize_llguidance_grammar(

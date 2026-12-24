@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import tempfile
+import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -31,6 +32,41 @@ from mixed_tokenizer.trusted_thinking import (
     _with_token_markers,
     native_thinking_response_spec,
 )
+
+
+def _round_trip(value):
+    return value
+
+
+def _remote_capability_error():
+    raise XGrammarCapabilityError("remote-capability")
+
+
+def _blocked_compile():
+    while True:
+        time.sleep(60)
+
+
+class IsolatedCompilationTests(unittest.TestCase):
+    def test_result_and_auto_capability_error_cross_process_boundary(self):
+        from mixed_tokenizer.trusted_constraints import _run_isolated
+
+        self.assertEqual(_run_isolated(_round_trip, ("result",), 10), "result")
+        with self.assertRaises(XGrammarCapabilityError) as error:
+            _run_isolated(_remote_capability_error, (), 10)
+        self.assertEqual(error.exception.reason, "remote-capability")
+
+    def test_blocked_compile_is_killed_and_next_compile_can_run(self):
+        from mixed_tokenizer.trusted_constraints import (
+            GrammarCompilationTimeoutError,
+            _run_isolated,
+        )
+
+        started = time.monotonic()
+        with self.assertRaises(GrammarCompilationTimeoutError):
+            _run_isolated(_blocked_compile, (), 0.2)
+        self.assertLess(time.monotonic() - started, 10)
+        self.assertEqual(_run_isolated(_round_trip, ("recovered",), 10), "recovered")
 
 
 class BackendPolicyTests(unittest.TestCase):
@@ -90,6 +126,32 @@ class BackendPolicyTests(unittest.TestCase):
             GrammarSpec("json_schema", {"id": marker}, semantics=semantics),
             route=route,
         )
+
+    def test_isolated_deadline_applies_only_to_cold_builds(self):
+        factory = self.factory("xgrammar")
+        factory.compile_timeout_s = 12.5
+        spec = GrammarSpec("json_schema", {"id": "isolated"})
+        built = {
+            "backend": "xgrammar",
+            "handle": "mgram_" + "0" * 64,
+            "prepare_and_export_seconds": 0.0,
+        }
+        with (
+            patch(
+                "mixed_tokenizer.trusted_constraints._run_isolated",
+                return_value=built,
+            ) as isolated,
+            patch(
+                "mixed_tokenizer.trusted_constraints.build_grammar",
+                return_value=built,
+            ) as local,
+        ):
+            factory.compile(spec)
+            factory.compile(spec)
+
+        isolated.assert_called_once()
+        self.assertLessEqual(isolated.call_args.args[2], 12.5)
+        local.assert_not_called()
 
     def test_backend_defaults_and_semantics_override_are_request_scoped(self):
         with patch("mixed_tokenizer.trusted_constraints.build_grammar", self.fake_build):

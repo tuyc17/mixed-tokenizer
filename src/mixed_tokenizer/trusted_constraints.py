@@ -7,6 +7,8 @@ cloud request receives the resulting opaque handle, never these source objects.
 from __future__ import annotations
 
 import copy
+import math
+import multiprocessing
 import os
 import threading
 import time
@@ -27,6 +29,86 @@ from .grammar_options import (
     RELAXED_GUIDANCE_SEMANTICS,
     normalize_frontend_options,
 )
+
+
+class GrammarCompilationTimeoutError(TimeoutError):
+    """Trusted grammar compilation exceeded the request admission deadline."""
+
+
+def _isolated_entry(connection, function, args) -> None:
+    try:
+        result = function(*args)
+    except Exception as error:
+        connection.send(
+            (
+                "error",
+                type(error).__module__,
+                type(error).__qualname__,
+                str(error),
+                getattr(error, "reason", None),
+            )
+        )
+    else:
+        connection.send(("result", result))
+    finally:
+        connection.close()
+
+
+def _raise_isolated_error(module: str, name: str, message: str, reason) -> None:
+    if (
+        module == XGrammarCapabilityError.__module__
+        and name == "XGrammarCapabilityError"
+    ):
+        raise XGrammarCapabilityError(reason)
+    if module == "builtins" and name in {"ValueError", "TypeError", "RuntimeError"}:
+        error_types = {
+            "ValueError": ValueError,
+            "TypeError": TypeError,
+            "RuntimeError": RuntimeError,
+        }
+        raise error_types[name](message)
+    raise RuntimeError(f"isolated grammar compiler raised {module}.{name}: {message}")
+
+
+def _run_isolated(function, args: tuple, timeout_s: float):
+    """Run one cold build in a killable process and return only its small metadata."""
+    if not math.isfinite(timeout_s) or timeout_s <= 0:
+        raise ValueError("isolated compilation timeout must be finite and positive")
+    context = multiprocessing.get_context("spawn")
+    receiver, sender = context.Pipe(duplex=False)
+    process = context.Process(target=_isolated_entry, args=(sender, function, args))
+    try:
+        process.start()
+    except BaseException:
+        sender.close()
+        receiver.close()
+        raise
+    try:
+        sender.close()
+        if receiver.poll(timeout_s):
+            message = receiver.recv()
+            if message[0] == "result":
+                return message[1]
+            if message[0] == "error":
+                _raise_isolated_error(*message[1:])
+            raise RuntimeError("isolated grammar compiler returned an invalid response")
+        if not process.is_alive():
+            raise RuntimeError(
+                "isolated grammar compiler exited without a result "
+                f"({process.exitcode})"
+            )
+        raise GrammarCompilationTimeoutError(
+            f"trusted grammar compilation exceeded {timeout_s:.3f} seconds"
+        )
+    finally:
+        sender.close()
+        if process.is_alive():
+            process.kill()
+        process.join(timeout=5)
+        receiver.close()
+        if not process.is_alive():
+            process.close()
+
 
 @dataclass(frozen=True)
 class GrammarSpec:
@@ -156,6 +238,37 @@ def tools_spec(
     return GrammarSpec("structural_tag", source)
 
 
+def _build_candidate_process(
+    spec: GrammarSpec,
+    source_dir: Path,
+    artifact: Path,
+    trusted_map: Path,
+    profile: Path,
+    output_dir: Path,
+    backend: str,
+    semantics: str,
+    model_profile,
+    native_options,
+) -> dict:
+    context = TrustedBuildContext(
+        source_dir, artifact, trusted_map, model_profile, native_options=native_options
+    )
+    return build_grammar(
+        context.source_dir,
+        context.artifact,
+        context.trusted_map,
+        profile,
+        spec.kind,
+        spec.source,
+        output_dir,
+        frontend_options=spec.frontend_options,
+        backend=backend,
+        guidance_semantics=semantics,
+        model_profile=model_profile,
+        _context=context,
+    )
+
+
 class TrustedGrammarFactory:
     """Compile constraints with a factory-local model context and result LRU.
 
@@ -176,6 +289,7 @@ class TrustedGrammarFactory:
         backend: str = "xgrammar",
         model_profile=None,
         native_options=None,
+        compile_timeout_s: float | None = None,
     ):
         self.source_dir = Path(source_dir)
         self.artifact = Path(artifact)
@@ -185,6 +299,7 @@ class TrustedGrammarFactory:
         self.backend = backend
         self.model_profile = model_profile
         self.native_options = native_options
+        self.compile_timeout_s = compile_timeout_s
         self._pid = os.getpid()
         self._cache: OrderedDict[str, dict] = OrderedDict()
         self._cache_lock = threading.Lock()
@@ -290,20 +405,44 @@ class TrustedGrammarFactory:
                 if cached.get("backend") != backend or cached.get("semantics") != semantics:
                     raise RuntimeError("cached grammar backend or semantics mismatch")
                 return cached
-            built = build_grammar(
-                context.source_dir,
-                context.artifact,
-                context.trusted_map,
-                profile,
-                spec.kind,
-                spec.source,
-                output_dir,
-                frontend_options=spec.frontend_options,
-                backend=backend,
-                guidance_semantics=semantics,
-                model_profile=self.model_profile,
-                _context=context,
-            )
+            if self.compile_timeout_s is None:
+                built = build_grammar(
+                    context.source_dir,
+                    context.artifact,
+                    context.trusted_map,
+                    profile,
+                    spec.kind,
+                    spec.source,
+                    output_dir,
+                    frontend_options=spec.frontend_options,
+                    backend=backend,
+                    guidance_semantics=semantics,
+                    model_profile=self.model_profile,
+                    _context=context,
+                )
+            else:
+                remaining = self.compile_timeout_s - (time.perf_counter() - started)
+                if remaining <= 0:
+                    raise GrammarCompilationTimeoutError(
+                        f"trusted grammar compilation exceeded "
+                        f"{self.compile_timeout_s:.3f} seconds"
+                    )
+                built = _run_isolated(
+                    _build_candidate_process,
+                    (
+                        spec,
+                        context.source_dir,
+                        context.artifact,
+                        context.trusted_map,
+                        profile,
+                        output_dir,
+                        backend,
+                        semantics,
+                        self.model_profile,
+                        self.native_options,
+                    ),
+                    remaining,
+                )
             if built.get("backend") != backend:
                 raise RuntimeError("compiled grammar backend differs from its route")
             result = {

@@ -26,6 +26,8 @@ class GuidanceSemanticsCacheTests(unittest.TestCase):
         value.output_dir = Path(root)
         value.backend = backend
         value.model_profile = None
+        value.native_options = None
+        value.compile_timeout_s = None
         value._pid = os.getpid()
         value._cache = OrderedDict()
         value._cache_lock = threading.Lock()
