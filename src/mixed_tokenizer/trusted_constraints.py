@@ -35,21 +35,32 @@ class GrammarCompilationTimeoutError(TimeoutError):
     """Trusted grammar compilation exceeded the request admission deadline."""
 
 
-def _isolated_entry(connection, function, args) -> None:
+def _isolated_entry(connection) -> None:
     try:
-        result = function(*args)
-    except Exception as error:
-        connection.send(
-            (
-                "error",
-                type(error).__module__,
-                type(error).__qualname__,
-                str(error),
-                getattr(error, "reason", None),
-            )
-        )
-    else:
-        connection.send(("result", result))
+        while True:
+            try:
+                request = connection.recv()
+            except EOFError:
+                return
+            if request is None:
+                return
+            function, args = request
+            try:
+                result = function(*args)
+            except Exception as error:
+                response = (
+                    "error",
+                    type(error).__module__,
+                    type(error).__qualname__,
+                    str(error),
+                    getattr(error, "reason", None),
+                )
+            else:
+                response = ("result", result)
+            try:
+                connection.send(response)
+            except (BrokenPipeError, EOFError):
+                return
     finally:
         connection.close()
 
@@ -70,44 +81,91 @@ def _raise_isolated_error(module: str, name: str, message: str, reason) -> None:
     raise RuntimeError(f"isolated grammar compiler raised {module}.{name}: {message}")
 
 
-def _run_isolated(function, args: tuple, timeout_s: float):
-    """Run one cold build in a killable process and return only its small metadata."""
-    if not math.isfinite(timeout_s) or timeout_s <= 0:
-        raise ValueError("isolated compilation timeout must be finite and positive")
-    context = multiprocessing.get_context("spawn")
-    receiver, sender = context.Pipe(duplex=False)
-    process = context.Process(target=_isolated_entry, args=(sender, function, args))
-    try:
-        process.start()
-    except BaseException:
-        sender.close()
-        receiver.close()
-        raise
-    try:
-        sender.close()
-        if receiver.poll(timeout_s):
-            message = receiver.recv()
-            if message[0] == "result":
-                return message[1]
-            if message[0] == "error":
-                _raise_isolated_error(*message[1:])
-            raise RuntimeError("isolated grammar compiler returned an invalid response")
-        if not process.is_alive():
-            raise RuntimeError(
-                "isolated grammar compiler exited without a result "
-                f"({process.exitcode})"
-            )
-        raise GrammarCompilationTimeoutError(
-            f"trusted grammar compilation exceeded {timeout_s:.3f} seconds"
+class _IsolatedCompiler:
+    """Reuse one killable spawn worker without retaining per-request state."""
+
+    def __init__(self) -> None:
+        self._context = multiprocessing.get_context("spawn")
+        self._process = None
+        self._connection = None
+
+    def _start(self) -> None:
+        parent, child = self._context.Pipe(duplex=True)
+        process = self._context.Process(
+            target=_isolated_entry, args=(child,), daemon=True
         )
-    finally:
-        sender.close()
+        try:
+            process.start()
+        except BaseException:
+            child.close()
+            parent.close()
+            raise
+        child.close()
+        self._process = process
+        self._connection = parent
+
+    def _stop(self, graceful: bool) -> None:
+        process, connection = self._process, self._connection
+        self._process = self._connection = None
+        if process is None:
+            return
+        if graceful and process.is_alive():
+            try:
+                connection.send(None)
+            except (BrokenPipeError, EOFError, OSError):
+                pass
+            process.join(timeout=5)
         if process.is_alive():
             process.kill()
         process.join(timeout=5)
-        receiver.close()
+        connection.close()
         if not process.is_alive():
             process.close()
+
+    def run(self, function, args: tuple, timeout_s: float):
+        if not math.isfinite(timeout_s) or timeout_s <= 0:
+            raise ValueError("isolated compilation timeout must be finite and positive")
+        if self._process is None:
+            self._start()
+        process, connection = self._process, self._connection
+        try:
+            connection.send((function, args))
+            if connection.poll(timeout_s):
+                message = connection.recv()
+                if message[0] == "result":
+                    return message[1]
+                if message[0] == "error":
+                    _raise_isolated_error(*message[1:])
+                self._stop(graceful=False)
+                raise RuntimeError("isolated grammar compiler returned an invalid response")
+            if not process.is_alive():
+                exitcode = process.exitcode
+                self._stop(graceful=False)
+                raise RuntimeError(
+                    "isolated grammar compiler exited without a result "
+                    f"({exitcode})"
+                )
+            raise GrammarCompilationTimeoutError(
+                f"trusted grammar compilation exceeded {timeout_s:.3f} seconds"
+            )
+        except GrammarCompilationTimeoutError:
+            self._stop(graceful=False)
+            raise
+        except (BrokenPipeError, EOFError, OSError) as error:
+            self._stop(graceful=False)
+            raise RuntimeError("isolated grammar compiler pipe failed") from error
+
+    def close(self) -> None:
+        self._stop(graceful=True)
+
+
+def _run_isolated(function, args: tuple, timeout_s: float):
+    """Run a standalone call for tests and non-factory users."""
+    worker = _IsolatedCompiler()
+    try:
+        return worker.run(function, args, timeout_s)
+    finally:
+        worker.close()
 
 
 @dataclass(frozen=True)
@@ -249,10 +307,26 @@ def _build_candidate_process(
     semantics: str,
     model_profile,
     native_options,
+    auto_select: bool,
+    context_cache: dict | None = None,
 ) -> dict:
-    context = TrustedBuildContext(
-        source_dir, artifact, trusted_map, model_profile, native_options=native_options
+    if context_cache is None:
+        context_cache = _PROCESS_CONTEXT_CACHE
+    key = digest_json(
+        {
+            "source_dir": str(Path(source_dir).resolve()),
+            "artifact": str(Path(artifact).resolve()),
+            "trusted_map": str(Path(trusted_map).resolve()),
+            "model_profile": _model_profile_identity(model_profile),
+            "native_options": _model_profile_identity(native_options),
+        }
     )
+    context = context_cache.get(key)
+    if context is None:
+        context = TrustedBuildContext(
+            source_dir, artifact, trusted_map, model_profile, native_options=native_options
+        )
+        context_cache[key] = context
     return build_grammar(
         context.source_dir,
         context.artifact,
@@ -264,9 +338,13 @@ def _build_candidate_process(
         frontend_options=spec.frontend_options,
         backend=backend,
         guidance_semantics=semantics,
+        auto_select=auto_select,
         model_profile=model_profile,
         _context=context,
     )
+
+
+_PROCESS_CONTEXT_CACHE = {}
 
 
 class TrustedGrammarFactory:
@@ -304,8 +382,15 @@ class TrustedGrammarFactory:
         self._cache: OrderedDict[str, dict] = OrderedDict()
         self._cache_lock = threading.Lock()
         self._build_lock = threading.Lock()
+        self._isolated_compiler: _IsolatedCompiler | None = None
         self._context: TrustedBuildContext | None = None
         self._context_identity: str | None = None
+
+    def close(self) -> None:
+        with self._build_lock:
+            compiler, self._isolated_compiler = self._isolated_compiler, None
+        if compiler is not None:
+            compiler.close()
 
     def _current_context(self, identity: str) -> TrustedBuildContext:
         context = self._context
@@ -399,6 +484,7 @@ class TrustedGrammarFactory:
             if cached.get("backend") != backend or cached.get("semantics") != semantics:
                 raise RuntimeError("cached grammar backend or semantics mismatch")
             return cached
+        auto_select = backend == "xgrammar" and self.backend == "auto"
         with self._build_lock:
             cached = self._lookup(key, started)
             if cached is not None:
@@ -417,6 +503,7 @@ class TrustedGrammarFactory:
                     frontend_options=spec.frontend_options,
                     backend=backend,
                     guidance_semantics=semantics,
+                    auto_select=auto_select,
                     model_profile=self.model_profile,
                     _context=context,
                 )
@@ -427,7 +514,9 @@ class TrustedGrammarFactory:
                         f"trusted grammar compilation exceeded "
                         f"{self.compile_timeout_s:.3f} seconds"
                     )
-                built = _run_isolated(
+                if self._isolated_compiler is None:
+                    self._isolated_compiler = _IsolatedCompiler()
+                built = self._isolated_compiler.run(
                     _build_candidate_process,
                     (
                         spec,
@@ -440,6 +529,7 @@ class TrustedGrammarFactory:
                         semantics,
                         self.model_profile,
                         self.native_options,
+                        auto_select,
                     ),
                     remaining,
                 )

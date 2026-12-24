@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import tempfile
 import time
 import unittest
@@ -45,6 +46,37 @@ def _remote_capability_error():
 def _blocked_compile():
     while True:
         time.sleep(60)
+
+
+def _process_id():
+    return os.getpid()
+
+
+class PersistentCompilationTests(unittest.TestCase):
+    def test_worker_reuses_its_process_for_independent_builds(self):
+        from mixed_tokenizer.trusted_constraints import _IsolatedCompiler
+
+        worker = _IsolatedCompiler()
+        self.addCleanup(worker.close)
+
+        first = worker.run(_process_id, (), 10)
+        second = worker.run(_process_id, (), 10)
+
+        self.assertEqual(first, second)
+
+    def test_timed_out_worker_is_killed_and_replaced(self):
+        from mixed_tokenizer.trusted_constraints import (
+            GrammarCompilationTimeoutError,
+            _IsolatedCompiler,
+        )
+
+        worker = _IsolatedCompiler()
+        self.addCleanup(worker.close)
+        first = worker.run(_process_id, (), 10)
+        with self.assertRaises(GrammarCompilationTimeoutError):
+            worker.run(_blocked_compile, (), 0.2)
+
+        self.assertNotEqual(worker.run(_process_id, (), 10), first)
 
 
 class IsolatedCompilationTests(unittest.TestCase):
@@ -137,21 +169,89 @@ class BackendPolicyTests(unittest.TestCase):
             "prepare_and_export_seconds": 0.0,
         }
         with (
-            patch(
-                "mixed_tokenizer.trusted_constraints._run_isolated",
-                return_value=built,
-            ) as isolated,
+            patch("mixed_tokenizer.trusted_constraints._IsolatedCompiler") as compiler,
             patch(
                 "mixed_tokenizer.trusted_constraints.build_grammar",
                 return_value=built,
             ) as local,
         ):
+            compiler.return_value.run.return_value = built
             factory.compile(spec)
             factory.compile(spec)
 
-        isolated.assert_called_once()
-        self.assertLessEqual(isolated.call_args.args[2], 12.5)
+        compiler.assert_called_once_with()
+        compiler.return_value.run.assert_called_once()
+        self.assertLessEqual(compiler.return_value.run.call_args.args[2], 12.5)
         local.assert_not_called()
+
+    def test_factory_reuses_one_worker_for_different_cold_builds(self):
+        factory = self.factory("xgrammar")
+        factory.compile_timeout_s = 30
+        built = {
+            "backend": "xgrammar",
+            "handle": "mgram_" + "0" * 64,
+            "prepare_and_export_seconds": 0.0,
+        }
+        with patch("mixed_tokenizer.trusted_constraints._IsolatedCompiler") as compiler:
+            compiler.return_value.run.return_value = built
+            self.compile(factory, "cold-1")
+            self.compile(factory, "cold-2")
+
+        compiler.assert_called_once_with()
+        self.assertEqual(compiler.return_value.run.call_count, 2)
+
+    def test_factory_close_stops_its_persistent_worker(self):
+        factory = self.factory("xgrammar")
+        factory.compile_timeout_s = 30
+        built = {
+            "backend": "xgrammar",
+            "handle": "mgram_" + "0" * 64,
+            "prepare_and_export_seconds": 0.0,
+        }
+        with patch("mixed_tokenizer.trusted_constraints._IsolatedCompiler") as compiler:
+            compiler.return_value.run.return_value = built
+            self.compile(factory, "cold-close")
+            factory.close()
+            factory.close()
+
+        compiler.return_value.close.assert_called_once_with()
+
+    def test_cold_builder_reuses_its_trusted_context(self):
+        from mixed_tokenizer.trusted_constraints import _build_candidate_process
+
+        context = SimpleNamespace(
+            source_dir=self.root / "source",
+            artifact=self.root / "artifact",
+            trusted_map=self.root / "map",
+        )
+        with (
+            patch(
+                "mixed_tokenizer.trusted_constraints.TrustedBuildContext",
+                return_value=context,
+            ) as create_context,
+            patch(
+                "mixed_tokenizer.trusted_constraints.build_grammar",
+                return_value={"backend": "xgrammar"},
+            ),
+        ):
+            context_cache = {}
+            for marker in ("one", "two"):
+                _build_candidate_process(
+                    GrammarSpec("json_schema", {"id": marker}),
+                    self.root / "source",
+                    self.root / "artifact",
+                    self.root / "map",
+                    self.root / "profile",
+                    self.root / "output",
+                    "xgrammar",
+                    EXACT_GUIDANCE_SEMANTICS,
+                    None,
+                    None,
+                    auto_select=False,
+                    context_cache=context_cache,
+                )
+
+        self.assertEqual(create_context.call_count, 1)
 
     def test_backend_defaults_and_semantics_override_are_request_scoped(self):
         with patch("mixed_tokenizer.trusted_constraints.build_grammar", self.fake_build):
@@ -182,6 +282,65 @@ class BackendPolicyTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(ValueError, "exact semantics only"):
                 self.compile(xgrammar, semantics="relaxed")
+
+    def test_auto_route_converts_xgrammar_capability_errors_for_fallback(self):
+        def build(*args, backend, guidance_semantics, **kwargs):
+            if backend == "xgrammar":
+                if not kwargs.get("auto_select"):
+                    raise ValueError("semantic gate F14: whitespace")
+                raise XGrammarCapabilityError("reviewed-semantic-gate")
+            return {
+                "backend": "guidance",
+                "handle": "lgram_" + "0" * 64,
+                "prepare_and_export_seconds": 0.0,
+            }
+
+        with patch("mixed_tokenizer.trusted_constraints.build_grammar", build):
+            result = self.compile(self.factory("auto"), "fallback-auto-select")
+
+        self.assertEqual(result["backend"], "guidance")
+        self.assertEqual(result["selection"], "auto_fallback")
+
+    def test_isolated_auto_build_forwards_capability_selection(self):
+        from mixed_tokenizer.trusted_constraints import _build_candidate_process
+
+        context = SimpleNamespace(
+            source_dir=self.root / "source",
+            artifact=self.root / "artifact",
+            trusted_map=self.root / "map",
+        )
+        with (
+            patch(
+                "mixed_tokenizer.trusted_constraints.TrustedBuildContext",
+                return_value=context,
+            ),
+            patch(
+                "mixed_tokenizer.trusted_constraints.build_grammar",
+                return_value={"backend": "xgrammar"},
+            ) as build,
+        ):
+            _build_candidate_process(
+                GrammarSpec("json_schema", {}),
+                self.root / "source",
+                self.root / "artifact",
+                self.root / "map",
+                self.root / "profile",
+                self.root / "output",
+                "xgrammar",
+                EXACT_GUIDANCE_SEMANTICS,
+                None,
+                None,
+                auto_select=True,
+            )
+
+        self.assertTrue(build.call_args.kwargs["auto_select"])
+
+    def test_renderer_imports_current_chat_template_error(self):
+        from vllm.exceptions import ChatTemplateResolutionError
+        from mixed_tokenizer.vllm_renderer import MixedRenderer
+
+        with self.assertRaises(ChatTemplateResolutionError):
+            MixedRenderer.render_messages(None, [], None)
 
     def test_auto_does_not_lock_the_edge_to_either_backend(self):
         with patch("mixed_tokenizer.trusted_constraints.build_grammar", self.fake_build):

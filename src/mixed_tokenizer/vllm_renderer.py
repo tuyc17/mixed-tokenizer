@@ -1,7 +1,7 @@
 """Small renderer extension: preserve native processing, reject ID bypasses."""
 
 from vllm.renderers.base import BaseRenderer
-from vllm.renderers.chat_utils import ChatTemplateResolutionError
+from vllm.exceptions import ChatTemplateResolutionError
 
 from .media import MEDIA_INPUT_PREFIX, decode_media_envelope
 from .transport import INPUT_PREFIX
