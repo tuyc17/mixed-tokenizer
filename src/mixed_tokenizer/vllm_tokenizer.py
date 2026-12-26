@@ -39,8 +39,20 @@ class MixedVllmTokenizer(TokenizersBackend):
         allowed = {"truncation_side", "trust_remote_code", "revision", "download_dir"}
         if kwargs.keys() - allowed:
             raise ValueError("unsupported tokenizer loading overrides")
-        if kwargs.get("trust_remote_code") or kwargs.get("revision") is not None:
-            raise ValueError("mixed tokenizer requires a local pinned deployment")
+        # Historically this loader rejected trust_remote_code/revision
+        # outright: a mixed deployment is a local, content-addressed pinned
+        # bundle and those flags are HF-Hub semantics (mutable remote
+        # revision, remote code execution). vLLM's config loader always
+        # passes them from ModelConfig, so the guard also refused stock
+        # `vllm serve` commands that merely set --trust-remote-code on a
+        # fully local deployment, where the flags have no effect at all.
+        # They are accepted and ignored here: a non-local source still
+        # fails structurally in load_deployment (it needs a directory), and
+        # the deployment manifest/binding checksums remain the real
+        # fail-closed gate. Restore the check below if refusing these
+        # flags explicitly is ever required again.
+        # if kwargs.get("trust_remote_code") or kwargs.get("revision") is not None:
+        #     raise ValueError("mixed tokenizer requires a local pinned deployment")
         return cls(
             Path(path_or_repo_id), truncation_side=kwargs.get("truncation_side", "left")
         )
