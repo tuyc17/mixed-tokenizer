@@ -205,6 +205,30 @@ def native_parser_engine_config(name: str):
     raise ValueError(f"unsupported native parser config: {name}")
 
 
+def _reasoning_end_terminal_roles(config) -> dict:
+    """Terminal roles that end reasoning, derived from the config itself.
+
+    Mirrors the engine's own derivation (ParserEngine
+    ._derive_reasoning_end_token_ids): a REASONING-state terminal whose
+    transition emits REASONING_END is a reasoning end; any other transition
+    that leaves REASONING without that event makes the end implicit, so no
+    complete binding exists. Works for every ParserEngineConfig family
+    instead of a per-model list.
+    """
+    from vllm.parser.engine.events import EventType
+    from vllm.parser.engine.parser_engine_config import ParserState
+
+    end_terminals: dict[str, str] = {}
+    for (state, terminal), transition in config.transitions.items():
+        if state != ParserState.REASONING:
+            continue
+        if EventType.REASONING_END in transition.events:
+            end_terminals.setdefault(terminal, transition.next_state)
+        elif transition.next_state != ParserState.REASONING:
+            return {}
+    return end_terminals
+
+
 def build_parser_terminal_bindings(
     reference: ReferenceTokenizer,
     runtime: MixedTokenizer,
@@ -213,8 +237,6 @@ def build_parser_terminal_bindings(
     chat_template: str | None = None,
 ) -> dict:
     """Bind one native parser family using trusted original-tokenizer data."""
-    from vllm.parser.engine.parser_engine import ParserEngine
-
     config = native_parser_engine_config(native_parser)
     if config.name != native_parser:
         raise ValueError("native parser name changed without a binding review")
@@ -273,7 +295,7 @@ def build_parser_terminal_bindings(
             raise ValueError(f"{role}: original/mixed singleton mismatch")
         singleton_ids[role] = token_id
 
-    end_terminals = ParserEngine._reasoning_end_terminals(config)
+    end_terminals = _reasoning_end_terminal_roles(config)
     if not end_terminals and native_parser != "minimax_m3":
         raise ValueError("native parser has no complete reasoning-end configuration")
     sequence_bindings = {}
